@@ -12,6 +12,8 @@ Design your own reactor, turn its heat into steam, drive a turbine and store the
 
 > 🧬 An independent fork of **BiggerReactors**, carrying forward the legacy of **Big Reactors**. Original authors and contributors are credited below.
 
+💬 Join [Dimensional Labs on Discord](https://discord.gg/YT2yQt4uPW), the shared community for BiggerReactors-Rework, Dimensional Flux Miner and Dimensional Flux. Ask questions, report bugs and share your builds with other players.
+
 ---
 
 ## ✨ What makes this rework different
@@ -43,6 +45,12 @@ Build the casing, arrange your fuel rods, add solid moderators and supply fuel. 
 - 🧩 Your layout and moderator choices affect performance, from metal blocks to Blue Ice.
 - ⚡ A practical starting point before building a full steam plant.
 
+### 📦 Automate fuel and cyanite
+
+Place an inventory, such as a chest, directly in front of a reactor access port. Enable **Auto input** on an inlet to pull valid fuel, or **Auto extract** on an outlet to send cyanite ingots to the inventory. Both switches start off. **Recover fuel** pauses fuel intake through that port so you can retrieve stored fuel.
+
+The first ingot's worth of stored waste (**1,000 mB** by default) does not slow fuel burn. Only waste above that amount reduces the burn rate.
+
 ### 💧 Move to liquid cooling
 
 Place **reactor coolant manifolds directly beside the fuel rods**. Feed a supported cold coolant through an inlet and extract its heated form through an outlet.
@@ -53,7 +61,6 @@ Place **reactor coolant manifolds directly beside the fuel rods**. Feed a suppor
 - 🪣 Fill reactor, turbine and heat-exchanger fluid ports by hand with buckets, without opening a screen. A Heated Coolant Bucket remembers which coolant it came from; steam is a gas and only moves through tanks and pipes.
 - 💧 Fluid outlets automatically feed compatible pipes or tanks connected directly to them. The Industrial Processor does the same on faces configured for fluid output.
 - 🛠️ Recover stored cold coolant through the reactor inlet or stored hot coolant and water through their respective heat exchanger inlets.
-- 📦 Reactor item outlets automatically send cyanite to a connected inventory. Fuel inlets can recover stored fuel. The Industrial Processor sends finished items from its configured item output faces.
 - ♨️ The reactor produces **steam or heated coolant**; the turbine produces the electricity.
 
 > 💡 **Liquid cooling can generate more FE per unit of fuel than direct generation with solid moderators.** Build a properly supplied plant with a turbine and, when needed, a heat exchanger. Its output depends on usable fuel, layout, control rods and circulation.
@@ -114,7 +121,7 @@ Eject cyanite from your reactor and recycle it into blutonium, or supply obsidia
 - ♻️ **2 cyanite ingots + water + FE → 1 blutonium ingot**, preserving the existing recipe and costs.
 - 🟣 **1 obsidian block + 100 mB water + FE → 100 mB Liquid Obsidian**.
 - 🧊 **1 blue ice + 200 mB Liquid Obsidian + FE → 100 mB Frozen Obsidian**.
-- 📦 Blutonium leaves through the item output; coolants leave through the fluid output. Only the output needed by the active recipe can block that process.
+- 📦 Finished items are sent automatically through configured item output faces. Coolants leave through the fluid output. Only the output needed by the active recipe can block that process.
 - 📚 **Supported recipe viewers** show every recipe, including the input fluid, energy, time and correct item or fluid result. The in-game guide lists them in production order.
 
 With the default configuration, the obsidian recipe takes **200 ticks (10 seconds at 20 TPS)** and uses **200 FE**. The coolant is manufactured cold; the reactor supplies the heat.
@@ -331,7 +338,7 @@ Open **Mods → BiggerReactors-Rework → Config** to edit settings in category 
 
 Server owners and pack authors can also use **optional KubeJS events** to override configuration and define reactor fuels, moderators, turbine coils and fluid transitions. Server rules take priority for connected players, and script overrides do not overwrite their local files. The base mod works without KubeJS.
 
-Every option, data format and script call is described in the [customization guide](https://github.com/vindocel/BiggerReactors-Rework/blob/mc/26.1.2/docs/CUSTOMIZATION.md).
+Every option, data format and script call is described in the [customization guide for your Minecraft version](https://github.com/vindocel/BiggerReactors-Rework/blob/production/docs/CUSTOMIZATION.md).
 
 ---
 
