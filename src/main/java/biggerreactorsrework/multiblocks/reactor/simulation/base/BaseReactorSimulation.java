@@ -1,5 +1,6 @@
 package biggerreactorsrework.multiblocks.reactor.simulation.base;
 
+import biggerreactorsrework.Config;
 import biggerreactorsrework.multiblocks.reactor.simulation.*;
 import biggerreactorsrework.registries.ReactorModeratorRegistry;
 import biggerreactorsrework.core.debug.DebugInfo;
@@ -85,7 +86,7 @@ public class BaseReactorSimulation implements IReactorSimulation {
             open+=c.blocks*opening; coveredOpen+=c.covered*opening; isolatedOpen+=c.isolated*opening;
             rfOpen+=c.output*opening*ThermalModel.PASSIVE_RF_PER_KJ;
         }
-        double requested=active?preset.requestedBurn(usable,geometry.rods(),open):0;
+        double requested=active?Math.min(usable,preset.requestedBurn(fuelForBurnRate(),geometry.rods(),open)):0;
         fuelTank.burn(requested);
         double generated=fuelTank.burnedLastTick()*preset.heatPerFuel();
         double local=open==0?0:generated*(coveredOpen/open);
@@ -109,7 +110,13 @@ public class BaseReactorSimulation implements IReactorSimulation {
                 usable,preset.burnPerRod(geometry.rods()),requested,potentialRF,acceptedRF,discardedRF);
     }
     @Override public ThermalSnapshot thermal() { return snapshot; }
-    @Override public double burnFraction() { return geometry.rods()==0?0:preset.fill(fuelTank.usableFuel(),geometry.rods()); }
+    private double fuelForBurnRate() {
+        return fuelTank.fuelForBurnRate(Config.CONFIG.Reactor.FuelMBPerIngot);
+    }
+
+    @Override public double burnFraction() {
+        return fuelTank.usableFuel() > 0 ? preset.fill(fuelForBurnRate(), geometry.rods()) : 0;
+    }
     @Override public int manifoldContacts() { return geometry.contacts(); }
     @Override public IBattery battery() { return battery; }
     @Override public ICoolantTank coolantTank() { return coolantTank; }

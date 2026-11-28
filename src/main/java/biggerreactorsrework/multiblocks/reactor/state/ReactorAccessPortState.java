@@ -19,6 +19,8 @@ public class ReactorAccessPortState implements GuiSync.IGUIPacket {
      * Allows fuel or waste to be extracted. True for fuel extraction, false for waste extraction.
      */
     public boolean recoverFuel = false;
+    public boolean autoInput;
+    public boolean autoExtract;
 
     /**
      * The tile whose information this belongs to.
@@ -35,6 +37,8 @@ public class ReactorAccessPortState implements GuiSync.IGUIPacket {
         reactorAccessPortTile.readAppearance(data);
         direction = (Boolean) data.get("direction");
         recoverFuel = (Boolean) data.get("recoverFuel");
+        autoInput = Boolean.TRUE.equals(data.get("autoInput"));
+        autoExtract = Boolean.TRUE.equals(data.get("autoExtract"));
     }
 
     @Override
@@ -46,6 +50,8 @@ public class ReactorAccessPortState implements GuiSync.IGUIPacket {
 
         data.put("direction", direction);
         data.put("recoverFuel", recoverFuel);
+        data.put("autoInput", autoInput);
+        data.put("autoExtract", autoExtract);
 
         return data;
     }

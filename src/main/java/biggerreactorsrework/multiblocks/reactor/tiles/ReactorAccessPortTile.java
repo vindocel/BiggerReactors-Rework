@@ -102,6 +102,8 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
 
     private ReactorAccessPort.PortDirection direction = INLET;
     private boolean recoverFuel = false;
+    private boolean autoInput;
+    private boolean autoExtract;
 
     public boolean isInlet() {
         return direction == INLET;
@@ -116,13 +118,17 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
     @Override
     protected void readNBT(CompoundTag compound) {
 //? if =26.1.2 || =26.3 {
+        autoInput = compound.getBooleanOr("autoInput", false);
+        autoExtract = compound.getBooleanOr("autoExtract", false);
         if (compound.contains("direction")) {
             direction = biggerreactorsrework.core.util.SavedValues.enumValue(ReactorAccessPort.PortDirection.class, compound.getStringOr("direction", ""), ReactorAccessPort.PortDirection.INLET);
         }
         if (!isInlet() && compound.getBooleanOr("fuelMode", false)) {
             direction = INLET;
 //?} else if =1.21.1 {
-/*        if (compound.contains("direction")) {
+/*        autoInput = compound.getBoolean("autoInput");
+        autoExtract = compound.getBoolean("autoExtract");
+        if (compound.contains("direction")) {
             direction = biggerreactorsrework.core.util.SavedValues.enumValue(ReactorAccessPort.PortDirection.class, compound.getString("direction"), ReactorAccessPort.PortDirection.INLET);
         }
         // Modified 2026-11-04: fuel recovery moved to the inlet; saved fuel outlets become recovering inlets.
@@ -148,6 +154,8 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
         CompoundTag NBT = new CompoundTag();
         NBT.putString("direction", String.valueOf(direction));
         NBT.putBoolean("recoverFuel", recoverFuel);
+        NBT.putBoolean("autoInput", autoInput);
+        NBT.putBoolean("autoExtract", autoExtract);
         return NBT;
     }
 
@@ -300,6 +308,32 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
         if (!isInlet()) ejectItems(WASTE_SLOT);
     }
 
+    public void pushAutomaticOutput() {
+        if (!isInlet()) {
+            if (autoExtract) ejectWaste();
+        } else if (recoverFuel) {
+            ejectItems(FUEL_SLOT);
+        }
+    }
+
+    public void pullAutomaticFuel() {
+        if (!isInlet() || recoverFuel || !autoInput || nullableController() == null
+                || controller().refuel(Long.MAX_VALUE, true) == 0) return;
+        neighborChanged();
+        var source = itemOutput;
+        if (source == null) return;
+
+        for (int slot = 0; slot < source.getSlots(); slot++) {
+            ItemStack available = source.extractItem(slot, 64, true);
+            int accepted = available.getCount() - insertItem(FUEL_INSERT_SLOT, available, true).getCount();
+            if (accepted > 0) {
+                ItemStack extracted = source.extractItem(slot, accepted, false);
+                ItemStack remainder = insertItem(FUEL_INSERT_SLOT, extracted, false);
+                if (!remainder.isEmpty()) source.insertItem(slot, remainder, false);
+            }
+        }
+    }
+
     private void ejectItems(int slot) {
         neighborChanged();
         if (itemOutput == null || nullableController() == null) return;
@@ -382,6 +416,15 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
             return;
         }
 
+        if (requestName.equals("autoInput") || requestName.equals("autoExtract")) {
+            if (requestData instanceof Boolean value && isInlet() == requestName.equals("autoInput")) {
+                if (isInlet()) autoInput = value;
+                else autoExtract = value;
+                setChanged();
+            }
+            return;
+        }
+
         super.runRequest(requestName, requestData);
     }
 
@@ -406,5 +449,7 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
     public void updateState() {
         reactorAccessPortState.direction = (this.direction == INLET);
         reactorAccessPortState.recoverFuel = this.recoverFuel;
+        reactorAccessPortState.autoInput = this.autoInput;
+        reactorAccessPortState.autoExtract = this.autoExtract;
     }
 }

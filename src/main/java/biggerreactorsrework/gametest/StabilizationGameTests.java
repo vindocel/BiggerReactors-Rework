@@ -112,8 +112,34 @@ public final class StabilizationGameTests {
             port.runRequest("recoverFuel", true);
             h.assertFalse(port.getState().recoverFuel, "cyanite outlet accepted fuel recovery");
             port.controller().tick();
+            h.assertTrue(tank.waste() == 2 * ingot && chest.getItem(1).isEmpty(), "outlet pushed with auto extract off");
+            port.runRequest("autoExtract", true);
+            var cyanite = biggerreactorsrework.items.ingots.CyaniteIngot.INSTANCE;
+            chest.setItem(1, new net.minecraft.world.item.ItemStack(cyanite, 63));
+            for (int slot = 2; slot < chest.getContainerSize(); slot++) {
+                chest.setItem(slot, new net.minecraft.world.item.ItemStack(Blocks.COBBLESTONE, 64));
+            }
+            port.controller().tick();
+            h.assertTrue(chest.getItem(1).getCount() == 64 && tank.waste() == ingot, "outlet lost waste when the chest filled");
+            chest.setItem(1, net.minecraft.world.item.ItemStack.EMPTY);
+            port.controller().tick();
             h.assertTrue(chest.getItem(1).is(biggerreactorsrework.items.ingots.CyaniteIngot.INSTANCE)
-                    && chest.getItem(1).getCount() == 2 && tank.waste() == 0, "cyanite outlet did not send waste");
+                    && chest.getItem(1).getCount() == 1 && tank.waste() == 0, "cyanite outlet did not send waste");
+
+            port.runRequest("setDirection", 0);
+            port.controller().tick();
+            h.assertTrue(tank.fuel() == 0 && chest.getItem(0).getCount() == 2, "inlet pulled with auto input off");
+            tank.insertFuel(tank.capacity() - ingot, false);
+            port.runRequest("autoInput", true);
+            port.controller().tick();
+            h.assertTrue(tank.fuel() == tank.capacity() && chest.getItem(0).getCount() == 1, "inlet pulled more fuel than fits");
+            tank.extractFuel(ingot, false);
+            port.controller().tick();
+            h.assertTrue(tank.fuel() == tank.capacity() && chest.getItem(0).isEmpty(), "inlet did not pull valid fuel");
+            tank.extractFuel(ingot, false);
+            port.controller().tick();
+            h.assertTrue(tank.fuel() == tank.capacity() - ingot && chest.getItem(1).is(cyanite)
+                    && chest.getItem(2).getCount() == 64, "inlet removed non-fuel items");
         }).thenSucceed();
     }
 

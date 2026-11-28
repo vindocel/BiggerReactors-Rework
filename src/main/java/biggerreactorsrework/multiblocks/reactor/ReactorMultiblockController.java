@@ -621,6 +621,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             return;
         }
 
+        accessPorts.forEach(ReactorAccessPortTile::pullAutomaticFuel);
         simulation.tick(reactorActivity == ReactorActivity.ACTIVE);
         if (simulation.battery() != null && simulation.battery().generatedLastTick() > 0) advancements.report(level, min(), max(), "reactor_power");
         if (simulation.coolantTank() != null && simulation.coolantTank().transitionedLastTick() > 0) advancements.report(level, min(), max(), "liquid_cooling");
@@ -630,7 +631,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
                 reactorActivity == ReactorActivity.ACTIVE && CoreEvents.tickNumber() < soundActiveUntil, 0);
         if(coolantTank!=null)coolantTank.sampleFlows();
         if(CoreEvents.tickNumber()%10==0)updateCoolantRendering();
-        accessPorts.forEach(ReactorAccessPortTile::ejectSelected);
+        accessPorts.forEach(ReactorAccessPortTile::pushAutomaticOutput);
 
         var battery = simulation.battery();
         if (battery != null) {
@@ -882,7 +883,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             return 0;
         }
         long fuelInserted = simulation.fuelTank().insertFuel(mb, simulated);
-        forceDirty = fuelInserted > 0 && !simulated;
+        forceDirty |= fuelInserted > 0 && !simulated;
         return fuelInserted;
     }
 

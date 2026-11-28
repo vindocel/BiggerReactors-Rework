@@ -53,9 +53,11 @@ public class ReactorAccessPortScreen extends ModScreen<ReactorAccessPortContaine
 
 
     private ReactorAccessPortState reactorAccessPortState;
+    private Biselector<ReactorAccessPortContainer> autoInputToggle;
+    private Biselector<ReactorAccessPortContainer> autoExtractToggle;
 
     public ReactorAccessPortScreen(ReactorAccessPortContainer container, Inventory playerInventory, Component title) {
-        super(container, playerInventory, title, 142, 72);
+        super(container, playerInventory, title, 184, 72);
 
         // Initialize access port state.
         reactorAccessPortState = (ReactorAccessPortState) this.getMenu().getGuiPacket();
@@ -115,6 +117,38 @@ public class ReactorAccessPortScreen extends ModScreen<ReactorAccessPortContaine
         };
         recoveryToggle.disable();
         addScreenElement(recoveryToggle);
+
+        autoInputToggle = new Biselector<>(this, 8, 50,
+                Component.translatable("screen.biggerreactorsrework.reactor_access_port.auto_input.tooltip"),
+                () -> reactorAccessPortState.autoInput ? 1 : 0, SelectorColors.GREEN);
+        autoInputToggle.onMouseReleased = (mouseX, mouseY, button) -> {
+            getMenu().executeRequest("autoInput", !reactorAccessPortState.autoInput);
+            return true;
+        };
+        autoInputToggle.disable();
+        addScreenElement(autoInputToggle);
+
+        autoExtractToggle = new Biselector<>(this, 8, 34,
+                Component.translatable("screen.biggerreactorsrework.reactor_access_port.auto_extract.tooltip"),
+                () -> reactorAccessPortState.autoExtract ? 1 : 0, SelectorColors.BLUE);
+        autoExtractToggle.onMouseReleased = (mouseX, mouseY, button) -> {
+            getMenu().executeRequest("autoExtract", !reactorAccessPortState.autoExtract);
+            return true;
+        };
+        autoExtractToggle.disable();
+        addScreenElement(autoExtractToggle);
+    }
+
+    private void updateToggleVisibility() {
+        if (reactorAccessPortState.direction) {
+            recoveryToggle.enable();
+            autoInputToggle.enable();
+            autoExtractToggle.disable();
+        } else {
+            recoveryToggle.disable();
+            autoInputToggle.disable();
+            autoExtractToggle.enable();
+        }
     }
 
     /**
@@ -128,8 +162,7 @@ public class ReactorAccessPortScreen extends ModScreen<ReactorAccessPortContaine
 //? if =26.1.2 || =26.3 {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        if (reactorAccessPortState.direction) recoveryToggle.enable();
-        else recoveryToggle.disable();
+        updateToggleVisibility();
         super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
         // Render text for input/output direction:
@@ -144,8 +177,7 @@ public class ReactorAccessPortScreen extends ModScreen<ReactorAccessPortContaine
 //?} else if =1.21.1 {
 /*    @Override
     public void render(@Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        if (reactorAccessPortState.direction) recoveryToggle.enable();
-        else recoveryToggle.disable();
+        updateToggleVisibility();
         super.render(graphics, mouseX, mouseY, partialTicks);
 
         // Render text for input/output direction:
@@ -165,9 +197,23 @@ public class ReactorAccessPortScreen extends ModScreen<ReactorAccessPortContaine
 //? if =26.1.2 || =26.3 {
                     Component.translatable("screen.biggerreactorsrework.reactor_access_port.recover_fuel"),
                     getLeftPos() + 42, getTopPos() + 38, imageWidth - 50, GuiTheme.textColor());
+            GuiArt.scrollingText(graphics, getFont(),
+                    Component.translatable("screen.biggerreactorsrework.reactor_access_port.auto_input"),
+                    getLeftPos() + 42, getTopPos() + 54, imageWidth - 50, GuiTheme.textColor());
+        } else {
+            GuiArt.scrollingText(graphics, getFont(),
+                    Component.translatable("screen.biggerreactorsrework.reactor_access_port.auto_extract"),
+                    getLeftPos() + 42, getTopPos() + 38, imageWidth - 50, GuiTheme.textColor());
         }
 //?} else if =1.21.1 {
 /*                    Component.translatable("screen.biggerreactorsrework.reactor_access_port.recover_fuel"),
+                    getGuiLeft() + 42, getGuiTop() + 38, imageWidth - 50, GuiTheme.textColor());
+            GuiArt.scrollingText(graphics, getFont(),
+                    Component.translatable("screen.biggerreactorsrework.reactor_access_port.auto_input"),
+                    getGuiLeft() + 42, getGuiTop() + 54, imageWidth - 50, GuiTheme.textColor());
+        } else {
+            GuiArt.scrollingText(graphics, getFont(),
+                    Component.translatable("screen.biggerreactorsrework.reactor_access_port.auto_extract"),
                     getGuiLeft() + 42, getGuiTop() + 38, imageWidth - 50, GuiTheme.textColor());
         }
 */

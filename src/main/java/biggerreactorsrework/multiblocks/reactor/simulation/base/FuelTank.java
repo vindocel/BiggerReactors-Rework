@@ -24,6 +24,11 @@ public class FuelTank implements IReactorSimulation.IFuelTank, ISerializable {
 
     // Modified 2026-11-02: only unconsumed fuel can pay for heat, including the final fractional unit.
     public double usableFuel() { return Math.max(0, fuel - partialUsed); }
+
+    double fuelForBurnRate(long wasteAllowance) {
+        return usableFuel() + Math.min(wasteAllowance, waste + partialUsed);
+    }
+
     public void burn(double amount) {
         burnedLastTick = 0;
         if (!Double.isFinite(amount) || amount <= 0 || fuel <= 0) return;

@@ -4,6 +4,7 @@ Applies to Minecraft 1.21.1, 26.1.2 and 26.3.
 
 ## Changed
 
+- The first cyanite ingot's worth of stored waste (1,000 mB by default) no longer reduces reactor output through the fuel fill calculation.
 - Replaced the Mods configuration editor with category tabs, contextual help, draft validation, reset, defaults, undo and a fuel-list editor. Local-world settings can be saved while script-owned values remain read-only.
 - Preserved screen and texture colors with Dark Mode and Dark Mode Everywhere using scoped palette protection.
 - Clarified that CC:Tweaked is optional in the automation guide.
@@ -16,6 +17,7 @@ Applies to Minecraft 1.21.1, 26.1.2 and 26.3.
 
 ## Added
 
+- Reactor access ports have switches to pull fuel or push cyanite into the adjacent inventory, depending on the port direction.
 - Configuration options with a visible effect show an example image in their description.
 - Added a crafting recipe for the Reactor Wrench, shown in the guide.
 

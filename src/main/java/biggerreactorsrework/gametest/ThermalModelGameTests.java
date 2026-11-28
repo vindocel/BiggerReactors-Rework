@@ -82,6 +82,30 @@ public final class ThermalModelGameTests {
     }
 
     @GameTest(template="empty_7x7x7")
+    public static void wasteSlowsBurnOnlyAboveOneIngot(GameTestHelper h) {
+        var description = checker(3, 1, 3, false, null);
+        var full = simulation(description, false, 1);
+        full.tick(true);
+        double fullBurn = full.fuelTank().burnedLastTick();
+        long ingot = biggerreactorsrework.Config.CONFIG.Reactor.FuelMBPerIngot;
+        for (long waste : new long[]{ingot - 1, ingot, ingot + 1, 2 * ingot}) {
+            var reactor = simulation(description, false, 0);
+            var tank = reactor.fuelTank();
+            tank.insertWaste(waste, false);
+            tank.insertFuel(tank.capacity() - waste, false);
+            double expected = 1 - (double) Math.max(0, waste - ingot) / tank.capacity();
+            close(h, expected, reactor.burnFraction(), "Wrong waste allowance in burn fraction");
+            reactor.tick(true);
+            close(h, fullBurn * expected, tank.burnedLastTick(), "Wrong waste allowance in actual burn");
+        }
+        var empty = simulation(description, false, 0);
+        empty.fuelTank().insertWaste(ingot, false);
+        empty.tick(true);
+        close(h, 0, empty.thermal().generated(), "Waste paid for heat after fuel ran out");
+        h.succeed();
+    }
+
+    @GameTest(template="empty_7x7x7")
     public static void starvationAndBlockedOutputWasteFuelWithoutStoringHeat(GameTestHelper h) {
         var s=simulation(checker(3,1,3,false,null),false,1);s.coolantTank().dumpLiquid();
         s.tick(true);h.assertTrue(s.fuelTank().burnedLastTick()>0 && s.thermal().missingCoolant()>0,"Starvation saved fuel");balance(h,s);
