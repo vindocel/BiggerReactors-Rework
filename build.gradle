@@ -81,7 +81,13 @@ neoForge {
         clientVerification {
             client()
             def machineDrops = providers.gradleProperty('machineDropRenderTest').orElse('false').get().toBoolean()
-            gameDirectory = rootProject.file("run/mc-${minecraft_version}/" + (machineDrops ? 'exchanger-crash-probe' : 'client-verification'))
+            // Modified 2026-11-28: run the access port click regression in its own development world.
+            def portClicks = providers.gradleProperty('reactorPortClickTest').orElse('false').get().toBoolean()
+            def verificationDirectory = machineDrops ? 'exchanger-crash-probe' : portClicks ? 'reactor-port-clicks' : 'client-verification'
+            gameDirectory = rootProject.file("run/mc-${minecraft_version}/" + verificationDirectory)
+            if (portClicks) {
+                systemProperty 'rework.testReactorPortClicks', 'true'
+            }
             if (machineDrops) {
                 systemProperty 'rework.testMachineDrops', 'true'
                 jvmArguments.add '-Xmx5G'

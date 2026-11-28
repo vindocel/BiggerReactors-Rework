@@ -33,3 +33,13 @@ python -B scripts/test-published.py
 ```
 
 The release tests use mocked Git/store responses and do not publish. Bash, Python and unzip are needed for release validation; GitHub Ubuntu runners provide them. Use an explicit `:<minecraft>:` task path for clients so a generic task does not launch multiple games. Keep Stonecutter's active/VCS version at 26.1.2 when finishing edits.
+
+### Reactor access port controls
+
+Run the client click regression for each target after changing the access port screen or its switches:
+
+```powershell
+.\gradlew.bat --no-parallel :1.21.1:runClientVerification :26.1.2:runClientVerification :26.3:runClientVerification -PreactorPortClickTest=true
+```
+
+Each client creates an isolated flat world and opens the assembled reactor's access port menu. It sends mouse events for direction, fuel recovery, auto input and auto extract. Look for `REACTOR_PORT_CLICK_PASS` in each client's log. The dedicated GameTests additionally check a full chest, the direct transfer of cyanite to an adjacent Industrial Processor, and the recycling recipe's duration and resource costs.

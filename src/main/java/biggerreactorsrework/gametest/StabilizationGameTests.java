@@ -21,7 +21,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.*;
@@ -140,7 +143,52 @@ public final class StabilizationGameTests {
             port.controller().tick();
             h.assertTrue(tank.fuel() == tank.capacity() - ingot && chest.getItem(1).is(cyanite)
                     && chest.getItem(2).getCount() == 64, "inlet removed non-fuel items");
+
+            verifyCyaniteRecycling(h, portPos.east(), port, ingot);
         }).thenSucceed();
+    }
+
+    // Added 2026-11-28: check the sided reactor-to-processor handoff, blocked output and exact recipe throughput.
+    private static void verifyCyaniteRecycling(GameTestHelper h, BlockPos processorPos,
+                                               ReactorAccessPortTile port, long ingot) {
+        h.setBlock(processorPos, IndustrialProcessor.INSTANCE);
+        var processor = (IndustrialProcessorTile) h.getLevel().getBlockEntity(h.absolutePos(processorPos));
+        processor.tick();
+        processor.runRequest("sideClearAll", null);
+        var tank = port.controller().simulation().fuelTank();
+        tank.extractFuel(Long.MAX_VALUE, false);
+        long fractionalIngot = ingot / 2;
+        tank.insertWaste(2 * ingot + fractionalIngot, false);
+        port.runRequest("setDirection", 1);
+        h.assertTrue(port.getState().autoExtract, "reselecting the outlet lost its automation setting");
+
+        port.pushAutomaticOutput();
+        h.assertTrue(tank.waste() == 2 * ingot + fractionalIngot && processor.getItemHandler().getStackInSlot(0).isEmpty(),
+                "a closed input consumed cyanite");
+        processor.runRequest("sideBatch", Transmission.ITEM.ordinal() * 2);
+        port.pushAutomaticOutput();
+        ItemStack delivered = processor.getItemHandler().getStackInSlot(0);
+        h.assertTrue(delivered.is(biggerreactorsrework.items.ingots.CyaniteIngot.INSTANCE)
+                && delivered.getCount() == 2 && tank.waste() == fractionalIngot,
+                "one port cycle must send two whole ingots directly and retain the fraction");
+
+        processor.energyFor(null).receiveEnergy(400, false);
+        var water = new FluidStack(Fluids.WATER, 400);
+//? if =26.1.2 || =26.3 {
+        processor.fluidFor(null).fill(water, biggerreactorsrework.core.transfer.FluidTanks.FluidAction.EXECUTE);
+//?} else if =1.21.1 {
+/*        processor.fluidFor(null).fill(water, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+*/
+//?}
+        for (int tick = 0; tick < 199; tick++) processor.tick();
+        h.assertTrue(processor.getItemHandler().getStackInSlot(1).isEmpty(), "recycling finished before 200 ticks");
+        processor.tick();
+        ItemStack product = processor.getItemHandler().getStackInSlot(1);
+        h.assertTrue(processor.getItemHandler().getStackInSlot(0).isEmpty()
+                && product.is(biggerreactorsrework.items.ingots.BlutoniumIngot.INSTANCE) && product.getCount() == 1,
+                "the transferred cyanite did not recycle into one blutonium ingot in 200 ticks");
+        h.assertTrue(processor.fluidFor(null).getFluidInTank(0).getAmount() == 200
+                && processor.energyFor(null).getEnergyStored() == 200, "recycling did not consume 200 mB and 200 FE");
     }
 
     @GameTest(template = "empty_7x7x7", timeoutTicks = 140)

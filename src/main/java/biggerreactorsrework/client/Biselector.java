@@ -131,48 +131,14 @@ public class Biselector<T extends AbstractContainerMenu> extends InteractiveElem
      */
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        // Check conditions.
-//? if =26.1.2 || =26.3 {
-        if (this.isMouseOver(mouseX, mouseY)) {
-            // Get actual x position.
-            int relativeX = this.parent.getLeftPos() + this.x;
-            // Check if the selector is enabled.
-            if (this.actionEnable) {
-//?} else if =1.21.1 {
-/*        if (this.isMouseOver(mouseX, mouseY)) {
-            // Get actual x position.
-            int relativeX = this.parent.getGuiLeft() + this.x;
-            // Check if the selector is enabled.
-            if (this.actionEnable) {
-*/
-//?}
-                // Toggle selector.
-//                this.state = (this.state != 0) ? 0 : 1;
-
-                // This code block is commented out. If you desire to have the biselector move like the triselector (that is,
-                //   it moves to where you click), then re-enable this code and comment out the above code below the action
-                //   enable check.
-
-                //if ((mouseX > relativeX) && (mouseX < relativeX + (int) (this.width / 2))) {
-                //    // Set to left position (0).
-                //    this.state = 0;
-                //} else {
-                //    // Set to right position (1).
-                //    this.state = 1;
-                //}
-
-                // Play the selection sound.
-                this.playSound(SoundEvents.UI_BUTTON_CLICK);
-                // Trigger user-defined selection logic.
-                if (this.onMouseReleased != null) {
-                    this.onMouseReleased.trigger(mouseX, mouseY, button);
-                }
-            }
-            // The event was consumed.
-            return true;
-        } else {
-            // The event was not consumed.
+        // Modified 2026-11-28: hidden switches must let visible controls receive the click.
+        if (!this.actionEnable || !this.isMouseOver(mouseX, mouseY)) {
             return false;
         }
+        this.playSound(SoundEvents.UI_BUTTON_CLICK);
+        if (this.onMouseReleased != null) {
+            this.onMouseReleased.trigger(mouseX, mouseY, button);
+        }
+        return true;
     }
 }
