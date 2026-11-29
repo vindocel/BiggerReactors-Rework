@@ -1,6 +1,5 @@
 package biggerreactorsrework.multiblocks.turbine.simulation;
 
-import net.minecraft.nbt.CompoundTag;
 import biggerreactorsrework.util.NbtSerializable;
 import biggerreactorsrework.multiblocks.turbine.state.VentState;
 import biggerreactorsrework.registries.TurbineCoilRegistry;
@@ -9,6 +8,7 @@ import org.joml.Vector4i;
 import java.util.ArrayList;
 
 public interface ITurbineSimulation extends NbtSerializable {
+    double MAX_RPM = 2200.0;
     
     void reset();
     

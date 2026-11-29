@@ -2,45 +2,60 @@ package biggerreactorsrework.gametest;
 
 import biggerreactorsrework.BiggerReactors;
 import biggerreactorsrework.calculator.design.*;
-import biggerreactorsrework.calculator.simulation.PlantRun;
 import biggerreactorsrework.calculator.simulation.PlantSpec;
 import biggerreactorsrework.calculator.simulation.VirtualPlant;
 import biggerreactorsrework.fluids.LiquidObsidian;
-import biggerreactorsrework.multiblocks.heatexchanger.HeatExchangerMultiblockController;
 import biggerreactorsrework.multiblocks.heatexchanger.tiles.HeatExchangerBaseTile;
 import biggerreactorsrework.multiblocks.heatexchanger.tiles.HeatExchangerFluidPortTile;
-import biggerreactorsrework.multiblocks.reactor.ReactorMultiblockController;
 import biggerreactorsrework.multiblocks.reactor.blocks.ReactorAccessPort;
-import biggerreactorsrework.multiblocks.reactor.tiles.ReactorAccessPortTile;
 import biggerreactorsrework.multiblocks.reactor.tiles.ReactorBaseTile;
 import biggerreactorsrework.multiblocks.reactor.tiles.ReactorCoolantPortTile;
-import biggerreactorsrework.multiblocks.turbine.TurbineMultiblockController;
 import biggerreactorsrework.multiblocks.turbine.blocks.TurbineFluidPort;
 import biggerreactorsrework.multiblocks.turbine.tiles.TurbineBaseTile;
 import biggerreactorsrework.multiblocks.turbine.tiles.TurbineFluidPortTile;
 import biggerreactorsrework.registries.FluidTransitionRegistry;
-import biggerreactorsrework.registries.ReactorModeratorRegistry;
 import biggerreactorsrework.registries.TurbineCoilRegistry;
 import net.minecraft.core.BlockPos;
+//? if =26.1.2 || =26.3 {
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.gametest.framework.GameTestHelper;
+//?} else if =1.21.1 {
+/*import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+*/
+//?}
 import net.minecraft.world.level.block.Blocks;
+//? if =26.1.2 || =26.3 {
 import net.minecraft.world.level.material.Fluids;
+
+import java.util.ArrayList;
+//?} else if =1.21.1 {
+/*import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
+*/
+//?}
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+//? if =26.1.2 || =26.3 {
 import static biggerreactorsrework.core.multiblock.IAssemblyStateBlock.ASSEMBLED;
 
 /** Added 2026-10-28: plants emitted by the calculator assemble with the real validators and match the virtual plant. */
+public final class CalculatorGameTests {
+//?} else if =1.21.1 {
+/*import static biggerreactorsrework.core.multiblock.IAssemblyStateBlock.ASSEMBLED;
+
+/^* Added 2026-10-28: plants emitted by the calculator assemble with the real validators and match the virtual plant. ^/
 @GameTestHolder(BiggerReactors.modid)
 @PrefixGameTestTemplate(false)
 public final class CalculatorGameTests {
+*/
+//?}
     private static final BlockPos ORIGIN = new BlockPos(1, 1, 1);
 
     static void place(GameTestHelper h, PlantLayout plant) {
@@ -63,9 +78,16 @@ public final class CalculatorGameTests {
     static void configurePorts(GameTestHelper h, PlantLayout plant) {
         for (int m = 0; m < plant.machines().size(); m++) {
             var machine = plant.machines().get(m).machine();
+//? if =26.1.2 || =26.3 {
             for (var port : machine.ports()) {
+                var tile = GameTestSupport.be(h,at(plant, m, port.pos()));
+                if (tile instanceof ReactorCoolantPortTile reactorPort)
+//?} else if =1.21.1 {
+/*            for (var port : machine.ports()) {
                 var tile = h.getBlockEntity(at(plant, m, port.pos()));
                 if (tile instanceof ReactorCoolantPortTile reactorPort)
+*/
+//?}
                     reactorPort.setDirection(port.role().inlet() ? ReactorAccessPort.PortDirection.INLET : ReactorAccessPort.PortDirection.OUTLET);
                 else if (tile instanceof TurbineFluidPortTile turbinePort)
                     turbinePort.setDirection(port.role().inlet() ? TurbineFluidPort.PortDirection.INLET : TurbineFluidPort.PortDirection.OUTLET);
@@ -84,10 +106,18 @@ public final class CalculatorGameTests {
     static TurbineDesign ironTurbine(long flow) { return new TurbineDesign(2, 3, 1, 45, Blocks.IRON_BLOCK, flow); }
 
     @GameTest(template = "empty_64x48x40", timeoutTicks = 200)
+//? if =26.1.2 || =26.3 {
     public static void emittedSolidReactorAssembles(GameTestHelper h) {
+        var plant = PlantAssembler.solid(new ReactorDesign(5, 4, 5, ReactorDesign.Pattern.CHECKER, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+                net.minecraft.resources.Identifier.parse("biggerreactorsrework:graphite_block")), 0));
+        place(h, plant);
+//?} else if =1.21.1 {
+/*    public static void emittedSolidReactorAssembles(GameTestHelper h) {
         var plant = PlantAssembler.solid(new ReactorDesign(5, 4, 5, ReactorDesign.Pattern.CHECKER, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
                 net.minecraft.resources.ResourceLocation.parse("biggerreactorsrework:graphite_block")), 0));
         place(h, plant);
+*/
+//?}
         h.succeedWhen(() -> h.assertTrue(assembled(h, plant), "solid reactor did not assemble"));
     }
 
@@ -116,9 +146,16 @@ public final class CalculatorGameTests {
         var plant = new PlantLayout(List.of(new PlantLayout.Placed(design.layout(), BlockPos.ZERO)), List.of());
         place(h, plant);
         h.succeedWhen(() -> {
+//? if =26.1.2 || =26.3 {
             h.assertTrue(assembled(h, plant), "exchanger did not assemble");
+            var c = ((HeatExchangerBaseTile) GameTestSupport.be(h,at(plant, 0, design.hotIn()))).controller();
+            var g = design.geometry();
+//?} else if =1.21.1 {
+/*            h.assertTrue(assembled(h, plant), "exchanger did not assemble");
             var c = ((HeatExchangerBaseTile) h.getBlockEntity(at(plant, 0, design.hotIn()))).controller();
             var g = design.geometry();
+*/
+//?}
             h.assertTrue(c.condenserChannels.size() == g.condenser() && c.evaporatorChannels.size() == g.evaporator(), "channel count differs");
             h.assertTrue(c.channelRFKT == g.channelRFKT(), "contact differs: " + c.channelRFKT + " vs " + g.channelRFKT());
             h.assertTrue(c.condenserAirRFKT == g.condenserAirRFKT() && c.evaporatorAirRFKT == g.evaporatorAirRFKT(), "air contact differs");
@@ -148,15 +185,22 @@ public final class CalculatorGameTests {
 
     private static void assertExchangerGeometry(GameTestHelper h, PlantLayout plant, int index, ExchangerDesign design) {
         h.succeedWhen(() -> {
+//? if =26.1.2 || =26.3 {
             h.assertTrue(assembled(h, plant), "folded heat paths did not assemble");
+            var controller = ((HeatExchangerBaseTile) GameTestSupport.be(h,at(plant, index, design.hotIn()))).controller();
+            var g = design.geometry();
+//?} else if =1.21.1 {
+/*            h.assertTrue(assembled(h, plant), "folded heat paths did not assemble");
             var controller = ((HeatExchangerBaseTile) h.getBlockEntity(at(plant, index, design.hotIn()))).controller();
             var g = design.geometry();
+*/
+//?}
             h.assertTrue(controller.condenserChannels.size() == g.condenser() && controller.evaporatorChannels.size() == g.evaporator(), "folded channel count differs");
             h.assertTrue(controller.channelRFKT == g.channelRFKT(), "folded channel contacts differ");
             h.assertTrue(controller.condenserAirRFKT == g.condenserAirRFKT() && controller.evaporatorAirRFKT == g.evaporatorAirRFKT(), "folded air contacts differ");
             h.assertTrue(controller.airAmbientRFKT == g.ambientRFKT() && controller.airHeatBody.rfPerKelvin() == g.airRFK(), "folded heat loss geometry differs");
             h.assertTrue(controller.condenserTank.perSideCapacity == design.channelVolume()
-                    && controller.evaporatorTank.perSideCapacity == design.channelVolume(), "folded tank capacities differ");
+                    && controller.evaporatorTank.perSideCapacity == design.waterVolume(), "folded tank capacities differ");
         });
     }
 
@@ -175,21 +219,38 @@ public final class CalculatorGameTests {
         var coolant = FluidTransitionRegistry.liquidTransition(LiquidObsidian.INSTANCE);
         var water = FluidTransitionRegistry.liquidTransition(Fluids.WATER);
         long primary = reactor.manifoldBlocks() * biggerreactorsrework.Config.CONFIG.Reactor.CoolantTankAmountPerFuelRod;
-        long secondary = exchanger.channelVolume() / 2;
+        long secondary = exchanger.waterVolume() / 2;
         var spec = new PlantSpec(reactor, null, coolant, exchanger, water, turbine, TurbineCoilRegistry.getCoilData(Blocks.IRON_BLOCK), primary, secondary);
         h.startSequence().thenWaitUntil(() -> h.assertTrue(assembled(h, plant), "plant did not assemble")).thenExecute(() -> {
+//? if =26.1.2 || =26.3 {
             configurePorts(h, plant);
+            var r = ((ReactorBaseTile) GameTestSupport.be(h,at(plant, 0, plant.machines().get(0).machine().ports().getFirst().pos()))).controller();
+            var x = ((HeatExchangerBaseTile) GameTestSupport.be(h,at(plant, 1, exchanger.hotIn()))).controller();
+            var t = ((TurbineBaseTile) GameTestSupport.be(h,at(plant, 2, plant.machines().get(2).machine().ports().getFirst().pos()))).controller();
+            r.setAllControlRodLevels(reactor.insertion());
+//?} else if =1.21.1 {
+/*            configurePorts(h, plant);
             var r = ((ReactorBaseTile) h.getBlockEntity(at(plant, 0, plant.machines().get(0).machine().ports().getFirst().pos()))).controller();
             var x = ((HeatExchangerBaseTile) h.getBlockEntity(at(plant, 1, exchanger.hotIn()))).controller();
             var t = ((TurbineBaseTile) h.getBlockEntity(at(plant, 2, plant.machines().get(2).machine().ports().getFirst().pos()))).controller();
             r.setAllControlRodLevels(reactor.insertion());
+*/
+//?}
             r.setActive(biggerreactorsrework.multiblocks.reactor.state.ReactorActivity.ACTIVE);
             t.simulation().setNominalFlowRate(turbine.flow());
             t.simulation().setVentState(biggerreactorsrework.multiblocks.turbine.state.VentState.CLOSED);
+//? if =26.1.2 || =26.3 {
             t.setActive(true);
+            var coldIn = (ReactorCoolantPortTile) GameTestSupport.be(h,at(plant, 0, plant.machines().get(0).machine().port(MachineLayout.Role.REACTOR_COLD_IN).pos()));
+            var waterIn = (HeatExchangerFluidPortTile) GameTestSupport.be(h,at(plant, 1, exchanger.waterIn()));
+            var virtual = new VirtualPlant(spec, false);
+//?} else if =1.21.1 {
+/*            t.setActive(true);
             var coldIn = (ReactorCoolantPortTile) h.getBlockEntity(at(plant, 0, plant.machines().get(0).machine().port(MachineLayout.Role.REACTOR_COLD_IN).pos()));
             var waterIn = (HeatExchangerFluidPortTile) h.getBlockEntity(at(plant, 1, exchanger.waterIn()));
             var virtual = new VirtualPlant(spec, false);
+*/
+//?}
             long primaryLeft = primary, waterLeft = secondary;
             int ticks = 30000, window = 5000;
             double realPower = 0, virtualPower = 0, realFuel = 0, virtualFuel = 0;
@@ -297,16 +358,31 @@ public final class CalculatorGameTests {
         place(h, plant);
         h.startSequence().thenWaitUntil(() -> h.assertTrue(assembled(h, plant), "searched plant did not assemble")).thenExecute(() -> {
             configurePorts(h, plant);
+//? if =26.1.2 || =26.3 {
             var reactorPort = plant.machines().get(0).machine().port(MachineLayout.Role.REACTOR_COLD_IN).pos();
+            var r = ((ReactorBaseTile) GameTestSupport.be(h,at(plant, 0, reactorPort))).controller();
+            var t = ((TurbineBaseTile) GameTestSupport.be(h,at(plant, 1, plant.machines().get(1).machine().ports().getFirst().pos()))).controller();
+            r.setAllControlRodLevels(spec.reactor().insertion());
+//?} else if =1.21.1 {
+/*            var reactorPort = plant.machines().get(0).machine().port(MachineLayout.Role.REACTOR_COLD_IN).pos();
             var r = ((ReactorBaseTile) h.getBlockEntity(at(plant, 0, reactorPort))).controller();
             var t = ((TurbineBaseTile) h.getBlockEntity(at(plant, 1, plant.machines().get(1).machine().ports().getFirst().pos()))).controller();
             r.setAllControlRodLevels(spec.reactor().insertion());
+*/
+//?}
             r.setActive(biggerreactorsrework.multiblocks.reactor.state.ReactorActivity.ACTIVE);
             t.simulation().setNominalFlowRate(spec.turbine().flow());
             t.simulation().setVentState(biggerreactorsrework.multiblocks.turbine.state.VentState.CLOSED);
+//? if =26.1.2 || =26.3 {
             t.setActive(true);
+            var coldIn = (ReactorCoolantPortTile) GameTestSupport.be(h,at(plant, 0, reactorPort));
+            long left = spec.primaryCharge();
+//?} else if =1.21.1 {
+/*            t.setActive(true);
             var coldIn = (ReactorCoolantPortTile) h.getBlockEntity(at(plant, 0, reactorPort));
             long left = spec.primaryCharge();
+*/
+//?}
             int ticks = (int) outcome.validation().ticks() + 8000, window = 8000;
             double power = 0, fuel = 0;
             for (int tick = 0; tick < ticks; tick++) {
@@ -327,16 +403,23 @@ public final class CalculatorGameTests {
             BiggerReactors.LOGGER.info("Searched plant in the level: {} FE/t {} mB/t; predicted {} FE/t {} mB/t", power, fuel, predicted, outcome.validation().fuel());
             h.assertTrue(power >= 5000, "assembled plant missed the target: " + power);
             // The prediction may be conservative (slow rise after the validation windows), never optimistic.
-            h.assertTrue(power >= .99 * predicted && power <= 1.03 * predicted, "assembled " + power + " differs from predicted " + predicted);
-            h.assertTrue(Math.abs(fuel - outcome.validation().fuel()) <= .02 * outcome.validation().fuel(), "fuel " + fuel + " differs from predicted " + outcome.validation().fuel());
+            h.assertTrue(power >= .99 * predicted && power <= 1.01 * predicted, "assembled " + power + " differs from predicted " + predicted);
+            h.assertTrue(Math.abs(fuel - outcome.validation().fuel()) <= .01 * outcome.validation().fuel(), "fuel " + fuel + " differs from predicted " + outcome.validation().fuel());
         }).thenSucceed();
     }
 
     /** The author's sodium setup reaches about 468 kRF/t with a 6x5x6 reactor: the search must stay in that range of size. */
     @GameTest(template = "empty_7x7x7", timeoutTicks = 12000)
+//? if =26.1.2 || =26.3 {
     public static void sodiumPlantForHalfAMillionStaysCompact(GameTestHelper h) throws Exception {
+        if (!net.minecraft.core.registries.BuiltInRegistries.FLUID.containsKey(net.minecraft.resources.Identifier.parse("mekanism:sodium"))) {
+            h.succeed();
+//?} else if =1.21.1 {
+/*    public static void sodiumPlantForHalfAMillionStaysCompact(GameTestHelper h) throws Exception {
         if (!net.minecraft.core.registries.BuiltInRegistries.FLUID.containsKey(net.minecraft.resources.ResourceLocation.parse("mekanism:sodium"))) {
             h.succeed();
+*/
+//?}
             return;
         }
         var rows = new ArrayList<Map<String, Object>>();
@@ -364,8 +447,12 @@ public final class CalculatorGameTests {
         if (target == 3000000) {
             var x = outcome.spec().exchanger();
             h.assertTrue(x.layers() > 1, "large target still uses a flat exchanger: " + row);
-            long volume = outcome.plant().machines().stream().mapToLong(p -> (long) p.machine().width() * p.machine().height() * p.machine().depth()).sum();
-            h.assertTrue(volume < 10L * 6 * 9 + 48L * 5 * 4 + 11L * 32 * 11, "compact search regressed from the long baseline: " + row);
+            // Modified 2026-11-03: a shape check replaces the size baseline tied to the previous turbine yield.
+            for(var p:outcome.plant().machines()) {
+                int lo=Math.min(p.machine().width(),Math.min(p.machine().height(),p.machine().depth()));
+                int hi=Math.max(p.machine().width(),Math.max(p.machine().height(),p.machine().depth()));
+                h.assertTrue(hi<=3*lo,"balanced compactness regressed to a long machine: "+row);
+            }
         }
         if (target == 15000000) {
             var t = outcome.spec().turbine();
@@ -374,7 +461,7 @@ public final class CalculatorGameTests {
             h.assertTrue(outcome.validation().primaryError() == 0 && outcome.validation().waterError() == 0, "high-target circuit lost fluid");
         }
         }
-        java.nio.file.Files.writeString(java.nio.file.Path.of("calculator-sodium.json"), new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(rows));
+        StudyReports.write("thermal-calculator-sodium.json", new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(rows));
         h.succeed();
     }
 }

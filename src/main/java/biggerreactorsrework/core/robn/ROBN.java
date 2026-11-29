@@ -3,7 +3,6 @@ package biggerreactorsrework.core.robn;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.booleans.BooleanArrayList;
 import it.unimi.dsi.fastutil.bytes.ByteArrayList;
-import it.unimi.dsi.fastutil.bytes.ByteIterator;
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -249,15 +248,6 @@ public class ROBN {
         Endianness(int i) {
             val = (byte) i;
         }
-        
-        @SuppressWarnings("unused")
-        public static Endianness fromByte(byte b) {
-            if ((b & (1 << 7)) != 0) {
-                return BIG;
-            } else {
-                return LITTLE;
-            }
-        }
     }
     
     private static void requestBytes(ByteArrayList buf, int requiredBytes) {
@@ -395,10 +385,8 @@ public class ROBN {
             return;
         } else //noinspection StatementWithEmptyBody
             if (number instanceof BigDecimal) {
-            // TODO: 7/24/20  BigDecimal
         } else //noinspection StatementWithEmptyBody
                 if (number instanceof BigInteger) {
-            // TODO: 7/24/20  BigInteger
         }
         throw new IllegalArgumentException("Unsupported number type");
     }

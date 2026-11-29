@@ -32,7 +32,7 @@ public record CalculatorCatalog(List<String> fuels, List<String> moderators, Lis
                                 Map<String, TurbineCoilRegistry.CoilData> coilProperties,
                                 @Nullable FluidTransitionRegistry.FluidTransition water) {
     /** Bumped whenever the search or the virtual plant changes in a way that changes results. */
-    public static final int ENGINE_VERSION = 3;
+    public static final int ENGINE_VERSION = 5;
 
     public record Coolant(String id, Route route) { }
 
@@ -95,11 +95,11 @@ public record CalculatorCatalog(List<String> fuels, List<String> moderators, Lis
                                       Map<String, TurbineCoilRegistry.CoilData> coils, @Nullable FluidTransitionRegistry.FluidTransition water) {
         var text = new StringBuilder("engine=").append(ENGINE_VERSION).append('\n');
         moderators.forEach((id, p) -> text.append("m ").append(id).append(' ').append(p.absorption).append(' ').append(p.heatEfficiency)
-                .append(' ').append(p.moderation).append(' ').append(p.heatConductivity).append('\n'));
+                .append(' ').append(p.moderation).append(' ').append(p.heatConductivity).append(' ').append(p.passiveClass).append('\n'));
         coolants.forEach((id, t) -> text.append("c ").append(id).append(' ').append(CoolantComponents.fingerprint(t)).append(' ').append(t.recovery).append('\n'));
         if (water != null) text.append("w ").append(CoolantComponents.fingerprint(water)).append(' ').append(water.recovery).append('\n');
         coils.forEach((id, c) -> text.append("k ").append(id).append(' ').append(c.efficiency).append(' ').append(c.bonus).append(' ').append(c.extractionRate).append('\n'));
-        for (Object section : new Object[]{Config.CONFIG.Reactor, Config.CONFIG.Reactor.ModeSpecific, Config.CONFIG.Turbine, Config.CONFIG.HeatExchanger})
+        for (Object section : new Object[]{Config.CONFIG.Reactor, Config.CONFIG.Reactor.ModeSpecific, Config.CONFIG.Reactor.Thermal, Config.CONFIG.Turbine, Config.CONFIG.HeatExchanger})
             for (var field : section.getClass().getDeclaredFields()) {
                 if (Modifier.isStatic(field.getModifiers()) || !(field.getType().isPrimitive())) continue;
                 try {
@@ -142,7 +142,19 @@ public record CalculatorCatalog(List<String> fuels, List<String> moderators, Lis
 
     /** Client-side view of {@link #toClientTag()}; property maps stay empty on the client. */
     public static CalculatorCatalog fromClientTag(CompoundTag tag) {
+//? if =26.1.2 || =26.3 {
         var fuels = new ArrayList<String>();
+        tag.getListOrEmpty("fuels").forEach(t -> fuels.add(t.asString().orElse("")));
+        var moderators = new ArrayList<String>();
+        tag.getListOrEmpty("moderators").forEach(t -> moderators.add(t.asString().orElse("")));
+        var coolants = new ArrayList<Coolant>();
+        for (var t : tag.getListOrEmpty("coolants")) {
+            var entry = (CompoundTag) t;
+            try {
+                coolants.add(new Coolant(entry.getStringOr("id", ""), Route.valueOf(entry.getStringOr("route", ""))));
+            } catch (IllegalArgumentException ignored) {
+//?} else if =1.21.1 {
+/*        var fuels = new ArrayList<String>();
         tag.getList("fuels", Tag.TAG_STRING).forEach(t -> fuels.add(t.getAsString()));
         var moderators = new ArrayList<String>();
         tag.getList("moderators", Tag.TAG_STRING).forEach(t -> moderators.add(t.getAsString()));
@@ -152,11 +164,21 @@ public record CalculatorCatalog(List<String> fuels, List<String> moderators, Lis
             try {
                 coolants.add(new Coolant(entry.getString("id"), Route.valueOf(entry.getString("route"))));
             } catch (IllegalArgumentException ignored) {
+*/
+//?}
             }
         }
+//? if =26.1.2 || =26.3 {
         var coils = new ArrayList<String>();
+        tag.getListOrEmpty("coils").forEach(t -> coils.add(t.asString().orElse("")));
+        return new CalculatorCatalog(List.copyOf(fuels), List.copyOf(moderators), List.copyOf(coolants), List.copyOf(coils), tag.getStringOr("fingerprint", ""),
+                Map.of(), Map.of(), Map.of(), null);
+//?} else if =1.21.1 {
+/*        var coils = new ArrayList<String>();
         tag.getList("coils", Tag.TAG_STRING).forEach(t -> coils.add(t.getAsString()));
         return new CalculatorCatalog(List.copyOf(fuels), List.copyOf(moderators), List.copyOf(coolants), List.copyOf(coils), tag.getString("fingerprint"),
                 Map.of(), Map.of(), Map.of(), null);
+*/
+//?}
     }
 }

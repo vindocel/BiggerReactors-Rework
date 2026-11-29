@@ -3,7 +3,6 @@ package biggerreactorsrework.core.parsers;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-// TODO: 8/25/22 element tree safeties would be great, as is, these things are fragile AF
 public class Element {
     
     public Element(@Nonnull Type type, @Nullable String comment, @Nullable String name, @Nonnull Object value) {

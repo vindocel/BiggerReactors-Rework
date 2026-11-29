@@ -4,8 +4,10 @@ import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 
+
 /** Optional Dark Mode Everywhere exclusion: our panels and text already manage their own theme. */
 public final class DarkModeCompat {
+
     private DarkModeCompat() {}
 
     public static void onInterModEnqueue(InterModEnqueueEvent event) {
@@ -13,4 +15,5 @@ public final class DarkModeCompat {
             InterModComms.sendTo("darkmodeeverywhere", "dme-shaderblacklist", () -> "biggerreactorsrework.");
         }
     }
+
 }

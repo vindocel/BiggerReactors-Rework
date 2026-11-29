@@ -6,15 +6,21 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+//? if =26.1.2 || =26.3 {
 import mezz.jei.api.runtime.IJeiRuntime;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+//?} else if =1.21.1 {
+/*import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
+*/
+//?}
 import biggerreactorsrework.BiggerReactors;
 import biggerreactorsrework.Config;
 import biggerreactorsrework.client.deps.RecipeViewerData;
 import biggerreactorsrework.client.deps.RecipeViewers;
-import biggerreactorsrework.machine.blocks.CyaniteReprocessor;
+import biggerreactorsrework.machine.blocks.IndustrialProcessor;
 import biggerreactorsrework.client.deps.jei.classic.reactor.BlockModeratorCategory;
 import biggerreactorsrework.client.deps.jei.classic.reactor.FluidModeratorCategory;
 import biggerreactorsrework.client.deps.jei.classic.turbine.CoilCategory;
@@ -27,10 +33,18 @@ import java.util.List;
 @JeiPlugin
 public class BiggerReactorsJEIPlugin implements IModPlugin {
 
+//? if =26.1.2 || =26.3 {
     @Nonnull
+    public Identifier getPluginUid() {
+        return Identifier.fromNamespaceAndPath(BiggerReactors.modid, "jei_plugin");
+    }
+//?} else if =1.21.1 {
+/*    @Nonnull
     public ResourceLocation getPluginUid() {
         return ResourceLocation.fromNamespaceAndPath(BiggerReactors.modid, "jei_plugin");
     }
+*/
+//?}
 
     /** Modified 2026-10-27: viewers with native plugins do not need JEI compatibility categories. */
     private static boolean enabled() {
@@ -53,7 +67,7 @@ public class BiggerReactorsJEIPlugin implements IModPlugin {
             return;
         }
         IGuiHelper guiHelper = registration.getJeiHelpers().getGuiHelper();
-        registration.addRecipeCategories(new CyaniteReprocessingCategory(guiHelper));
+        registration.addRecipeCategories(new IndustrialProcessingCategory(guiHelper));
         registration.addRecipeCategories(new BlockModeratorCategory(guiHelper));
         registration.addRecipeCategories(new FluidModeratorCategory(guiHelper));
         registration.addRecipeCategories(new CoilCategory(guiHelper));
@@ -77,7 +91,7 @@ public class BiggerReactorsJEIPlugin implements IModPlugin {
         if (!enabled()) {
             return;
         }
-        registration.addRecipeCatalyst(new ItemStack(CyaniteReprocessor.INSTANCE), CyaniteReprocessingCategory.RECIPE_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(IndustrialProcessor.INSTANCE), IndustrialProcessingCategory.RECIPE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(ReactorTerminal.INSTANCE), BlockModeratorCategory.RECIPE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(ReactorTerminal.INSTANCE), FluidModeratorCategory.RECIPE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(TurbineTerminal.INSTANCE), CoilCategory.RECIPE_TYPE);
@@ -94,7 +108,7 @@ public class BiggerReactorsJEIPlugin implements IModPlugin {
         if (!enabled() || !Config.CONFIG.EnableJEIIntegration) {
             return;
         }
-        registration.addRecipes(CyaniteReprocessingCategory.RECIPE_TYPE, biggerreactorsrework.machine.recipe.ReprocessingRecipes.all(net.minecraft.client.Minecraft.getInstance().level).stream().map(holder -> new CyaniteReprocessingCategory.Recipe(holder.value())).toList());
+        registration.addRecipes(IndustrialProcessingCategory.RECIPE_TYPE, biggerreactorsrework.machine.recipe.ReprocessingRecipes.all(net.minecraft.client.Minecraft.getInstance().level).stream().map(holder -> new IndustrialProcessingCategory.Recipe(holder.value())).toList());
         registration.addRecipes(CoilCategory.RECIPE_TYPE, RecipeViewerData.coils().stream()
                 .map(c -> new CoilCategory.Recipe(c.block(), c.data())).toList());
         registration.addRecipes(FluidModeratorCategory.RECIPE_TYPE, RecipeViewerData.coolants().stream()

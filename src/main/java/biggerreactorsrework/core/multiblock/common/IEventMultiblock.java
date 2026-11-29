@@ -23,8 +23,6 @@ public interface IEventMultiblock<
         ControllerType extends MultiblockController<TileType, BlockType, ControllerType> & IEventMultiblock<TileType, BlockType, ControllerType>
         > extends IModularMultiblockController<TileType, BlockType, ControllerType> {
     
-    // TODO: more multiblock events, there are more of them
-    // TODO: find a way to make this generic, or integrated into the modules better
     interface AssemblyStateTransition {
         void onAssemblyStateTransition(IValidatedMultiblock.AssemblyState oldState, IValidatedMultiblock.AssemblyState newState);
         

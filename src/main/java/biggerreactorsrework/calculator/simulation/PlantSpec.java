@@ -25,10 +25,6 @@ public record PlantSpec(ReactorDesign reactor, @Nullable ReactorModeratorRegistr
         return new PlantSpec(value, moderator, coolant, exchanger, water, turbine, coil, primaryCharge, waterCharge);
     }
 
-    public PlantSpec withTurbine(TurbineDesign value) {
-        return new PlantSpec(reactor, moderator, coolant, exchanger, water, value, coil, primaryCharge, waterCharge);
-    }
-
     public PlantSpec withExchanger(ExchangerDesign value) {
         return new PlantSpec(reactor, moderator, coolant, value, water, turbine, coil, primaryCharge, waterCharge);
     }

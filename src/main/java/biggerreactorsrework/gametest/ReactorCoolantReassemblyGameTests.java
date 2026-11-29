@@ -8,15 +8,26 @@ import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
+//? if =26.1.2 || =26.3 {
 import net.neoforged.neoforge.gametest.*;
 
 /** Modified 2026-10-27: coolant identity and volumes must survive casing repair within the same session. */
+public final class ReactorCoolantReassemblyGameTests {
+    private static final BlockPos TERMINAL=new BlockPos(1,3,3),BROKEN=new BlockPos(1,5,1);
+    private static ReactorTerminalTile terminal(GameTestHelper h){return (ReactorTerminalTile)GameTestSupport.be(h,TERMINAL);}
+    private static void build(GameTestHelper h) {
+//?} else if =1.21.1 {
+/*import net.neoforged.neoforge.gametest.*;
+
+/^* Modified 2026-10-27: coolant identity and volumes must survive casing repair within the same session. ^/
 @GameTestHolder(BiggerReactors.modid)
 @PrefixGameTestTemplate(false)
 public final class ReactorCoolantReassemblyGameTests {
     private static final BlockPos TERMINAL=new BlockPos(1,3,3),BROKEN=new BlockPos(1,5,1);
     private static ReactorTerminalTile terminal(GameTestHelper h){return (ReactorTerminalTile)h.getBlockEntity(TERMINAL);}
     private static void build(GameTestHelper h) {
+*/
+//?}
         for(int x=1;x<=5;x++)for(int y=1;y<=5;y++)for(int z=1;z<=5;z++)
             if(x==1 || x==5 || y==1 || y==5 || z==1 || z==5)h.setBlock(x,y,z,ReactorCasing.INSTANCE);
         for(int y=2;y<=4;y++){
@@ -59,7 +70,7 @@ public final class ReactorCoolantReassemblyGameTests {
         h.assertTrue(tank.liquidType()==Fluids.WATER && tank.liquidAmount()==1000,"refill has incorrect identity or amount");h.succeed();
     }
     @GameTest(template="empty_7x7x7",timeoutTicks=160)
-    public static void mountedReactorWithLegacyLavaStopsUntilBothTanksAreCleared(GameTestHelper h) {
+    public static void mountedReactorWithLegacyLavaPreservesStockAndDiscardsHeat(GameTestHelper h) {
         build(h);
         h.startSequence().thenWaitUntil(()->h.assertTrue(terminal(h).nullableController()!=null && terminal(h).controller().simulation()!=null,"reactor not ready"))
           .thenExecute(()->{
@@ -70,7 +81,7 @@ public final class ReactorCoolantReassemblyGameTests {
             var old=tank.serializeNBT();old.putString("outFluid","minecraft:lava");tank.deserializeNBT(old);
             c.setActive(biggerreactorsrework.multiblocks.reactor.state.ReactorActivity.ACTIVE);
             for(int i=0;i<40;i++)c.tick();
-            h.assertTrue(c.simulation().fuelTank().fuel()==5000,"invalid mounted reactor burned fuel");
+            h.assertTrue(c.simulation().fuelTank().usableFuel()<5000 && c.simulation().coolantTank().transitionedLastTick()==0,"quarantine saved fuel or processed an invalid profile");
             h.assertTrue(tank.hasUnresolvedProfile() && tank.activeTransition()==null,"invalid reactor reinterpreted lava");
             h.assertTrue(tank.liquidAmount()==5000 && tank.vaporAmount()==1000,"invalid reactor changed its volumes");
             tank.dumpLiquid();

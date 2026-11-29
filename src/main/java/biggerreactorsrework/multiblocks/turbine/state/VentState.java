@@ -1,6 +1,5 @@
 package biggerreactorsrework.multiblocks.turbine.state;
 
-import javax.annotation.Nonnull;
 
 public enum VentState {
     OVERFLOW(0),
@@ -20,17 +19,6 @@ public enum VentState {
      */
     public int toInt() {
         return this.state;
-    }
-
-    /**
-     * Get an integer state usable with ROBN.
-     *
-     * @param state An integer usable with ROBN.
-     * @return An integer usable with ROBN.
-     */
-    @Deprecated
-    public static int toInt(@Nonnull VentState state) {
-        return state.state;
     }
 
     /**

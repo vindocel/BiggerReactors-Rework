@@ -2,25 +2,30 @@ package biggerreactorsrework.multiblocks.reactor.tiles;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+//? if =26.1.2 || =26.3 {
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
+//?} else if =1.21.1 {
+/*import net.minecraft.network.chat.Component;
+*/
+//?}
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+//? if =26.1.2 || =26.3 {
 import net.neoforged.neoforge.capabilities.Capabilities;
+import biggerreactorsrework.core.transfer.ItemSlots;
+import biggerreactorsrework.Config;
+//?} else if =1.21.1 {
+/*import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import biggerreactorsrework.Config;
-import biggerreactorsrework.blocks.materials.MaterialBlock;
-import biggerreactorsrework.items.ingots.BlutoniumIngot;
+*/
+//?}
 import biggerreactorsrework.items.ingots.CyaniteIngot;
 import biggerreactorsrework.items.ingots.UraniumIngot;
 import biggerreactorsrework.multiblocks.reactor.blocks.ReactorAccessPort;
@@ -41,65 +46,110 @@ import javax.annotation.Nullable;
 
 import static biggerreactorsrework.multiblocks.reactor.blocks.ReactorAccessPort.PortDirection.*;
 
+//? if =26.1.2 || =26.3 {
 @NonnullDefault
+public class ReactorAccessPortTile extends ReactorBaseTile implements ItemSlots, biggerreactorsrework.core.transfer.TransferSnapshots, MenuProvider, IHasUpdatableState<ReactorAccessPortState>, IEventMultiblock.AssemblyStateTransition {
+    // Modified 2026-10-30: refresh cached neighbors when their capability is invalidated.
+    private final biggerreactorsrework.core.capability.NeighborCapability<ItemSlots, ?> outputCapability =
+            biggerreactorsrework.core.capability.NeighborCapability.items(this);
+
+    @RegisterTile("reactor_access_port")
+//?} else if =1.21.1 {
+/*@NonnullDefault
 public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandler, MenuProvider, IHasUpdatableState<ReactorAccessPortState>, IEventMultiblock.AssemblyStateTransition {
     // Modified 2026-10-30: refresh cached neighbors when their capability is invalidated.
     private final biggerreactorsrework.core.capability.NeighborCapability<IItemHandler> outputCapability =
             new biggerreactorsrework.core.capability.NeighborCapability<>(this, Capabilities.ItemHandler.BLOCK);
-    
+
     @RegisterTile("reactor_access_port")
+*/
+//?}
     public static final BlockEntityType.BlockEntitySupplier<ReactorAccessPortTile> SUPPLIER = new RegisterTile.Producer<>(ReactorAccessPortTile::new);
-    
+
+//? if =26.1.2 || =26.3 {
     @RegisterCapability
-    private static final CapabilityRegistration ITEM_HANDLER_CAP_REGISTRATION = CapabilityRegistration.tileCap(Capabilities.ItemHandler.BLOCK, ReactorAccessPortTile.class);
-    
-    private static final TagKey<Item> uraniumIngotTag = TagKey.create(BuiltInRegistries.ITEM.key(), ResourceLocation.parse("c:ingots/uranium"));
-    private static final TagKey<Item> uraniumBlockTag = TagKey.create(BuiltInRegistries.ITEM.key(), ResourceLocation.parse("c:storage_blocks/uranium"));
-    
+    private static final CapabilityRegistration ITEM_HANDLER_CAP_REGISTRATION = CapabilityRegistration.tileItems(ReactorAccessPortTile.class);
+
     public static final int FUEL_SLOT = 0;
+//?} else if =1.21.1 {
+/*    @RegisterCapability
+    private static final CapabilityRegistration ITEM_HANDLER_CAP_REGISTRATION = CapabilityRegistration.tileCap(Capabilities.ItemHandler.BLOCK, ReactorAccessPortTile.class);
+
+    public static final int FUEL_SLOT = 0;
+*/
+//?}
     public static final int WASTE_SLOT = 1;
     public static final int FUEL_INSERT_SLOT = 2;
-    
+
     public ReactorAccessPortTile(BlockEntityType<?> tileEntityTypeIn, BlockPos pos, BlockState state) {
         super(tileEntityTypeIn, pos, state);
     }
-    
+
     private ReactorAccessPort.PortDirection direction = INLET;
-    private boolean fuelMode = false;
-    
+    private boolean recoverFuel = false;
+    private boolean autoInput;
+    private boolean autoExtract;
+
     public boolean isInlet() {
         return direction == INLET;
     }
-    
+
     public void setDirection(ReactorAccessPort.PortDirection direction) {
+        if (this.direction != direction) recoverFuel = false;
         this.direction = direction;
         this.setChanged();
     }
-    
+
     @Override
     protected void readNBT(CompoundTag compound) {
+//? if =26.1.2 || =26.3 {
+        autoInput = compound.getBooleanOr("autoInput", false);
+        autoExtract = compound.getBooleanOr("autoExtract", false);
+        if (compound.contains("direction")) {
+            direction = biggerreactorsrework.core.util.SavedValues.enumValue(ReactorAccessPort.PortDirection.class, compound.getStringOr("direction", ""), ReactorAccessPort.PortDirection.INLET);
+        }
+        if (!isInlet() && compound.getBooleanOr("fuelMode", false)) {
+            direction = INLET;
+//?} else if =1.21.1 {
+/*        autoInput = compound.getBoolean("autoInput");
+        autoExtract = compound.getBoolean("autoExtract");
         if (compound.contains("direction")) {
             direction = biggerreactorsrework.core.util.SavedValues.enumValue(ReactorAccessPort.PortDirection.class, compound.getString("direction"), ReactorAccessPort.PortDirection.INLET);
         }
-        if (compound.contains("fuelMode")) {
-            fuelMode = compound.getBoolean("fuelMode");
+        // Modified 2026-11-04: fuel recovery moved to the inlet; saved fuel outlets become recovering inlets.
+        if (!isInlet() && compound.getBoolean("fuelMode")) {
+            direction = INLET;
+*/
+//?}
+            recoverFuel = true;
+//? if =26.1.2 || =26.3 {
+        } else {
+            recoverFuel = isInlet() && compound.getBooleanOr("recoverFuel", false);
         }
+//?} else if =1.21.1 {
+/*        } else {
+            recoverFuel = isInlet() && compound.getBoolean("recoverFuel");
+        }
+*/
+//?}
     }
-    
+
     @Override
     protected CompoundTag writeNBT() {
         CompoundTag NBT = new CompoundTag();
         NBT.putString("direction", String.valueOf(direction));
-        NBT.putBoolean("fuelMode", fuelMode);
+        NBT.putBoolean("recoverFuel", recoverFuel);
+        NBT.putBoolean("autoInput", autoInput);
+        NBT.putBoolean("autoExtract", autoExtract);
         return NBT;
     }
-    
+
     @Nonnull
     @Override
     public DebugInfo getDebugInfo() {
         return super.getDebugInfo().add("PortDirection: " + direction);
     }
-    
+
     @Override
     public void onAssemblyStateTransition(IValidatedMultiblock.AssemblyState oldState, IValidatedMultiblock.AssemblyState newState) {
         if (newState != IValidatedMultiblock.AssemblyState.DISASSEMBLED) {
@@ -110,13 +160,34 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
             itemOutputDirection = null;
         }
         neighborChanged();
+//? if =26.1.2 || =26.3 {
     }
-    
+
     @Override
+    public Object transferSnapshot() {
+        var reactorSim = nullableController() == null ? null : controller().simulation();
+        return reactorSim == null ? null : new long[]{reactorSim.fuelTank().fuel(), reactorSim.fuelTank().waste()};
+    }
+
+    @Override
+    public void restoreTransferSnapshot(Object snapshot) {
+        var reactorSim = nullableController() == null ? null : controller().simulation();
+        if (reactorSim != null && snapshot instanceof long[] stock) {
+            reactorSim.fuelTank().restoreStored(stock[0], stock[1]);
+        }
+    }
+
+    @Override
+//?} else if =1.21.1 {
+/*    }
+
+    @Override
+*/
+//?}
     public int getSlots() {
         return 3;
     }
-    
+
     @Nonnull
     @Override
     public ItemStack getStackInSlot(int slot) {
@@ -137,57 +208,51 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
             return ItemStack.EMPTY;
         }
     }
-    
+
     @Nonnull
     @Override
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        if (!isInlet() || nullableController() == null || slot != FUEL_INSERT_SLOT) {
+        if (!isInlet() || recoverFuel || nullableController() == null || slot != FUEL_INSERT_SLOT) {
             return stack;
         }
         stack = stack.copy();
-        if (stack.getItem().builtInRegistryHolder().is(uraniumIngotTag) || stack.getItem().builtInRegistryHolder().is(uraniumIngotTag) || stack.getItem() == BlutoniumIngot.INSTANCE) {
-            long maxAcceptable = controller().refuel(stack.getCount() * Config.CONFIG.Reactor.FuelMBPerIngot, true);
-            long canAccept = maxAcceptable - (maxAcceptable % Config.CONFIG.Reactor.FuelMBPerIngot);
-            controller().refuel(canAccept, simulate);
-            if (canAccept > 0) {
-                stack.setCount(stack.getCount() - (int) (canAccept / Config.CONFIG.Reactor.FuelMBPerIngot));
-            }
-        }
-        if (stack.getItem().builtInRegistryHolder().is(uraniumBlockTag) || stack.getItem().builtInRegistryHolder().is(uraniumBlockTag) || stack.getItem() == MaterialBlock.BLUTONIUM.asItem()) {
-            long maxAcceptable = controller().refuel(stack.getCount() * (Config.CONFIG.Reactor.FuelMBPerIngot * 9), true);
-            long canAccept = maxAcceptable - (maxAcceptable % (Config.CONFIG.Reactor.FuelMBPerIngot * 9));
-            controller().refuel(canAccept, simulate);
-            if (canAccept > 0) {
-                stack.setCount(stack.getCount() - (int) (canAccept / (Config.CONFIG.Reactor.FuelMBPerIngot * 9)));
+        // Modified 2026-11-01: whole configurable fuel items only; division before multiplication prevents overflow.
+        long perItem = biggerreactorsrework.registries.ReactorFuelRegistry.amount(stack);
+        if (perItem > 0) {
+            long available = controller().refuel(Long.MAX_VALUE, true);
+            int count = (int) Math.min(stack.getCount(), available / perItem);
+            if (count > 0) {
+                long accepted = controller().refuel(count * perItem, simulate);
+                stack.shrink((int) (accepted / perItem));
             }
         }
         return stack;
     }
-    
+
     @Nonnull
     @Override
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
-        if (isInlet() || nullableController() == null || slot == FUEL_INSERT_SLOT) {
+        if (nullableController() == null) {
             return ItemStack.EMPTY;
         }
-        
-        if (slot == WASTE_SLOT && !fuelMode) {
+
+        if (slot == WASTE_SLOT && !isInlet()) {
             long maxExtractable = controller().extractWaste(amount * Config.CONFIG.Reactor.FuelMBPerIngot, true);
             long toExtracted = maxExtractable - (maxExtractable % Config.CONFIG.Reactor.FuelMBPerIngot);
             long extracted = controller().extractWaste(toExtracted, simulate);
-            
+
             return new ItemStack(CyaniteIngot.INSTANCE, (int) Math.min(amount, extracted / Config.CONFIG.Reactor.FuelMBPerIngot));
-        } else if (slot == FUEL_SLOT && fuelMode) {
+        } else if (slot == FUEL_SLOT && isInlet() && recoverFuel) {
             long maxExtractable = controller().extractFuel(amount * Config.CONFIG.Reactor.FuelMBPerIngot, true);
             long toExtracted = maxExtractable - (maxExtractable % Config.CONFIG.Reactor.FuelMBPerIngot);
             long extracted = controller().extractFuel(toExtracted, simulate);
-            
+
             return new ItemStack(UraniumIngot.INSTANCE, (int) Math.min(amount, extracted / Config.CONFIG.Reactor.FuelMBPerIngot));
         }
-        
+
         return ItemStack.EMPTY;
     }
-    
+
     @Override
     public int getSlotLimit(int slot) {
         if (nullableController() == null) {
@@ -199,72 +264,94 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
         }
         return (int) (reactorSim.fuelTank().capacity() / Config.CONFIG.Reactor.FuelMBPerIngot);
     }
-    
+
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
         if (slot == FUEL_INSERT_SLOT) {
-            return stack.getItem().builtInRegistryHolder().is(uraniumIngotTag) || stack.getItem() == BlutoniumIngot.INSTANCE
-                    || stack.getItem().builtInRegistryHolder().is(uraniumBlockTag) || stack.getItem() == MaterialBlock.BLUTONIUM.asItem();
+            return biggerreactorsrework.registries.ReactorFuelRegistry.amount(stack) > 0;
         } else if (slot == FUEL_SLOT) {
             return stack.getItem() == UraniumIngot.INSTANCE;
         } else {
             return stack.getItem() == CyaniteIngot.INSTANCE;
         }
+//? if =26.1.2 || =26.3 {
     }
-    
-    public int pushWaste(int waste, boolean simulated) {
-        neighborChanged();
-        if (itemOutput != null) {
-            waste /= Config.CONFIG.Reactor.FuelMBPerIngot;
-            int wasteHandled = 0;
-            for (int i = 0; i < itemOutput.getSlots(); i++) {
-                if (waste == 0) {
-                    break;
-                }
-                ItemStack toInsertStack = new ItemStack(CyaniteIngot.INSTANCE, waste);
-                ItemStack remainingStack = itemOutput.insertItem(i, toInsertStack, simulated);
-                wasteHandled += toInsertStack.getCount() - remainingStack.getCount();
-                waste -= toInsertStack.getCount() - remainingStack.getCount();
-            }
-            return (int) (wasteHandled * Config.CONFIG.Reactor.FuelMBPerIngot);
-        }
-        return 0;
+
+    public void ejectSelected() {
+//?} else if =1.21.1 {
+/*    }
+
+    // Modified 2026-11-04: outlets always send cyanite; a recovering inlet sends its stored fuel.
+    public void ejectSelected() {
+*/
+//?}
+        if (!isInlet()) ejectWaste();
+        else if (recoverFuel) ejectItems(FUEL_SLOT);
     }
-    
+
     public void ejectWaste() {
-        controller().extractWaste(pushWaste((int) controller().extractWaste(Integer.MAX_VALUE, true), false), false);
+        if (!isInlet()) ejectItems(WASTE_SLOT);
     }
-    
-    public int pushFuel(int fuel, boolean simulated) {
-        neighborChanged();
-        if (itemOutput != null) {
-            fuel /= Config.CONFIG.Reactor.FuelMBPerIngot;
-            int fuelHandled = 0;
-            for (int i = 0; i < itemOutput.getSlots(); i++) {
-                if (fuel == 0) {
-                    break;
-                }
-                ItemStack toInsertStack = new ItemStack(UraniumIngot.INSTANCE, fuel);
-                ItemStack remainingStack = itemOutput.insertItem(i, toInsertStack, simulated);
-                fuelHandled += toInsertStack.getCount() - remainingStack.getCount();
-                fuel -= toInsertStack.getCount() - remainingStack.getCount();
-            }
-            return (int) (fuelHandled * Config.CONFIG.Reactor.FuelMBPerIngot);
+
+    public void pushAutomaticOutput() {
+        if (!isInlet()) {
+            if (autoExtract) ejectWaste();
+        } else if (recoverFuel) {
+            ejectItems(FUEL_SLOT);
         }
-        return 0;
     }
-    
-    public void ejectFuel() {
-        controller().extractFuel(pushFuel((int) controller().extractFuel(Integer.MAX_VALUE, true), false), false);
+
+    public void pullAutomaticFuel() {
+        if (!isInlet() || recoverFuel || !autoInput || nullableController() == null
+                || controller().refuel(Long.MAX_VALUE, true) == 0) return;
+        neighborChanged();
+        var source = itemOutput;
+        if (source == null) return;
+
+        for (int slot = 0; slot < source.getSlots(); slot++) {
+            ItemStack available = source.extractItem(slot, 64, true);
+            int accepted = available.getCount() - insertItem(FUEL_INSERT_SLOT, available, true).getCount();
+            if (accepted > 0) {
+                ItemStack extracted = source.extractItem(slot, accepted, false);
+                ItemStack remainder = insertItem(FUEL_INSERT_SLOT, extracted, false);
+                if (!remainder.isEmpty()) source.insertItem(slot, remainder, false);
+            }
+        }
     }
-    
+
+    private void ejectItems(int slot) {
+        neighborChanged();
+        if (itemOutput == null || nullableController() == null) return;
+
+        ItemStack available = extractItem(slot, 64, true);
+//? if =26.1.2 || =26.3 {
+        if (available.isEmpty()) return;
+
+        int accepted = available.getCount() - ItemSlots.insert(itemOutput, available, false).getCount();
+        if (accepted > 0) extractItem(slot, accepted, false);
+//?} else if =1.21.1 {
+/*        if (available.isEmpty()) return;
+
+        int accepted = available.getCount() - net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(itemOutput, available, false).getCount();
+        if (accepted > 0) extractItem(slot, accepted, false);
+*/
+//?}
+    }
+
     @Nullable
     Direction itemOutputDirection;
     boolean connected;
+//? if =26.1.2 || =26.3 {
     @Nullable
+    ItemSlots itemOutput = null;
+    public final ReactorAccessPortState reactorAccessPortState = new ReactorAccessPortState(this);
+//?} else if =1.21.1 {
+/*    @Nullable
     IItemHandler itemOutput = null;
     public final ReactorAccessPortState reactorAccessPortState = new ReactorAccessPortState(this);
-    
+*/
+//?}
+
     @SuppressWarnings("DuplicatedCode")
     public void neighborChanged() {
         if (itemOutputDirection == null) {
@@ -276,13 +363,13 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
         itemOutput = outputCapability.get(itemOutputDirection);
         connected = itemOutput != null;
     }
-    
+
     @Override
     public void runRequest(String requestName, Object requestData) {
         if (nullableController() == null) {
             return;
         }
-        
+
         // Change IO direction.
         if (requestName.equals("setDirection")) {
             // Modified 2026-10-30: reject invalid command types and domains before mutation.
@@ -291,48 +378,63 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
             assert level != null;
             level.setBlockAndUpdate(this.worldPosition, this.getBlockState().setValue(PORT_DIRECTION_ENUM_PROPERTY, direction));
             return;
+//? if =26.1.2 || =26.3 {
         }
-        
+
+        if (requestName.equals("recoverFuel")) {
+//?} else if =1.21.1 {
+/*        }
+
         // Change fuel/waste ejection.
-        if (requestName.equals("setFuelMode")) {
-            if (!(requestData instanceof Integer value) || value < 0 || value > 1) return;
-            this.fuelMode = ((Integer) requestData != 0);
-            this.setChanged();
-            return;
-        }
-        
-        if (requestName.equals("ejectWaste")) {
-            if (fuelMode) {
-                ejectFuel();
-            } else {
-                ejectWaste();
+        if (requestName.equals("recoverFuel")) {
+*/
+//?}
+            if (isInlet() && requestData instanceof Boolean value) {
+                recoverFuel = value;
+                setChanged();
             }
             return;
         }
-        
+
+        if (requestName.equals("ejectWaste")) {
+            ejectSelected();
+            return;
+        }
+
+        if (requestName.equals("autoInput") || requestName.equals("autoExtract")) {
+            if (requestData instanceof Boolean value && isInlet() == requestName.equals("autoInput")) {
+                if (isInlet()) autoInput = value;
+                else autoExtract = value;
+                setChanged();
+            }
+            return;
+        }
+
         super.runRequest(requestName, requestData);
     }
-    
+
     @Override
     public Component getDisplayName() {
         return Component.translatable(ReactorAccessPort.INSTANCE.getDescriptionId());
     }
-    
+
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int windowId, Inventory playerInventory, Player player) {
         return new ReactorAccessPortContainer(windowId, this.worldPosition, player);
     }
-    
+
     @Override
     public ReactorAccessPortState getState() {
         this.updateState();
         return this.reactorAccessPortState;
     }
-    
+
     @Override
     public void updateState() {
         reactorAccessPortState.direction = (this.direction == INLET);
-        reactorAccessPortState.fuelMode = this.fuelMode;
+        reactorAccessPortState.recoverFuel = this.recoverFuel;
+        reactorAccessPortState.autoInput = this.autoInput;
+        reactorAccessPortState.autoExtract = this.autoExtract;
     }
 }

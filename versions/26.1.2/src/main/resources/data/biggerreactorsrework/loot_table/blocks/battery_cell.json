@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "name": "pool1",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "biggerreactorsrework:battery_cell",
+          "functions": [
+            {
+              "source": "block_entity",
+              "ops": [
+                {
+                  "source": "local.energy",
+                  "target": "energy",
+                  "op": "replace"
+                }
+              ],
+              "function": "minecraft:copy_custom_data"
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

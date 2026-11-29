@@ -3,7 +3,6 @@ package biggerreactorsrework.calculator.service;
 import biggerreactorsrework.BiggerReactors;
 import biggerreactorsrework.Config;
 import biggerreactorsrework.calculator.*;
-import biggerreactorsrework.calculator.design.MachineLayout;
 import biggerreactorsrework.calculator.search.PlantSearch;
 import biggerreactorsrework.calculator.simulation.PlantRun;
 import net.minecraft.nbt.CompoundTag;
@@ -12,7 +11,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 
-import javax.annotation.Nullable;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -90,9 +88,16 @@ public final class CalculatorService {
         return cachedCatalog;
     }
 
+//? if =26.1.2 || =26.3 {
     static void receive(ServerPlayer player, CompoundTag tag) {
+        switch (tag.getStringOr("type", "")) {
+            case CalculatorNetwork.CATALOG -> {
+//?} else if =1.21.1 {
+/*    static void receive(ServerPlayer player, CompoundTag tag) {
         switch (tag.getString("type")) {
             case CalculatorNetwork.CATALOG -> {
+*/
+//?}
                 if (!LAST_CATALOG.acquire(player.getUUID(), System.nanoTime())) return;
                 var reply = new CompoundTag();
                 reply.putString("type", CalculatorNetwork.CATALOG);
@@ -100,23 +105,44 @@ public final class CalculatorService {
                 CalculatorNetwork.toPlayer(player, reply);
             }
             case CalculatorNetwork.CANCEL -> {
+//? if =26.1.2 || =26.3 {
                 var job = JOBS.get(player.getUUID());
+                if (job != null && job.session.equals(tag.getStringOr("session", ""))) cancel(player.getUUID());
+            }
+//?} else if =1.21.1 {
+/*                var job = JOBS.get(player.getUUID());
                 if (job != null && job.session.equals(tag.getString("session"))) cancel(player.getUUID());
             }
+*/
+//?}
             case CalculatorNetwork.START -> start(player, tag);
             default -> { }
         }
     }
 
+//? if =26.1.2 || =26.3 {
     private static void start(ServerPlayer player, CompoundTag tag) {
+        String session = tag.getStringOr("session", "");
+        if (session.isEmpty() || session.length() > MAX_SESSION) return;
+//?} else if =1.21.1 {
+/*    private static void start(ServerPlayer player, CompoundTag tag) {
         String session = tag.getString("session");
         if (session.isEmpty() || session.length() > MAX_SESSION) return;
+*/
+//?}
         if (!LAST_REQUEST.acquire(player.getUUID(), System.nanoTime())) {
             finish(player, session, failure(CalculationStatus.BUSY));
             return;
+//? if =26.1.2 || =26.3 {
         }
+        var request = CalculatorRequest.fromTag(tag.getCompoundOrEmpty("request"));
+        if (request == null) {
+//?} else if =1.21.1 {
+/*        }
         var request = CalculatorRequest.fromTag(tag.getCompound("request"));
         if (request == null) {
+*/
+//?}
             finish(player, session, failure(CalculationStatus.INVALID_INPUT));
             return;
         }
@@ -134,9 +160,16 @@ public final class CalculatorService {
             return;
         }
         cancel(player.getUUID());
+//? if =26.1.2 || =26.3 {
         var cancelled = new AtomicBoolean();
+        var server = player.level().getServer();
+        var id = player.getUUID();
+//?} else if =1.21.1 {
+/*        var cancelled = new AtomicBoolean();
         var server = player.server;
         var id = player.getUUID();
+*/
+//?}
         long[] lastProgress = {0};
         PlantSearch.Progress progress = (phase, done, total) -> {
             long t = System.currentTimeMillis();
@@ -206,7 +239,7 @@ public final class CalculatorService {
             if (outcome.alternate() != null) values.put(CalculationResult.POWER_ALT, outcome.alternate().power());
             values.put(CalculationResult.FUEL, r.fuel());
             values.put(CalculationResult.EFFICIENCY, r.efficiency());
-            values.put(CalculationResult.FUEL_TEMPERATURE, r.fuelTemperature());
+            r.thermal().values().forEach((key,value)->{if(value instanceof Number n)values.put("thermal_"+key,n.doubleValue());});
             values.put(CalculationResult.DRIFT, r.drift());
             values.put(CalculationResult.TICKS, (double) r.ticks());
             values.put(CalculationResult.WINDOW, (double) r.window());

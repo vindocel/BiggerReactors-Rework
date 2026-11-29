@@ -1,15 +1,23 @@
 package biggerreactorsrework.multiblocks.reactor.client;
 
+//? if =26.1.2 || =26.3 {
 import biggerreactorsrework.client.GuiTheme;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.player.Inventory;
+//?} else if =1.21.1 {
+/*import biggerreactorsrework.client.GuiTheme;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import biggerreactorsrework.BiggerReactors;
+*/
+//?}
 import biggerreactorsrework.client.Biselector;
 import biggerreactorsrework.client.SelectorColors;
 import biggerreactorsrework.client.GuiArt;
@@ -20,16 +28,23 @@ import biggerreactorsrework.multiblocks.reactor.state.ReactorCoolantPortState;
 import biggerreactorsrework.core.client.gui.elements.InteractiveElement;
 import biggerreactorsrework.core.client.gui.screens.ModScreen;
 
+//? if =26.1.2 || =26.3 {
 import javax.annotation.Nonnull;
+
+public class ReactorCoolantPortScreen extends ModScreen<ReactorCoolantPortContainer> {
+//?} else if =1.21.1 {
+/*import javax.annotation.Nonnull;
 
 @OnlyIn(Dist.CLIENT)
 public class ReactorCoolantPortScreen extends ModScreen<ReactorCoolantPortContainer> {
+*/
+//?}
 
 
     private ReactorCoolantPortState reactorCoolantPortState;
 
     public ReactorCoolantPortScreen(ReactorCoolantPortContainer container, Inventory playerInventory, Component title) {
-        super(container, playerInventory, title, 142, 56);
+        super(container, playerInventory, title, 142, 76);
 
         // Initialize access port state.
         reactorCoolantPortState = (ReactorCoolantPortState) this.getMenu().getGuiPacket();
@@ -58,10 +73,25 @@ public class ReactorCoolantPortScreen extends ModScreen<ReactorCoolantPortContai
     /**
      * Initialize controls.
      */
+    private Biselector<ReactorCoolantPortContainer> maintenance;
+
+    private boolean showRecovery() {
+        return reactorCoolantPortState.direction;
+    }
+
     public void initControls() {
+        maintenance = new Biselector<>(this,8,50,Component.translatable("thermal.biggerreactorsrework.recover_cold_coolant_tooltip"),()->reactorCoolantPortState.maintenanceCold?1:0,SelectorColors.CYAN);
+        maintenance.onMouseReleased = (mx, my, button) -> {
+            if (!showRecovery()) return false;
+            getMenu().executeRequest("recoverInput", !reactorCoolantPortState.maintenanceCold);
+            return true;
+        };
+        maintenance.disable();
+        addScreenElement(maintenance);
+
         // (Left) Direction toggle:
         Biselector<ReactorCoolantPortContainer> directionToggle = new Biselector<>(this, 8, 18, Component.translatable("screen.biggerreactorsrework.reactor_coolant_port.direction_toggle.tooltip"),
-                () -> reactorCoolantPortState.direction ? 0 : 1, SelectorColors.RED);
+                () -> reactorCoolantPortState.direction ? 0 : 1, SelectorColors.CYAN, SelectorColors.RED);
         directionToggle.onMouseReleased = (mX, mY, btn) -> {
             // Click logic.
             this.getMenu().executeRequest("setDirection", directionToggle.getState() == 0 ? 1 : 0);
@@ -99,8 +129,32 @@ public class ReactorCoolantPortScreen extends ModScreen<ReactorCoolantPortContai
      * @param mouseY       The y position of the mouse.
      * @param partialTicks Partial ticks.
      */
+//? if =26.1.2 || =26.3 {
     @Override
+    public void extractRenderState(@Nonnull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+        if (showRecovery()) maintenance.enable();
+        else maintenance.disable();
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+
+        // Render text for input/output direction:
+        if (reactorCoolantPortState.direction) {
+            // Text for an inlet:
+            graphics.text(this.getFont(), Component.translatable("screen.biggerreactorsrework.reactor_coolant_port.direction_toggle.input").getString(), this.getLeftPos() + 42, this.getTopPos() + 22, GuiTheme.textColor(), false);
+
+        } else {
+            // Text for an outlet:
+            graphics.text(this.getFont(), Component.translatable("screen.biggerreactorsrework.reactor_coolant_port.direction_toggle.output").getString(), this.getLeftPos() + 42, this.getTopPos() + 22, GuiTheme.textColor(), false);
+        }
+
+        // Render text for manual tank eject:
+        graphics.text(this.getFont(), Component.translatable("screen.biggerreactorsrework.reactor_coolant_port.manual_dump").getString(), this.getLeftPos() + 26, this.getTopPos() + 38, GuiTheme.textColor(), false);
+        if (showRecovery()) GuiArt.scrollingText(graphics,getFont(),Component.translatable("thermal.biggerreactorsrework.recover_cold_coolant").getString(),getLeftPos()+42,getTopPos()+54,92,GuiTheme.textColor());
+    }
+//?} else if =1.21.1 {
+/*    @Override
     public void render(@Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        if (showRecovery()) maintenance.enable();
+        else maintenance.disable();
         super.render(graphics, mouseX, mouseY, partialTicks);
 
         // Render text for input/output direction:
@@ -115,7 +169,10 @@ public class ReactorCoolantPortScreen extends ModScreen<ReactorCoolantPortContai
 
         // Render text for manual tank eject:
         graphics.drawString(this.getFont(), Component.translatable("screen.biggerreactorsrework.reactor_coolant_port.manual_dump").getString(), this.getGuiLeft() + 26, this.getGuiTop() + 38, GuiTheme.textColor(), false);
+        if (showRecovery()) GuiArt.scrollingText(graphics,getFont(),Component.translatable("thermal.biggerreactorsrework.recover_cold_coolant").getString(),getGuiLeft()+42,getGuiTop()+54,92,GuiTheme.textColor());
     }
+*/
+//?}
 
     @Override
     protected GuiFrame frame() {

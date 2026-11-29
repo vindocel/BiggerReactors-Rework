@@ -156,7 +156,6 @@ public class MultiblockController<
             return;
         }
         
-        // TODO: state updating check
         
         //noinspection unchecked
         var toAttachModule = (MultiblockTileModule<TileType, BlockType, ControllerType>) toAttachGeneric;
@@ -440,7 +439,6 @@ public class MultiblockController<
             detach(tile, false, true, false);
         }
         final var newMultiblocks = new ObjectArrayList<ControllerType>();
-        // TODO: move to A* because its likely that its split into two
         final var tempModuleArrays = new ObjectArrayList<MultiblockTileModule<TileType, BlockType, ControllerType>>();
         final var newMultiblockModules = new ObjectOpenHashSet<MultiblockTileModule<TileType, BlockType, ControllerType>>();
         while (!toOrphan.isEmpty()) {

@@ -12,9 +12,16 @@ import biggerreactorsrework.calculator.simulation.PlantSpec;
 import biggerreactorsrework.registries.FluidTransitionRegistry;
 import biggerreactorsrework.registries.ReactorModeratorRegistry;
 import biggerreactorsrework.registries.TurbineCoilRegistry;
+//? if =26.1.2 || =26.3 {
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
+//?} else if =1.21.1 {
+/*import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+*/
+//?}
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -556,9 +563,8 @@ public final class PlantSearch {
         long primary = spec.reactorTankCapacity();
         long water = 0;
         if (spec.exchanger() != null) {
-            long channels = spec.exchanger().channelVolume() / 2;
-            primary += channels / 2;
-            water = channels * 9 / 10;
+            primary += spec.exchanger().channelVolume() / 4;
+            water = spec.exchanger().waterVolume() * 9 / 20;
         }
         return spec.withCharges(primary, water);
     }
@@ -569,13 +575,14 @@ public final class PlantSearch {
         Candidate best = chosen;
         long reactor = spec.reactorTankCapacity();
         long channels = spec.exchanger() == null ? 0 : spec.exchanger().channelVolume() / 2;
+        long waterChannels = spec.exchanger() == null ? 0 : spec.exchanger().waterVolume() / 2;
         var options = new ArrayList<long[]>();
         if (spec.exchanger() == null) {
             options.add(new long[]{reactor * 3 / 4, 0});
         } else {
             for (long hot : new long[]{channels / 4, channels * 3 / 4})
                 options.add(new long[]{reactor + hot, spec.waterCharge()});
-            options.add(new long[]{spec.primaryCharge(), channels * 6 / 10});
+            options.add(new long[]{spec.primaryCharge(), waterChannels * 6 / 10});
         }
         for (var option : options) {
             if (!budgetLeft()) break;
@@ -627,9 +634,18 @@ public final class PlantSearch {
     }
 
     @Nullable
+//? if =26.1.2 || =26.3 {
     private static Block block(String id) {
+        var key = Identifier.tryParse(id);
+        if (key == null || !BuiltInRegistries.BLOCK.containsKey(key)) return null;
+        return BuiltInRegistries.BLOCK.getValue(key);
+    }
+//?} else if =1.21.1 {
+/*    private static Block block(String id) {
         var key = ResourceLocation.tryParse(id);
         if (key == null || !BuiltInRegistries.BLOCK.containsKey(key)) return null;
         return BuiltInRegistries.BLOCK.get(key);
     }
+*/
+//?}
 }

@@ -1,3 +1,4 @@
+// Modified 2026-11-02: fuel-paid thermal model, persistent output balancing and preserved overfill.
 package biggerreactorsrework.multiblocks.reactor;
 
 // Modified 2026-10-26: protect independently stored inventories when joining controllers.
@@ -12,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import biggerreactorsrework.Config;
@@ -31,7 +31,6 @@ import biggerreactorsrework.registries.ReactorModeratorRegistry;
 import biggerreactorsrework.core.CoreEvents;
 import biggerreactorsrework.core.debug.DebugInfo;
 import biggerreactorsrework.core.multiblock.MultiblockController;
-import biggerreactorsrework.core.multiblock.MultiblockTileModule;
 import biggerreactorsrework.core.multiblock.ValidationException;
 import biggerreactorsrework.core.multiblock.common.IEventMultiblock;
 import biggerreactorsrework.core.multiblock.common.IPersistentMultiblock;
@@ -57,29 +56,29 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
         ITouchingMultiblock<ReactorBaseTile, ReactorBaseBlock, ReactorMultiblockController>,
         IEventMultiblock<ReactorBaseTile, ReactorBaseBlock, ReactorMultiblockController>,
         ITickablePartsMultiblock<ReactorBaseTile, ReactorBaseBlock, ReactorMultiblockController> {
-    
+
     public ReactorMultiblockController(Level level) {
         super(level, ReactorBaseTile.class, ReactorBaseBlock.class);
     }
-    
+
     @Nullable
     @Override
     public Vector3ic minSize() {
         return new Vector3i(3);
     }
-    
+
     @Nullable
     @Override
     public Vector3ic maxSize() {
         return new Vector3i(Config.CONFIG.Reactor.MaxLength, Config.CONFIG.Reactor.MaxHeight, Config.CONFIG.Reactor.MaxWidth);
     }
-    
+
     @Override
     public void rectangularValidationStarted() {
         foundRods = 0;
         foundManifolds = 0;
     }
-    
+
     @Override
     public void rectangularBlockValidated(Block block) {
         if (block == ReactorFuelRod.INSTANCE) {
@@ -89,13 +88,13 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             foundManifolds++;
         }
     }
-    
+
     @Override
     public boolean allowedInteriorBlock(Block block) {
         return block instanceof net.minecraft.world.level.block.AirBlock ||
                 (!(block instanceof net.minecraft.world.level.block.LiquidBlock) && block.defaultBlockState().getFluidState().isEmpty() && ReactorModeratorRegistry.isBlockAllowed(block));
     }
-    
+
     @Override
     public void validateStage1() throws ValidationException {
         if (terminals.isEmpty()) {
@@ -108,7 +107,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             throw new ValidationException("multiblock.error.biggerreactorsrework.coolant_and_power_ports");
         }
     }
-    
+
     @Override
     public void validateStage2() throws ValidationException {
         final int[] contacts={0};
@@ -117,7 +116,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             if(state.getBlock()==ReactorFuelRod.INSTANCE) for(Direction direction: new Direction[]{Direction.NORTH,Direction.SOUTH,Direction.EAST,Direction.WEST})
                 if(level.getBlockState(new BlockPos(position.x,position.y,position.z).relative(direction)).getBlock()==ReactorManifold.INSTANCE) contacts[0]++;
         });
-        if(!coolantPorts.isEmpty() && contacts[0]==0) throw new ValidationException("multiblock.error.biggerreactorsrework.reactor.no_manifold_contact");
+        // Modified 2026-11-02: isolated rods burn and lose heat instead of invalidating assembly.
         if (foundRods > fuelRods.size()) {
             Util.chunkCachedBlockStateIteration(min().add(1, 1, 1, new Vector3i()), max().sub(1, 1, 1, new Vector3i()), level, (state, position) -> {
                 if (!(state.getBlock() instanceof ReactorFuelRod)) {
@@ -142,14 +141,14 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             });
             throw new ValidationException(Component.translatable("multiblock.error.biggerreactorsrework.reactor.dangling_manifold_unknown_position"));
         }
-        
+
         final long tick = CoreEvents.tickNumber();
-        
+
         final int maxY = max().y();
         final int internalMinY = min().y() + 1;
-        
+
         int rodCount = 0;
-        
+
         //noinspection ForLoopReplaceableByForEach
         for (int j = 0; j < controlRods.size(); j++) {
             var controlRodPos = controlRods.get(j).getBlockPos();
@@ -159,16 +158,16 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             final int x = controlRodPos.getX(), z = controlRodPos.getZ();
             for (int i = internalMinY; i < maxY; i++) {
                 final var tile = blocks.getTile(x, i, z);
-                
+
                 if (!(tile instanceof ReactorFuelRodTile)) {
                     throw new ValidationException(Component.translatable("multiblock.error.biggerreactorsrework.fuel_rod_gap", controlRodPos.getX(), i, controlRodPos.getZ()));
                 }
-                
+
                 ((ReactorFuelRodTile) tile).lastCheckedTick = tick;
                 rodCount++;
             }
         }
-        
+
         if (rodCount != fuelRods.size()) {
             //noinspection ForLoopReplaceableByForEach
             for (int i = 0; i < fuelRods.size(); i++) {
@@ -178,71 +177,18 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
                 }
             }
         }
-        
-        if (!manifolds.isEmpty()) {
-            final var manifoldsToCheck = new ArrayList<MultiblockTileModule<?, ?, ?>>();
-            
-            final var directions = Direction.values();
-            int minx = min().x() + 1, miny = min().y() + 1, minz = min().z() + 1;
-            int maxx = max().x() - 1, maxy = max().y() - 1, maxz = max().z() - 1;
-            for (ReactorManifoldTile manifold : manifolds) {
-                BlockPos pos = manifold.getBlockPos();
-                
-                if (pos.getX() == minx || pos.getX() == maxx ||
-                        pos.getY() == miny || pos.getY() == maxy ||
-                        pos.getZ() == minz || pos.getZ() == maxz) {
-                    var manifoldModule = manifold.multiblockModule();
-                    for (int i = 0; i < 6; i++) {
-                        final var direction = directions[i];
-                        final MultiblockTileModule<?, ?, ?> neighborModule = manifoldModule.getNeighbor(direction);
-                        if (neighborModule == null) {
-                            continue;
-                        }
-                        final BlockEntity neighborTile = neighborModule.iface;
-                        if (!(neighborTile instanceof ReactorGlassTile) && ((ReactorBaseBlock) neighborTile.getBlockState().getBlock()).isGoodForExterior()) {
-                            manifoldsToCheck.add(manifoldModule);
-                            manifold.lastCheckedTick = tick;
-                            break;
-                        }
-                    }
-                }
-            }
-            
-            while (!manifoldsToCheck.isEmpty()) {
-                // done like this to avoid array shuffling
-                MultiblockTileModule<?, ?, ?> manifoldModule = manifoldsToCheck.remove(manifoldsToCheck.size() - 1);
-                for (int i = 0; i < 6; i++) {
-                    final var direction = directions[i];
-                    final MultiblockTileModule<?, ?, ?> neighborModule = manifoldModule.getNeighbor(direction);
-                    if (neighborModule == null) {
-                        continue;
-                    }
-                    final BlockEntity neighborTile = neighborModule.iface;
-                    if (neighborTile instanceof ReactorManifoldTile neighborManifoldTile) {
-                        if (neighborManifoldTile.lastCheckedTick != tick) {
-                            manifoldsToCheck.add(neighborModule);
-                            neighborManifoldTile.lastCheckedTick = tick;
-                        }
-                    }
-                }
-            }
-            
-            for (ReactorManifoldTile manifold : manifolds) {
-                if (manifold.lastCheckedTick != tick) {
-                    BlockPos pos = manifold.getBlockPos();
-                    throw new ValidationException(Component.translatable("multiblock.error.biggerreactorsrework.disconnected_manifold", pos.getX(), pos.getY(), pos.getZ()));
-                }
-            }
-        }
+
+        // Modified 2026-11-02: manifolds share logical buffers; no casing connection or circulation is required.
+
     }
-    
+
     private int foundRods = 0;
     private int foundManifolds = 0;
-    
+
     private boolean updateBlockStates = false;
-    
+
     private ReactorActivity reactorActivity = ReactorActivity.INACTIVE;
-    
+
     private final Set<ReactorTerminalTile> terminals = new HashSet<>();
 
     public net.minecraft.core.BlockPos appearancePos(net.minecraft.core.BlockPos fallback) {
@@ -264,7 +210,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
     private final Set<ReactorAccessPortTile> accessPorts = new HashSet<>();
     private final Set<ReactorCoolantPortTile> coolantPorts = new HashSet<>();
     private final ObjectArrayList<ReactorManifoldTile> manifolds = new ObjectArrayList<>();
-    
+
     @Override
     protected synchronized void onPartAdded(ReactorBaseTile tile) {
         if (tile instanceof ReactorTerminalTile) {
@@ -296,7 +242,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             manifolds.add((ReactorManifoldTile) tile);
         }
     }
-    
+
     @Override
     protected synchronized void onPartRemoved(ReactorBaseTile tile) {
         if (tile instanceof ReactorTerminalTile) {
@@ -339,29 +285,29 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             }
         }
     }
-    
+
     public void updateBlockStates() {
         terminals.forEach(terminal -> {
             level.setBlock(terminal.getBlockPos(), terminal.getBlockState().setValue(ReactorActivity.REACTOR_ACTIVITY_ENUM_PROPERTY, reactorActivity), 3);
             terminal.setChanged();
         });
     }
-    
+
     public synchronized void setActive(ReactorActivity newState) {
         if (reactorActivity != newState) {
             reactorActivity = newState;
             updateBlockStates = true;
         }
     }
-    
+
     public void toggleActive() {
         setActive(reactorActivity == ReactorActivity.ACTIVE ? ReactorActivity.INACTIVE : ReactorActivity.ACTIVE);
     }
-    
+
     public boolean isActive() {
         return reactorActivity == ReactorActivity.ACTIVE;
     }
-    
+
     @Override
     protected boolean hasStoredContents() { return simulation!=null && (simulation.fuelTank().totalStored()>0 || simulation.battery()!=null && simulation.battery().stored()>0)
                 || coolantTank!=null && coolantTank.hasStoredContents()
@@ -371,42 +317,70 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
     public CompoundTag mergeNBTs(CompoundTag nbtA, CompoundTag nbtB) {
         return nbtA;
     }
-    
+
     @Override
+//? if =26.1.2 || =26.3 {
     public void read(CompoundTag compound) {
+        balancedOutputs=compound.getBooleanOr("balancedOutputs", false);outputCursor=compound.getIntOr("outputCursor", 0);maintenanceCursor=compound.getIntOr("maintenanceCursor", 0);
+        if (compound.contains("reactorState")) {
+            // Modified 2026-10-30: tolerate invalid saved activity and reject invalid command values.
+            reactorActivity = biggerreactorsrework.core.util.SavedValues.enumValue(ReactorActivity.class, compound.getStringOr("reactorState", "").toUpperCase(Locale.US), ReactorActivity.INACTIVE);
+        }
+//?} else if =1.21.1 {
+/*    public void read(CompoundTag compound) {
+        balancedOutputs=compound.getBoolean("balancedOutputs");outputCursor=compound.getInt("outputCursor");maintenanceCursor=compound.getInt("maintenanceCursor");
         if (compound.contains("reactorState")) {
             // Modified 2026-10-30: tolerate invalid saved activity and reject invalid command values.
             reactorActivity = biggerreactorsrework.core.util.SavedValues.enumValue(ReactorActivity.class, compound.getString("reactorState").toUpperCase(Locale.US), ReactorActivity.INACTIVE);
         }
-        if (compound.contains("autoEjectWaste")) {
-            autoEjectWaste = compound.getBoolean("autoEjectWaste");
-        }
-        
+*/
+//?}
+
         if (compound.contains("simulationData")) {
+//? if =26.1.2 || =26.3 {
             simulation = null;
+            simulationData = new DataCompound(compound.getByteArray("simulationData").orElseGet(() -> new byte[0]));
+        }
+        if (compound.contains("coolantTankWrapper")) {
+            coolantTankNBT = compound.getCompoundOrEmpty("coolantTankWrapper");
+        }
+//?} else if =1.21.1 {
+/*            simulation = null;
             simulationData = new DataCompound(compound.getByteArray("simulationData"));
         }
         if (compound.contains("coolantTankWrapper")) {
             coolantTankNBT = compound.getCompound("coolantTankWrapper");
         }
-        
+*/
+//?}
+
         updateBlockStates = true;
     }
-    
+
     @Nonnull
     public CompoundTag write() {
         CompoundTag compound = new CompoundTag();
+        compound.putBoolean("balancedOutputs",balancedOutputs);compound.putInt("outputCursor",outputCursor);compound.putInt("maintenanceCursor",maintenanceCursor);
         {
             compound.putString("reactorState", reactorActivity.toString());
-            compound.putBoolean("autoEjectWaste", autoEjectWaste);
             if (simulation != null) {
                 var phosCompound = simulation.save();
+//? if =26.1.2 || =26.3 {
                 if (phosCompound != null) {
+                    compound.putByteArray("simulationData", phosCompound.toROBN().toByteArray());
+                }
+            } else if (simulationData != null) {
+                compound.putByteArray("simulationData", simulationData.toROBN().toByteArray());
+            }
+//?} else if =1.21.1 {
+/*                if (phosCompound != null) {
                     compound.putByteArray("simulationData", phosCompound.toROBN());
                 }
             } else if (simulationData != null) {
                 compound.putByteArray("simulationData", simulationData.toROBN());
             }
+*/
+//?}
             if (coolantTank != null) {
                 compound.put("coolantTankWrapper", coolantTank.serializeNBT());
             } else if (coolantTankNBT != null) {
@@ -415,28 +389,26 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
         }
         return compound;
     }
-    
-    
+
+
     @Override
     protected void merge(ReactorMultiblockController other) {
-//        if (state != AssemblyState.PAUSED) {
-//            setActive(ReactorActivity.INACTIVE);
-//        }
         distributeFuel();
         other.distributeFuel();
     }
-    
+
     @Override
     public void onStateTransition(AssemblyState oldAssemblyState, AssemblyState newAssemblyState) {
         IRectangularMultiblock.super.onStateTransition(oldAssemblyState, newAssemblyState);
         if(newAssemblyState == AssemblyState.ASSEMBLED){
             onValidationPassed();
+            advancements.report(level, min(), max(), "reactor_formed");
         }
         for (ReactorCoolantPortTile coolantPort : coolantPorts) {
             coolantPort.onAssemblyStateTransition(oldAssemblyState, newAssemblyState);
         }
     }
-    
+
     protected void onValidationPassed() {
         SimulationDescription simulationDescription = new SimulationDescription();
         simulationDescription.setSize(max().x() - min().x() - 1, max().y() - min().y() - 1, max().z() - min().z() - 1);
@@ -483,10 +455,10 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
                 coolantTank.deserializeNBT(coolantTankNBT);
             }
         }
-        
+
         updateControlRodLevels();
         collectFuel();
-        
+
         int levels = this.max().y() - this.min().y() - 1;
         final int rodsPerLevel = fuelRods.size() / levels;
         fuelRodsByLevel.clear();
@@ -504,7 +476,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             rodLevel -= minY;
             levelArrays[rodLevel].add(rod);
         }
-        
+
         updateFuelRenderingLevel(true);
         if(!terminals.isEmpty()) {
             var anchor=terminals.iterator().next().getBlockPos();
@@ -521,7 +493,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             }
         }
     }
-    
+
     @Override
     protected void onPartBroken(@Nonnull ReactorBaseTile tile) {
         setActive(ReactorActivity.INACTIVE);
@@ -530,6 +502,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
     @Override
     public void onDisassembled() {
         biggerreactorsrework.audio.MachineAudio.publish(0, min(), max(), terminals, false, 0);
+        manifolds.forEach(manifold->setManifoldLight(manifold,false));
         if(capacityEstimate!=null)capacityEstimate.cancel(true);
         capacityEstimate=null;statisticsProfile="";
         distributeFuel();
@@ -539,7 +512,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             simulation = null;
         }
     }
-    
+
     @Nullable
     private IReactorSimulation simulation;
     @Nullable
@@ -573,7 +546,17 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
         double manual=controlRods.stream().mapToDouble(r->1-r.getInsertion()/100).average().orElse(0);
         if(potential!=null) rows.add(biggerreactorsrework.core.util.Statistics.rate("manual_limit",potential.burn()*manual));
         rows.add(biggerreactorsrework.core.util.Statistics.rate("burn_current",s.fuelTank().burnedLastTick()));
-        rows.add(biggerreactorsrework.core.util.Statistics.row("fuel_temperature",String.format(java.util.Locale.ROOT,"%.1f K",s.fuelHeat())));
+        var thermal=s.thermal();
+        for(var entry:thermal.values().entrySet()) {
+            String keyName=entry.getKey();Object value=entry.getValue();
+            String unit=keyName.endsWith("RF")?" RF/t":java.util.Set.of("generated","capturable","isolated","structural","processed","useful","processLoss","missingCoolant","blockedOutput","rounding").contains(keyName)?" kJ/t":
+                    keyName.equals("usableFuel")?" mB":java.util.Set.of("burnPerRod","requestedBurn").contains(keyName)?" mB/t":"";
+            if(keyName.endsWith("Efficiency") || keyName.equals("occupancy"))value=String.format(java.util.Locale.ROOT,"%.2f%%",((Number)value).doubleValue()*100);
+            else if(value instanceof Double number)value=String.format(java.util.Locale.ROOT,"%.4f%s",number,unit);
+            else if(!unit.isEmpty())value=value+unit;
+            rows.add(biggerreactorsrework.core.util.Statistics.row("thermal_"+keyName,value));
+        }
+        rows.add(biggerreactorsrework.core.util.Statistics.row("thermal_conversion",String.format(java.util.Locale.ROOT,"%.2f%%",thermal.generated()>0?100*thermal.processed()/thermal.generated():0)));
         String reason=reactorActivity!=ReactorActivity.ACTIVE?"inactive":s.fuelTank().fuel()==0?"no_fuel":manual<=0?"manual":"normal";
         if(coolantTank!=null) {
             rows.add(biggerreactorsrework.core.util.Statistics.pair(coolantTank));
@@ -581,8 +564,6 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             rows.add(biggerreactorsrework.core.util.Statistics.quantity("cold_stored",coolantTank.liquidAmount()));
             rows.add(biggerreactorsrework.core.util.Statistics.quantity("hot_stored",coolantTank.vaporAmount()));
             rows.add(biggerreactorsrework.core.util.Statistics.row("output_occupancy",String.format(java.util.Locale.ROOT,"%.1f%%",coolantTank.perSideCapacity()<=0?0:100d*coolantTank.vaporAmount()/coolantTank.perSideCapacity())));
-            rows.add(biggerreactorsrework.core.util.Statistics.row("output_retained",String.format(java.util.Locale.ROOT,"%.1f%%",100*s.retainedOutputFraction())));
-            rows.add(biggerreactorsrework.core.util.Statistics.row("output_limit",String.format(java.util.Locale.ROOT,"%.1f%%",100*s.outputLimit())));
             if(potential!=null) rows.add(biggerreactorsrework.core.util.Statistics.rate("conversion_potential",potential.converted()));
             rows.add(biggerreactorsrework.core.util.Statistics.rate("conversion_current",s.coolantTank().transitionedLastTick()));
             rows.add(biggerreactorsrework.core.util.Statistics.rate("input_current",coolantTank.inputRate));
@@ -591,7 +572,8 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
                 if(profile==null || coolantTank.liquidAmount()==0)reason="cold_shortage";
                 else if(coolantTank.vaporAmount()>=coolantTank.perSideCapacity())reason="hot_blocked";
                 else if(s.outputLimit()<.999)reason=s.retainedOutputFraction()>0?"hot_accumulation":"output_recovering";
-                else if(s.burnFraction()<.999)reason="thermal_limit";
+                else if(s.burnFraction()<.999)reason="partial_supply";
+                else if(s.thermal().structuralEfficiency()<.999)reason="structural_loss";
                 else if(manual<.999)reason="manual";
             }
             if(profile==null && (coolantTank.liquidAmount()>0 || coolantTank.vaporAmount()>0))reason=coolantTank.hasUnresolvedProfile()?"invalid_coolant":"unidentified_coolant";
@@ -605,62 +587,76 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
     }
     @Nullable
     CompoundTag coolantTankNBT;
-    
+
     @Nullable
     public IReactorSimulation simulation() {
         return simulation;
     }
-    
+
     @Nullable
     public ReactorTransitionTank coolantTank() {
         return coolantTank;
     }
-    
+
+    public boolean balancedOutputs;
+    private int outputCursor,maintenanceCursor;
     private boolean forceDirty = false;
-    
+    // Added 2026-11-01: native milestones observe actual assembly and simulation output.
+    private final biggerreactorsrework.advancement.ReworkAdvancements.Reporter advancements = new biggerreactorsrework.advancement.ReworkAdvancements.Reporter();
+
     @Override
     public synchronized void tick() {
-        
+
         if (updateBlockStates) {
             updateBlockStates = false;
             updateBlockStates();
         }
-        
+
         if (simulation == null) {
             return;
         }
-        
-        simulation.tick(reactorActivity == ReactorActivity.ACTIVE && (coolantTank==null || !coolantTank.hasUnresolvedProfile()));
+
+        accessPorts.forEach(ReactorAccessPortTile::pullAutomaticFuel);
+        simulation.tick(reactorActivity == ReactorActivity.ACTIVE);
+        if (simulation.battery() != null && simulation.battery().generatedLastTick() > 0) advancements.report(level, min(), max(), "reactor_power");
+        if (simulation.coolantTank() != null && simulation.coolantTank().transitionedLastTick() > 0) advancements.report(level, min(), max(), "liquid_cooling");
         // Modified 2026-10-28: observe actual burning, allowing short operation gaps.
         if (simulation.fuelTank().burnedLastTick() > 0) soundActiveUntil = CoreEvents.tickNumber() + 10;
         biggerreactorsrework.audio.MachineAudio.publish(0, min(), max(), terminals,
                 reactorActivity == ReactorActivity.ACTIVE && CoreEvents.tickNumber() < soundActiveUntil, 0);
         if(coolantTank!=null)coolantTank.sampleFlows();
         if(CoreEvents.tickNumber()%10==0)updateCoolantRendering();
-        if (autoEjectWaste) {
-            ejectWaste();
-        }
-        
+        accessPorts.forEach(ReactorAccessPortTile::pushAutomaticOutput);
+
         var battery = simulation.battery();
         if (battery != null) {
             biggerreactorsrework.core.energy.PowerDistribution.distribute(battery.stored(), powerPorts,
                     ReactorPowerTapTile::distributePower, battery::extract);
 
         }
-        
-        // i know this is just a hose out, not sure if it should be changed or not
+
         if (coolantTank != null) {
-            coolantPorts.forEach(ReactorCoolantPortTile::pushFluid);
+            if (balancedOutputs) {
+                for (boolean maintenance : new boolean[]{false,true}) {
+                    int phase=maintenance?0:1;
+                    var targets=coolantPorts.stream().filter(p->p.isRecoveringInput()==maintenance)
+                            .sorted(java.util.Comparator.comparing(ReactorCoolantPortTile::getBlockPos))
+                            .<java.util.function.LongUnaryOperator>map(p->p::offerFluid).toList();
+                    var result=biggerreactorsrework.thermal.BalancedOutput.distribute(coolantTank.fluidAmountInTank(phase),targets,maintenance?maintenanceCursor:outputCursor);
+                    coolantTank.maintenanceDrain(phase,coolantTank.maintenanceFluid(phase),coolantTank.maintenanceComponents(phase),result.accepted(),false);
+                    if(maintenance)maintenanceCursor=result.nextCursor();else outputCursor=result.nextCursor();
+                }
+            } else coolantPorts.forEach(ReactorCoolantPortTile::pushFluid);
         }
-        
+
         updateFuelRenderingLevel();
-        
+
         if (CoreEvents.tickNumber() % 2 == 0 || forceDirty) {
             forceDirty = false;
             dirty();
         }
     }
-    
+
     long currentFuelRenderLevel = 0;
     private void updateCoolantRendering(){
         if(terminals.isEmpty())return;
@@ -671,58 +667,67 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
         var view=coolantTank==null?biggerreactorsrework.core.fluids.FluidRenderSnapshot.EMPTY:
             biggerreactorsrework.core.fluids.FluidRenderSnapshot.capture(coolantTank);
         double coldFill=view.inputFill(),hotFill=view.outputFill();
+        boolean glow=coolantTank!=null && (coldFill>0 && coolantTank.getFluidInTank(0).getFluidType().getLightLevel(coolantTank.getFluidInTank(0))>0
+                || hotFill>0 && coolantTank.getFluidInTank(1).getFluidType().getLightLevel(coolantTank.getFluidInTank(1))>0);
+        manifolds.forEach(manifold->setManifoldLight(manifold,glow));
         if(cold.equals(terminal.renderCold) && hot.equals(terminal.renderHot) && origin.equals(terminal.renderOrigin) && coldFill==terminal.renderColdFill && hotFill==terminal.renderHotFill)return;
         terminal.renderCold=cold;terminal.renderHot=hot;terminal.renderOrigin=origin;terminal.renderColdFill=coldFill;terminal.renderHotFill=hotFill;
         level.sendBlockUpdated(terminal.getBlockPos(),terminal.getBlockState(),terminal.getBlockState(),2);
     }
+    private void setManifoldLight(ReactorManifoldTile manifold,boolean lit){
+        var state=manifold.getBlockState();var property=net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
+        if(state.hasProperty(property) && state.getValue(property)!=lit)level.setBlock(manifold.getBlockPos(),state.setValue(property,lit),3);
+    }
     long currentWasteRenderLevel = 0;
-    
+
     private void updateFuelRenderingLevel() {
         updateFuelRenderingLevel(false);
     }
-    
+
     private void updateFuelRenderingLevel(boolean forceFullUpdate) {
-        
+
         if (simulation == null || simulation.fuelTank().capacity() == 0) {
             return;
         }
-        
+
+        long capacity = simulation.fuelTank().capacity();
         long rodPixels = fuelRodsByLevel.size() * 16L;
-        long fuelPixels = (simulation.fuelTank().totalStored() * rodPixels) / simulation.fuelTank().capacity();
-        long wastePixels = (simulation.fuelTank().waste() * rodPixels) / simulation.fuelTank().capacity();
-        
+        // Modified 2026-11-15: an overfilled tank renders as full instead of indexing levels above the reactor.
+        long fuelPixels = Math.min(simulation.fuelTank().totalStored(), capacity) * rodPixels / capacity;
+        long wastePixels = Math.min(simulation.fuelTank().waste(), capacity) * rodPixels / capacity;
+
         if (!forceFullUpdate && fuelPixels == currentFuelRenderLevel && wastePixels == currentWasteRenderLevel) {
             return;
         }
-        
+
         long lowerFuelPixel = Math.min(currentFuelRenderLevel, fuelPixels);
         long upperFuelPixel = Math.max(currentFuelRenderLevel, fuelPixels);
-        
+
         long lowerWastePixel = Math.min(currentWasteRenderLevel, wastePixels);
         long upperWastePixel = Math.max(currentWasteRenderLevel, wastePixels);
-        
+
         if (forceFullUpdate) {
             lowerFuelPixel = lowerWastePixel = 0;
             upperFuelPixel = upperWastePixel = rodPixels;
         }
-        
+
         long lowerFuelUpdateLevel = lowerFuelPixel / 16;
         long upperFuelUpdateLevel = upperFuelPixel / 16 + (((upperFuelPixel % 16) > 0) ? 1 : 0);
-        
+
         long lowerWasteUpdateLevel = lowerWastePixel / 16;
         long upperWasteUpdateLevel = upperWastePixel / 16 + (((upperWastePixel % 16) > 0) ? 1 : 0);
-        
+
         Long2ObjectLinkedOpenHashMap<BlockState> newStates = new Long2ObjectLinkedOpenHashMap<>();
-        
+
         if (lowerFuelPixel != upperFuelPixel) {
             for (long i = lowerFuelUpdateLevel; i < upperFuelUpdateLevel; i++) {
                 long levelBasePixel = i * 16;
                 int levelFuelPixel = (int) Math.max(Math.min(fuelPixels - levelBasePixel, 16), 0);
-                
+
                 final var rodLevel = fuelRodsByLevel.get((int) i);
                 BlockState state = rodLevel.get(0).getBlockState();
                 BlockState newState = state.setValue(ReactorFuelRod.FUEL_HEIGHT_PROPERTY, levelFuelPixel);
-                
+
                 final var levelRodCount = rodLevel.size();
                 //noinspection ForLoopReplaceableByForEach
                 for (int j = 0; j < levelRodCount; j++) {
@@ -735,7 +740,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
                 }
             }
         }
-        
+
         if (lowerWastePixel != upperWastePixel) {
             for (long i = lowerWasteUpdateLevel; i < upperWasteUpdateLevel; i++) {
                 long levelBasePixel = i * 16;
@@ -745,7 +750,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
                 BlockState state = baseFuelRod.getBlockState();
                 state = newStates.getOrDefault(baseFuelRod.getBlockPos().asLong(), state);
                 BlockState newState = state.setValue(ReactorFuelRod.WASTE_HEIGHT_PROPERTY, levelWastePixel);
-                
+
                 final var levelRodCount = rodLevel.size();
                 //noinspection ForLoopReplaceableByForEach
                 for (int j = 0; j < levelRodCount; j++) {
@@ -756,28 +761,27 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
                         currentFuelRod.setBlockState(newState);
                     }
                 }
-                
+
             }
         }
-        
+
         Util.setBlockStates(newStates, level);
-        
+
         currentFuelRenderLevel = fuelPixels;
         currentWasteRenderLevel = wastePixels;
     }
-    
+
     private void distributeFuel() {
         if (simulation == null) {
             return;
         }
         simulation.settle();
         if (simulation.fuelTank().totalStored() > 0 && !fuelRods.isEmpty()) {
-            long fuelToDistribute = simulation.fuelTank().fuel();
-            long fuelLeft = simulation.fuelTank().fuel();
-            long wasteToDistribute = simulation.fuelTank().waste();
-            long wasteLeft = simulation.fuelTank().waste();
-            simulation.fuelTank().extractFuel(fuelToDistribute, false);
-            simulation.fuelTank().extractWaste(wasteToDistribute, false);
+            // Transfer only whole, unconsumed units; the fractional unit stays with persistent simulationData.
+            long fuelToDistribute = simulation.fuelTank().extractFuel(Long.MAX_VALUE, false);
+            long fuelLeft = fuelToDistribute;
+            long wasteToDistribute = simulation.fuelTank().extractWaste(Long.MAX_VALUE, false);
+            long wasteLeft = wasteToDistribute;
             fuelToDistribute /= fuelRods.size();
             wasteToDistribute /= fuelRods.size();
             //noinspection ForLoopReplaceableByForEach
@@ -809,10 +813,12 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
                     }
                 }
             }
+            // A reduced capacity never deletes legacy overfill.
+            fuelRods.getFirst().fuel+=fuelLeft;fuelRods.getFirst().waste+=wasteLeft;
             dirty();
         }
     }
-    
+
     private void collectFuel() {
         if (simulation == null) {
             return;
@@ -827,82 +833,76 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             fuelRod.fuel = 0;
             fuelRod.waste = 0;
         }
-        simulation.fuelTank().insertFuel(totalFuel, false);
-        simulation.fuelTank().insertWaste(totalWaste, false);
+        var preserved=simulation.save();var savedTank=preserved.getCompound("fuelTank");
+        long fuel=simulation.fuelTank().fuel(),waste=simulation.fuelTank().waste();
+        savedTank.put("fuel",fuel>Long.MAX_VALUE-totalFuel?Long.MAX_VALUE:fuel+totalFuel);
+        savedTank.put("waste",waste>Long.MAX_VALUE-totalWaste?Long.MAX_VALUE:waste+totalWaste);
+        preserved.put("fuelTank",savedTank);simulation.load(preserved);
         dirty();
+//? if =26.1.2 || =26.3 {
     }
-    
-    private boolean autoEjectWaste = true;
-    
+
+
     public synchronized void ejectWaste() {
-        if (simulation == null) {
-            return;
-        }
-        for (ReactorAccessPortTile accessPort : accessPorts) {
-            if (accessPort.isInlet()) {
-                continue;
-            }
-            long wastePushed = accessPort.pushWaste((int) simulation.fuelTank().waste(), false);
-            forceDirty = simulation.fuelTank().extractWaste(wastePushed, false) > 0;
-            
-        }
-        
-        // outlets have already taken as much as they can, now just hose it out the inlets too
-        // this will only actually do anything with items, so, we only care if there is a full ingot or more
-        // if/when fluid fueling is added, only oulets will output it
-        if (simulation.fuelTank().waste() > Config.CONFIG.Reactor.FuelMBPerIngot) {
-            for (ReactorAccessPortTile accessPort : accessPorts) {
-                long wastePushed = accessPort.pushWaste((int) simulation.fuelTank().waste(), false);
-                forceDirty = simulation.fuelTank().extractWaste(wastePushed, false) > 0;
-            }
+//?} else if =1.21.1 {
+/*    }
+
+    public synchronized void ejectWaste() {
+*/
+//?}
+        if (simulation != null) {
+            accessPorts.forEach(ReactorAccessPortTile::ejectWaste);
         }
     }
-    
+
     public synchronized long extractWaste(long mb, boolean simulated) {
         if (simulation == null || assemblyState() != AssemblyState.ASSEMBLED) {
             return 0;
         }
         long wasteExtracted = simulation.fuelTank().extractWaste(mb, simulated);
-        forceDirty = wasteExtracted > 0 && !simulated;
+        forceDirty |= wasteExtracted > 0 && !simulated;
         return wasteExtracted;
     }
-    
+
     public synchronized long extractFuel(long mb, boolean simulated) {
         if (simulation == null || assemblyState() != AssemblyState.ASSEMBLED) {
             return 0;
         }
         long fuelExtracted = simulation.fuelTank().extractFuel(mb, simulated);
-        forceDirty = fuelExtracted > 0 && !simulated;
+        forceDirty |= fuelExtracted > 0 && !simulated;
         return fuelExtracted;
     }
-    
+
     public synchronized long refuel(long mb, boolean simulated) {
         if (simulation == null || assemblyState() != AssemblyState.ASSEMBLED) {
             return 0;
         }
         long fuelInserted = simulation.fuelTank().insertFuel(mb, simulated);
-        forceDirty = fuelInserted > 0 && !simulated;
+        forceDirty |= fuelInserted > 0 && !simulated;
         return fuelInserted;
     }
-    
+
     public void updateReactorState(ReactorState reactorState) {
         if (simulation == null) {
             return;
         }
-        
+
         final var battery = simulation.battery();
         final var coolantTank = simulation.coolantTank();
         final var coolantTankWrapper = this.coolantTank;
         if (battery == null && (coolantTank == null || coolantTankWrapper == null)) {
             return;
         }
-        
-        // TODO: These are mixed between the new enums and old booleans. Migrate them fully to enums.
+
         reactorState.reactorActivity = reactorActivity;
         reactorState.reactorType = simulation.battery() != null ? ReactorType.PASSIVE : ReactorType.ACTIVE;
-        
-        reactorState.doAutoEject = autoEjectWaste;
-        
+
+        reactorState.balancedOutputs=balancedOutputs;
+        var thermal=simulation.thermal();
+        reactorState.heatGenerated=thermal.generated();reactorState.heatCapturable=thermal.capturable();reactorState.structuralEfficiency=thermal.structuralEfficiency();
+        var cfg=Config.CONFIG.Reactor;var preset=cfg.Thermal.snapshot(cfg.PerFuelRodCapacity,cfg.CoolantTankAmountPerFuelRod);
+        reactorState.heatScale=thermal.rods()*preset.burnPerRod(thermal.rods())*preset.heatPerFuel();
+
         if (battery != null) {
             reactorState.energyStored = battery.stored();
             reactorState.energyCapacity = battery.capacity();
@@ -910,18 +910,18 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             reactorState.energyStored = 0;
             reactorState.energyCapacity = 0;
         }
-        
+
         reactorState.exhaustOrigin=coolantTankWrapper==null?"":biggerreactorsrework.registries.CoolantComponents.origin(coolantTankWrapper.fluidComponentsInTank(1));
         reactorState.wasteStored = simulation.fuelTank().waste();
         reactorState.fuelStored = simulation.fuelTank().fuel();
         reactorState.fuelCapacity = simulation.fuelTank().capacity();
-        
+
         if (coolantTank != null && coolantTankWrapper != null) {
             reactorState.coolantStored = coolantTank.liquidAmount();
             reactorState.coolantCapacity = coolantTank.perSideCapacity();
             coolantTankWrapper.liquidType();
             reactorState.coolantResourceLocation = Objects.requireNonNull(BuiltInRegistries.FLUID.getKey(coolantTankWrapper.liquidType())).toString();
-            
+
             reactorState.exhaustStored = coolantTank.vaporAmount();
             reactorState.exhaustCapacity = coolantTank.perSideCapacity();
             coolantTankWrapper.vaporType();
@@ -930,40 +930,44 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             reactorState.coolantStored = 0;
             reactorState.coolantCapacity = 0;
             reactorState.coolantResourceLocation = Objects.requireNonNull(BuiltInRegistries.FLUID.getKey(Fluids.EMPTY)).toString();
-            
+
             reactorState.exhaustStored = 0;
             reactorState.exhaustCapacity = 0;
             reactorState.exhaustResourceLocation = Objects.requireNonNull(BuiltInRegistries.FLUID.getKey(Fluids.EMPTY)).toString();
         }
         reactorState.caseHeatStored = simulation.stackHeat();
         reactorState.fuelHeatStored = simulation.fuelHeat();
-        
+
         reactorState.reactivityRate = simulation.fertility();
         reactorState.fuelUsageRate = simulation.fuelTank().burnedLastTick();
         reactorState.reactorOutputRate = battery != null ? battery.generatedLastTick() : coolantTank.transitionedLastTick();
     }
-    
+
     public void runRequest(String requestName, @Nullable Object requestData) {
         switch (requestName) {
+            case "balancedOutputs" -> { if(requestData instanceof Boolean value) { balancedOutputs=value;dirty(); } }
             // Set the reactor to ACTIVE or INACTIVE.
             case "setActive" -> {
                 if (!(requestData instanceof Integer value) || value < 0 || value > 1) {
                     return;
                 }
                 setActive(ReactorActivity.fromInt((Integer) requestData));
+//? if =26.1.2 || =26.3 {
             }
-            
+
             // Enable or disable waste ejection.
-            case "setAutoEject" -> {
-                if (!(requestData instanceof Integer value) || value < 0 || value > 1) {
-                    return;
-                }
-                autoEjectWaste = ((Integer) requestData != 0);
-            }
-            
+
             // Manually eject waste.
             case "ejectWaste" -> ejectWaste();
-            
+//?} else if =1.21.1 {
+/*            }
+
+            // Enable or disable waste ejection.
+            // Manually eject waste.
+            case "ejectWaste" -> ejectWaste();
+*/
+//?}
+
             // Manually dump tanks.
             case "dumpTanks" -> {
                 if (coolantTank != null) {
@@ -973,13 +977,12 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             }
         }
     }
-    
+
     @Nullable
     @Override
     public DebugInfo getControllerDebugInfo() {
         final var info = new DebugInfo("Reactor Controller");
         info.add("State: " + reactorActivity);
-        info.add("AutoEjectWaste: " + autoEjectWaste);
         if (simulation == null) {
             info.add("Simulation is null");
         } else {
@@ -987,23 +990,23 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
         }
         return info;
     }
-    
+
     public synchronized void setAllControlRodLevels(double newLevel) {
         controlRods.forEach(rod -> {
             rod.setInsertion(newLevel);
         });
         updateControlRodLevels();
     }
-    
+
     public synchronized void setControlRodLevel(int index, double newLevel) {
         controlRods.get(index).setInsertion(newLevel);
         updateControlRodLevels();
     }
-    
+
     public double controlRodLevel(int index) {
         return controlRods.get(index).getInsertion();
     }
-    
+
     public void updateControlRodLevels() {
         controlRods.forEach(rod -> {
             BlockPos pos = rod.getBlockPos();
@@ -1015,17 +1018,17 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             }
         });
     }
-    
+
     public int controlRodCount() {
         return controlRods.size();
     }
-    
+
     public String controlRodName(int index) {
         synchronized (controlRods) {
             return controlRods.get(index).getName();
         }
     }
-    
+
     public void setControlRodName(int index, String newName) {
         synchronized (controlRods) {
             controlRods.get(index).setName(newName);

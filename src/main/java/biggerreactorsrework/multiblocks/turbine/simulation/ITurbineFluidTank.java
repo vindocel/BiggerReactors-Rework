@@ -1,6 +1,5 @@
 package biggerreactorsrework.multiblocks.turbine.simulation;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.material.Fluid;
 import biggerreactorsrework.util.NbtSerializable;
 import biggerreactorsrework.core.fluids.IFluidTankHandler;

@@ -220,7 +220,6 @@ public interface IValidatedMultiblock<
             }
             for (int i = 0; i < size; i++) {
                 final var entity = tileElements[i];
-                // TODO: this is slow, *very* slow
                 final var module = entity.validatedModule();
                 final var pos = posElements[i];
                 final BlockState oldState = entity.getBlockState();
@@ -245,7 +244,6 @@ public interface IValidatedMultiblock<
             }
             for (int i = 0; i < size; i++) {
                 final var entity = tileElements[i];
-                // TODO: this is slow, *very* slow
                 final var module = entity.validatedModule();
                 final var pos = posElements[i];
                 final BlockState oldState = entity.getBlockState();
