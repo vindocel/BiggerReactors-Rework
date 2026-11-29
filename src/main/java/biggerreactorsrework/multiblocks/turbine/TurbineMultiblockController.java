@@ -349,7 +349,6 @@ public class TurbineMultiblockController extends MultiblockController<TurbineBas
             rotorShafts.add((TurbineRotorShaftTile) tile);
         }
         if (tile instanceof TurbineRotorBladeTile) {
-//            rotorBlades.add((TurbineRotorBladeTile) tile);
             attachedBladeCount++;
         }
         if (tile instanceof TurbinePowerTapTile) {
@@ -380,7 +379,6 @@ public class TurbineMultiblockController extends MultiblockController<TurbineBas
             }
         }
         if (tile instanceof TurbineRotorBladeTile) {
-//            rotorBlades.remove(tile);
             attachedBladeCount--;
         }
         if (tile instanceof TurbinePowerTapTile) {
@@ -722,16 +720,6 @@ public class TurbineMultiblockController extends MultiblockController<TurbineBas
 
     private void setVentState(VentState newVentState) {
         simulation.setVentState(newVentState);
-    }
-
-    private void setMaxFlowRate(long flowRate) {
-        if (flowRate < 0) {
-            flowRate = 0;
-        }
-        if (flowRate > simulation.flowRateLimit()) {
-            flowRate = simulation.flowRateLimit();
-        }
-        simulation.setNominalFlowRate(flowRate);
     }
 
     public void setCoilEngaged(boolean engaged) {

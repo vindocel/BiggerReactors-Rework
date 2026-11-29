@@ -2,8 +2,6 @@ package biggerreactorsrework.client.deps.jei;
 
 import biggerreactorsrework.client.deps.RecipeViewerData.Cyanite;
 import biggerreactorsrework.client.deps.RecipeViewers;
-import biggerreactorsrework.items.ingots.BlutoniumIngot;
-import biggerreactorsrework.items.ingots.CyaniteIngot;
 import biggerreactorsrework.machine.blocks.IndustrialProcessor;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -24,7 +22,6 @@ import net.minecraft.network.chat.Component;
 */
 //?}
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.material.Fluids;
 
 /** Cyanite reprocessing, drawn like the machine's screen. */
 public class IndustrialProcessingCategory implements IRecipeCategory<IndustrialProcessingCategory.Recipe> {

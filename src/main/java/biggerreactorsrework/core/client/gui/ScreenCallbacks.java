@@ -1,7 +1,6 @@
 package biggerreactorsrework.core.client.gui;
 
 //? if =26.1.2 || =26.3 {
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import javax.annotation.Nonnull;

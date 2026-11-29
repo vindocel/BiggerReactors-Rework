@@ -11,13 +11,10 @@ import biggerreactorsrework.client.GuiTheme;
 //?}
 
 //? if =26.1.2 || =26.3 {
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.core.Registry;
 //?} else if =1.21.1 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.core.Registry;
 */
 //?}
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,12 +31,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.material.Fluid;
 //? if =26.1.2 || =26.3 {
 import net.minecraft.world.level.material.Fluids;
-import biggerreactorsrework.BiggerReactors;
 //?} else if =1.21.1 {
 /*import net.minecraft.world.level.material.Fluids;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import biggerreactorsrework.BiggerReactors;
 */
 //?}
 import biggerreactorsrework.client.CommonRender;
@@ -52,7 +47,6 @@ import biggerreactorsrework.multiblocks.reactor.state.ReactorActivity;
 import biggerreactorsrework.multiblocks.reactor.state.ReactorState;
 import biggerreactorsrework.multiblocks.reactor.state.ReactorType;
 import biggerreactorsrework.core.client.gui.screens.ModScreen;
-import biggerreactorsrework.core.client.gui.RenderHelper;
 import biggerreactorsrework.core.client.gui.elements.RenderedElement;
 import biggerreactorsrework.core.client.gui.elements.TooltipElement;
 

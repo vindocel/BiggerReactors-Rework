@@ -19,7 +19,6 @@ import biggerreactorsrework.multiblocks.turbine.client.TurbineRotorRenderer;
 import biggerreactorsrework.multiblocks.turbine.tiles.TurbineRotorBearingTile;
 //? if =26.1.2 || =26.3 {
 import biggerreactorsrework.core.registry.Registry;
-import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 //?} else if =1.21.1 {
 /*import biggerreactorsrework.core.registry.Registry;
@@ -77,6 +76,12 @@ public final class BiggerReactorsClient {
             net.minecraft.client.Minecraft.getInstance().reloadResourcePacks().whenComplete((unused,error)->coolantReloadPending=false);
         }
 //? if =26.1.2 || =26.3 {
+    }
+
+    // Modified 2026-11-28: isolated here so a dedicated server never resolves client screen classes.
+    static void registerConfigScreen(net.neoforged.fml.ModContainer container) {
+        container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+                (net.neoforged.neoforge.client.gui.IConfigScreenFactory) (mod, parent) -> new biggerreactorsrework.client.PackConfigScreen(parent));
     }
 
     static void init(IEventBus modBus) {

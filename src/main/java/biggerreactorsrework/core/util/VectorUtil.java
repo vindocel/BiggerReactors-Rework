@@ -69,10 +69,6 @@ public class VectorUtil {
         return vector.set(BlockPos.getX(blockPos), BlockPos.getY(blockPos), BlockPos.getZ(blockPos));
     }
 
-    public static long toBlockPosLong(Vector3ic vector) {
-        return BlockPos.asLong(vector.x(), vector.y(), vector.z());
-    }
-
     public static Vector2i fromChunkPos(ChunkPos chunkPos) {
         return fromChunkPos(chunkPos, new Vector2i());
     }

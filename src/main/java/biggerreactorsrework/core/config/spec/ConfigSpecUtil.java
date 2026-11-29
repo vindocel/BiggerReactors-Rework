@@ -4,14 +4,6 @@ import biggerreactorsrework.core.util.NonnullDefault;
 
 @NonnullDefault
 public class ConfigSpecUtil {
-    /*
-     * TODO:
-     *  Should correcting to valid care about the element's name?
-     *  Assets, make them better errors
-     *  Valid value checking, in general, most writing doesnt check
-     */
-    
-    
     public static boolean isIntegral(Class<?> numberType) {
         return
                 numberType == Byte.class || numberType == byte.class ||

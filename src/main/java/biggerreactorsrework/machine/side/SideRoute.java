@@ -36,10 +36,6 @@ public enum SideRoute {
         return color;
     }
 
-    public boolean belongsTo(Transmission t) {
-        return this == NONE || transmission == t;
-    }
-
     public boolean insertsItems() {
         return this == ITEM_INPUT || this == ITEM_INPUT_OUTPUT;
     }

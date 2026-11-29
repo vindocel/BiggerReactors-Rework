@@ -47,8 +47,4 @@ public interface IMultiblockTile<
         //noinspection unchecked,ConstantConditions
         return (MultiblockTileModule<TileType, BlockType, ControllerType>) module(IMultiblockTile.class);
     }
-
-    default MultiblockTileModule<TileType, BlockType, ControllerType> createMultiblockModule() {
-        return new MultiblockTileModule<>(as(IModularTile.class));
-    }
 }

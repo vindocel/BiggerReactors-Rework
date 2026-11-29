@@ -30,6 +30,8 @@ Applies to Minecraft 1.21.1, 26.1.2 and 26.3.
 - Fixed the mod icon and banner in the mod list.
 - The configuration screen's Done button uses the standard Minecraft button style.
 - Fixed dark spots on heat exchanger channels with smooth lighting and no shader.
+- Fixed the mod failing to load on Minecraft 26.1.2 and 26.3 dedicated servers (`NoClassDefFoundError` for the client `Screen` class).
+- Fixed the mod failing to start on Minecraft 1.21.1 because a development-only class was left out of the jar.
 
 # 26.1.2-0.1.6 (BiggerReactors-Rework, unreleased)
 

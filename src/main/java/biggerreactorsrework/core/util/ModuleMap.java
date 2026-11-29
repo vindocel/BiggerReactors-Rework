@@ -19,7 +19,6 @@ import org.joml.Vector3ic;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 //? if =26.1.2 || =26.3 {
@@ -88,14 +87,6 @@ public class ModuleMap<ModuleType extends TileModule<TileType>, TileType extends
         return true;
     }
 
-    public boolean containsTile(TileType tile) {
-        return containsPos(tile.getBlockPos());
-    }
-
-    public boolean containsModule(ModuleType module) {
-        return containsPos(module.iface.getBlockPos());
-    }
-
     public boolean containsPos(BlockPos pos) {
         return getModule(pos) != null;
     }
@@ -143,47 +134,9 @@ public class ModuleMap<ModuleType extends TileModule<TileType>, TileType extends
 
     }
 
-    public void forEachPosAndModule(BiConsumer<BlockPos, ModuleType> consumer) {
-        for (int i = 0; i < modules.size(); i++) {
-            final var module = modules.get(i);
-            consumer.accept(module.iface.getBlockPos(), module);
-        }
-    }
-
-    public void forEachPosAndTile(BiConsumer<BlockPos, TileType> consumer) {
-        forEachTile((tile) -> consumer.accept(tile.getBlockPos(), tile));
-    }
-
-    public void forEachTile(Consumer<TileType> consumer) {
-        forEachModule(module -> consumer.accept(module.iface));
-    }
-
     public void forEachModule(Consumer<ModuleType> consumer) {
         for (int i = 0; i < modules.size(); i++) {
             consumer.accept(modules.get(i));
-        }
-    }
-
-    public void forEachTileAndModule(BiConsumer<TileType, ModuleType> consumer) {
-        for (int i = 0; i < modules.size(); i++) {
-            consumer.accept(tiles.get(i), modules.get(i));
-        }
-    }
-
-    public interface TileModulePosLong<ModuleType extends TileModule<TileType>, TileType extends BlockEntity & IModularTile> {
-        void accept(TileType entity, ModuleType module, long pos);
-    }
-
-    public void forEachTileAndModuleAndPosLong(TileModulePosLong<ModuleType, TileType> consumer) {
-        final int size = modules.size();
-        final TileType[] tileElements = tiles.elements();
-        final ModuleType[] moduleElements = modules.elements();
-        final var posElements = poses.elements();
-        if (tileElements.length < size || moduleElements.length < size || posElements.length < size) {
-            throw new IllegalStateException("Arrays too short");
-        }
-        for (int i = 0; i < size; i++) {
-            consumer.accept(tileElements[i], moduleElements[i], posElements[i]);
         }
     }
 

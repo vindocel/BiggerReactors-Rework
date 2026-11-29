@@ -96,21 +96,15 @@ public class BlockModeratorCategory implements IRecipeCategory<BlockModeratorCat
 
     public static class Recipe {
         private final ItemStack input;
-        private final ReactorModeratorRegistry.IModeratorProperties moderatorProperties;
         private final List<Stats.Stat> stats;
 
         public Recipe(ItemStack input, ReactorModeratorRegistry.IModeratorProperties moderatorProperties) {
             this.input = input;
-            this.moderatorProperties = moderatorProperties;
             this.stats = Stats.moderator(moderatorProperties);
         }
 
         public ItemStack getInput() {
             return input;
-        }
-
-        public ReactorModeratorRegistry.IModeratorProperties getModeratorProperties() {
-            return moderatorProperties;
         }
 
         public List<Stats.Stat> stats() {

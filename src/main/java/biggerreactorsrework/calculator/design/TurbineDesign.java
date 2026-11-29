@@ -39,7 +39,6 @@ public record TurbineDesign(int arm, int bladeLayers, int spacer, int coils, Blo
     public long flowLimit() { return ((long) side() * side() - 1) * Config.CONFIG.Turbine.FlowRatePerBlock; }
 
     public TurbineDesign withFlow(long value) { return new TurbineDesign(arm, bladeLayers, spacer, coils, coil, value); }
-    public TurbineDesign withCoils(int value) { return new TurbineDesign(arm, bladeLayers, spacer, value, coil, flow); }
 
     /** Positions of a coil layer around the shaft, nearest ring first, in a fixed order. */
     private List<int[]> ring() {

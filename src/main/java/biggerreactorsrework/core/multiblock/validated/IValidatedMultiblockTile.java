@@ -60,7 +60,6 @@ public interface IValidatedMultiblockTile<
             if (ASSEMBLY_STATE) {
                 state = state.setValue(ASSEMBLED, true);
             }
-            // TODO: this is going to have one hell of a performance impact
             for (var module : assemblyStateTileModules) {
                 state = module.assembledBlockState(state);
             }

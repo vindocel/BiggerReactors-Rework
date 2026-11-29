@@ -1,16 +1,13 @@
 //? if =26.1.2 || =26.3 {
 package biggerreactorsrework.core.modular.api;
 
-import net.minecraft.core.Direction;
 //?} else if =1.21.1 {
 /*package biggerreactorsrework.core.modular.api;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.core.Direction;
 */
 //?}
 import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.capabilities.BlockCapability;
 import biggerreactorsrework.core.debug.DebugInfo;
 import biggerreactorsrework.core.debug.IDebuggable;
 

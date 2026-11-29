@@ -6,8 +6,6 @@ import net.minecraft.util.StringUtil;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import biggerreactorsrework.BiggerReactors;
@@ -22,8 +20,6 @@ import net.minecraft.util.StringUtil;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.neoforged.api.distmarker.Dist;
@@ -146,7 +142,6 @@ public class TextBox<T extends AbstractContainerMenu> extends InteractiveElement
             GuiArt.textBox(graphics, this.x, this.y, this.width, this.charLimit);
 
             // Draw the text.
-            // TODO: Allow for larger text entry by allowing text scrolling.
             graphics.text(this.fontRenderer, this.textBuffer.toString(), (this.x + 3), (this.y + 4), 0xFFFFFFFF, false);
 
             // Trigger user-defined render logic.
@@ -155,7 +150,6 @@ public class TextBox<T extends AbstractContainerMenu> extends InteractiveElement
 /*            GuiArt.textBox(graphics, this.x, this.y, this.width, this.charLimit);
 
             // Draw the text.
-            // TODO: Allow for larger text entry by allowing text scrolling.
             graphics.drawString(this.fontRenderer, this.textBuffer.toString(), (this.x + 3), (this.y + 4), 16777215, false);
 
             // Trigger user-defined render logic.
@@ -235,8 +229,6 @@ public class TextBox<T extends AbstractContainerMenu> extends InteractiveElement
         // Set up tessellator and buffer.
         Tesselator tessellator = Tesselator.getInstance();
         RenderHelper.setRenderColor(255.0F, 255.0F, 255.0F, 255.0F);
-        // TODO: does this need replaced?
-//        RenderSystem.disableTexture();
 
         // Set positions.
         RenderSystem.setShader(GameRenderer::getPositionShader);
@@ -248,7 +240,6 @@ public class TextBox<T extends AbstractContainerMenu> extends InteractiveElement
 
         // Draw and reset.
         BufferUploader.drawWithShader(renderBuffer.buildOrThrow());
-//        RenderSystem.enableTexture();
         RenderHelper.clearRenderColor();
     }
 
@@ -289,7 +280,6 @@ public class TextBox<T extends AbstractContainerMenu> extends InteractiveElement
         // Set up tessellator and buffer.
         Tesselator tessellator = Tesselator.getInstance();
         RenderHelper.setRenderColor(0.0F, 0.0F, 255.0F, 255.0F);
-//        RenderSystem.disableTexture();
         RenderSystem.enableColorLogicOp();
         RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
 
@@ -304,7 +294,6 @@ public class TextBox<T extends AbstractContainerMenu> extends InteractiveElement
         // Draw and reset.
         BufferUploader.drawWithShader(renderBuffer.buildOrThrow());
         RenderSystem.disableColorLogicOp();
-//        RenderSystem.enableTexture();
         RenderHelper.clearRenderColor();
     }
 */

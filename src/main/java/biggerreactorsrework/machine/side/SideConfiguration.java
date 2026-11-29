@@ -135,15 +135,6 @@ public final class SideConfiguration {
         return changed;
     }
 
-    public boolean anyFace(Transmission transmission, SideRoute route) {
-        for (RelativeFace face : RelativeFace.VALUES) {
-            if (get(face, transmission) == route) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     /**
      * Routes of a transmission packed in an int ({@value #PACK_BITS} bits per face), for the screen.
      */

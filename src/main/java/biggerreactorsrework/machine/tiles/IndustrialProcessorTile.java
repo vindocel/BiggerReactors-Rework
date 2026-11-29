@@ -105,11 +105,6 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
     private static final CapabilityRegistration FLUID_HANDLER_CAP_REGISTRATION = CapabilityRegistration.tileCap(Capabilities.Fluid.BLOCK, IndustrialProcessorTile.class, (IndustrialProcessorTile tile, @Nullable Direction side) -> biggerreactorsrework.core.transfer.Transfer.exposeFluids(tile.fluidFor(side), tile));
 
     /**
-     * Cyanite ingots consumed per blutonium ingot produced.
-     */
-    private static final int CYANITE_PER_INGOT = 2;
-
-    /**
      * The (mostly) current state of the machine.
      */
     public final IndustrialProcessorState cyaniteReprocessorState = new IndustrialProcessorState(this);
@@ -126,11 +121,6 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
                     side == null ? null : tile.energyFor(side));
     @RegisterCapability
     private static final CapabilityRegistration FLUID_HANDLER_CAP_REGISTRATION = CapabilityRegistration.tileCap(Capabilities.FluidHandler.BLOCK, IndustrialProcessorTile.class, (IndustrialProcessorTile tile, @Nullable Direction side) -> tile.fluidFor(side));
-
-    /^*
-     * Cyanite ingots consumed per blutonium ingot produced.
-     ^/
-    private static final int CYANITE_PER_INGOT = 2;
 
     /^*
      * The (mostly) current state of the machine.

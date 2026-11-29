@@ -52,8 +52,6 @@ import java.util.List;
 public class ModularBlock extends Block implements IModularBlock {
 
     public static final Logger MODULE_LOGGER = LogManager.getLogger("BiggerReactors-Rework/ModularBlock");
-    @Deprecated(forRemoval = true)
-    public static final Logger LOGGER = MODULE_LOGGER;
 
     private Int2ObjectMap<BlockModule<?>> modules;
 

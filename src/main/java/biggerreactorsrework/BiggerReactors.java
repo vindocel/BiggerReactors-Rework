@@ -63,7 +63,10 @@ public class BiggerReactors {
         CoreEvents.init();
 //?} else if =1.21.1 {
 /*        modBus.addListener(biggerreactorsrework.registries.MaterialDataMaps::register);
-        modBus.addListener(biggerreactorsrework.data.ModDataGeneration::gather);
+        // Modified 2026-11-28: the data generators are left out of the distributed jar.
+        if (BiggerReactors.class.getClassLoader().getResource("biggerreactorsrework/data/ModDataGeneration.class") != null) {
+            modBus.addListener(biggerreactorsrework.data.ModDataGeneration::gather);
+        }
         CoreEvents.init();
 */
 //?}
@@ -89,8 +92,7 @@ public class BiggerReactors {
                 biggerreactorsrework.machine.recipe.ReprocessingRecipes.TYPE.get(),
                 net.minecraft.world.item.crafting.RecipeType.CRAFTING, net.minecraft.world.item.crafting.RecipeType.SMELTING));
         if (FMLEnvironment.getDist().isClient()) {
-            container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
-                    (net.neoforged.neoforge.client.gui.IConfigScreenFactory) (mod, parent) -> new biggerreactorsrework.client.PackConfigScreen(parent));
+            BiggerReactorsClient.registerConfigScreen(container);
             BiggerReactorsClient.init(modBus);
 //?} else if =1.21.1 {
 /*        }

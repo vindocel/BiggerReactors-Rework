@@ -1,7 +1,6 @@
 package biggerreactorsrework.gametest;
 
 import biggerreactorsrework.BiggerReactors;
-import biggerreactorsrework.core.util.HeatBody;
 import biggerreactorsrework.multiblocks.heatexchanger.HeatExchangerBackpressure;
 import biggerreactorsrework.multiblocks.reactor.simulation.SimulationConfiguration;
 import biggerreactorsrework.multiblocks.reactor.simulation.cpu.TimeSlicedReactorSimulation;

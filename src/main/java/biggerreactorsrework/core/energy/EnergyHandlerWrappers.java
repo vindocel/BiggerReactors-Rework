@@ -1,7 +1,5 @@
 package biggerreactorsrework.core.energy;
 
-import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
 import net.minecraft.core.BlockPos;
@@ -26,7 +24,6 @@ import biggerreactorsrework.core.util.Pair;
 import biggerreactorsrework.core.util.Util;
 
 import javax.annotation.Nullable;
-import java.lang.ref.Cleaner;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
@@ -41,15 +38,9 @@ public class EnergyHandlerWrappers {
         IEnergyHandler wrapTo(T optional) {
             return toWrapperConstructor.apply(optional);
         }
-
-        T wrapFrom(IEnergyHandler optional) {
-            //noinspection ConstantConditions
-            return fromWrapperConstructor.apply(optional);
-        }
     }
 
     private static final ObjectArrayList<WrapperRegistration<?>> supportedCapabilitiesList = new ObjectArrayList<>();
-    private static final Object2ObjectMap<BlockCapability<?, Direction>, WrapperRegistration<?>> supportedCapabilitiesMap = new Object2ObjectOpenHashMap<>();
 
     public static synchronized <T> void registerWrapper(BlockCapability<T, Direction> capability, Function<T, IEnergyHandler> toWrapperConstructor, Function<IEnergyHandler, T> fromWrapperConstructor, int priority) {
         registerWrapper(new WrapperRegistration<>(capability, toWrapperConstructor, fromWrapperConstructor, priority));
@@ -59,12 +50,6 @@ public class EnergyHandlerWrappers {
         supportedCapabilitiesList.add(registration);
         final Comparator<WrapperRegistration<?>> comparator = Comparator.comparingInt(WrapperRegistration::priority);
         supportedCapabilitiesList.sort(comparator.reversed());
-        supportedCapabilitiesMap.put(registration.capability, registration);
-    }
-
-    static {
-        // ensure that identity always registered and is max priority
-//        registerWrapper(IEnergyHandler.CAPABILITY, Function.identity(), Function.identity(), Integer.MAX_VALUE);
     }
 
     @Nullable
@@ -84,17 +69,6 @@ public class EnergyHandlerWrappers {
             return registration.wrapTo(capabilityOptional);
         }
         return null;
-    }
-
-    @Nullable
-    public static <T> T attemptWrap(BlockCapability<T, Direction> capability, @Nullable IEnergyHandler handler) {
-        //noinspection unchecked
-        @Nullable
-        final var registration = (WrapperRegistration<T>) supportedCapabilitiesMap.get(capability);
-        if (registration == null || handler == null) {
-            return null;
-        }
-        return registration.wrapFrom(handler);
     }
 
     public static <O> List<Pair<BlockCapability<?, ?>, ICapabilityProvider<O, ?, ?>>> wrap(ICapabilityProvider<O, Direction, IEnergyHandler> baseProducer) {

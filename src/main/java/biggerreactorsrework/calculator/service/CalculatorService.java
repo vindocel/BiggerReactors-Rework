@@ -3,7 +3,6 @@ package biggerreactorsrework.calculator.service;
 import biggerreactorsrework.BiggerReactors;
 import biggerreactorsrework.Config;
 import biggerreactorsrework.calculator.*;
-import biggerreactorsrework.calculator.design.MachineLayout;
 import biggerreactorsrework.calculator.search.PlantSearch;
 import biggerreactorsrework.calculator.simulation.PlantRun;
 import net.minecraft.nbt.CompoundTag;
@@ -12,7 +11,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 
-import javax.annotation.Nullable;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;

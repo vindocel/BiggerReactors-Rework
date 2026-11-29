@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 /*package biggerreactorsrework.multiblocks.reactor.blocks;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 */
 //?}
@@ -15,12 +14,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 //? if =26.1.2 || =26.3 {
 import net.minecraft.world.level.block.state.BlockState;
-import biggerreactorsrework.Config;
 //?} else if =1.21.1 {
 /*import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import biggerreactorsrework.Config;
 */
 //?}
 import biggerreactorsrework.multiblocks.reactor.tiles.ReactorManifoldTile;

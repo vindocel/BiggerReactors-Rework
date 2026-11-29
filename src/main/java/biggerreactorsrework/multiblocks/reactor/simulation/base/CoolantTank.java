@@ -37,7 +37,6 @@ public class CoolantTank extends HeatBody implements IReactorSimulation.ICoolant
     public final biggerreactorsrework.core.util.OutputBackpressure outputPressure=new biggerreactorsrework.core.util.OutputBackpressure();
 */
 //?}
-    public void updateOutputPressure(){outputPressure.tick(vaporAmount,perSideCapacity);}
     private final SimulationConfiguration configuration;
 
     private final long perSideCapacity;

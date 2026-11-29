@@ -15,7 +15,6 @@ import net.minecraft.world.item.component.CustomData;
 import net.neoforged.neoforge.gametest.*;
 //? if =26.1.2 || =26.3 {
 import net.neoforged.neoforge.capabilities.*;
-import biggerreactorsrework.core.transfer.EnergyStore;
 
 /** Modified 2026-10-27: native item capabilities, real menus and the shared battery budget. Test-only registration. */
 public final class BatteryChargingGameTests {

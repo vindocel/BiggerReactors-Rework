@@ -1,10 +1,8 @@
 package biggerreactorsrework.core.config;
 
-import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.bytes.ByteArrayList;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.client.Minecraft;
 //? if =26.1.2 || =26.3 {
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
@@ -16,7 +14,6 @@ import net.minecraft.server.MinecraftServer;
 */
 //?}
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.packs.resources.Resource;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -30,7 +27,6 @@ import biggerreactorsrework.core.parsers.ROBN;
 import biggerreactorsrework.core.registry.OnModLoad;
 import biggerreactorsrework.core.registry.RegisterConfig;
 import biggerreactorsrework.core.serialization.DataCompound;
-import biggerreactorsrework.core.util.API;
 import biggerreactorsrework.core.util.NonnullDefault;
 import biggerreactorsrework.core.util.ReflectionUtil;
 import biggerreactorsrework.core.util.TriConsumer;
@@ -44,7 +40,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -180,35 +175,6 @@ public class ConfigManager {
                 callbacks.forEach(Runnable::run);
             }
             registration.loadLocalConfigFile(false);
-        }
-    }
-
-    // TODO: 8/28/22 command to trigger this
-    public static void reloadAllConfigs() {
-        for (final var value : clientConfigs.values()) {
-            value.loadLocalConfigFile(true);
-//? if =26.1.2 || =26.3 {
-        }
-        if (FMLEnvironment.getDist().isDedicatedServer() || !connectedToServer || server != null && !server.isDedicatedServer()) {
-            // dedicated servers, disconnected clients, and integrated servers reload common and server configs too
-            for (final var value : commonConfigs.values()) {
-//?} else if =1.21.1 {
-/*        }
-        if (FMLEnvironment.dist.isDedicatedServer() || !connectedToServer || server != null && !server.isDedicatedServer()) {
-            // dedicated servers, disconnected clients, and integrated servers reload common and server configs too
-            for (final var value : commonConfigs.values()) {
-*/
-//?}
-                value.loadLocalConfigFile(true);
-            }
-            for (final var value : serverConfigs.values()) {
-                value.loadLocalConfigFile(true);
-            }
-            revision++;
-            biggerreactorsrework.calculator.service.CalculatorService.invalidate();
-            for (ServerPlayer player : players) {
-                sendConfigToPlayer(player, false);
-            }
         }
     }
 

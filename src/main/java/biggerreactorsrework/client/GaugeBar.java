@@ -109,7 +109,6 @@ public final class GaugeBar {
 //?}
     private static final int COOLANT_TANK_SIZE = 16;
 //? if =26.1.2 || =26.3 {
-    private static final int COOLANT_TANK_COVER = 0xFFC5C5C5;
     private static final Identifier COOLANT_FLOW_EMPTY = texture("coolant_flow/coolant_flow_empty");
     private static final Identifier COOLANT_FLOW_FILL = texture("coolant_flow/coolant_flow_fill");
 
@@ -122,8 +121,7 @@ public final class GaugeBar {
         return Identifier.fromNamespaceAndPath(BiggerReactors.modid, "textures/gui/" + name + ".png");
     }
 //?} else if =1.21.1 {
-/*    private static final int COOLANT_TANK_COVER = 0xFFC5C5C5;
-    private static final ResourceLocation COOLANT_FLOW_EMPTY = texture("coolant_flow/coolant_flow_empty");
+/*    private static final ResourceLocation COOLANT_FLOW_EMPTY = texture("coolant_flow/coolant_flow_empty");
     private static final ResourceLocation COOLANT_FLOW_FILL = texture("coolant_flow/coolant_flow_fill");
 
     private static final int PROGRESS_WIDTH = 24;

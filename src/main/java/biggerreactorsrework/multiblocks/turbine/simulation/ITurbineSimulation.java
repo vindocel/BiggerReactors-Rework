@@ -1,6 +1,5 @@
 package biggerreactorsrework.multiblocks.turbine.simulation;
 
-import net.minecraft.nbt.CompoundTag;
 import biggerreactorsrework.util.NbtSerializable;
 import biggerreactorsrework.multiblocks.turbine.state.VentState;
 import biggerreactorsrework.registries.TurbineCoilRegistry;

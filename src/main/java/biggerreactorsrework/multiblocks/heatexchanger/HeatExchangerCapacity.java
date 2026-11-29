@@ -1,7 +1,6 @@
 package biggerreactorsrework.multiblocks.heatexchanger;
 
 import biggerreactorsrework.Config;
-import biggerreactorsrework.core.util.HeatBody;
 import biggerreactorsrework.core.util.Statistics;
 import biggerreactorsrework.registries.FluidTransitionRegistry;
 import biggerreactorsrework.util.FluidTransitionTank;

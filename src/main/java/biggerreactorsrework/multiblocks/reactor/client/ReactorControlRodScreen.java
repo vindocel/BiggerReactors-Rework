@@ -2,27 +2,22 @@ package biggerreactorsrework.multiblocks.reactor.client;
 
 import biggerreactorsrework.client.GuiTheme;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 //? if =26.1.2 || =26.3 {
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
-import biggerreactorsrework.BiggerReactors;
 //?} else if =1.21.1 {
 /*import com.mojang.datafixers.util.Pair;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import biggerreactorsrework.BiggerReactors;
 */
 //?}
 import biggerreactorsrework.client.CommonButton;
@@ -35,7 +30,6 @@ import biggerreactorsrework.fluids.LiquidUranium;
 import biggerreactorsrework.multiblocks.reactor.containers.ReactorControlRodContainer;
 import biggerreactorsrework.multiblocks.reactor.state.ReactorControlRodState;
 import biggerreactorsrework.core.client.gui.screens.ModScreen;
-import biggerreactorsrework.core.client.gui.RenderHelper;
 import biggerreactorsrework.core.client.gui.elements.InteractiveElement;
 import biggerreactorsrework.core.client.gui.elements.RenderedElement;
 
@@ -109,7 +103,6 @@ public class ReactorControlRodScreen extends ModScreen<ReactorControlRodContaine
             // Custom rendering.
             GuiArt.button(mS, textBoxEnterButton.x, textBoxEnterButton.y, textBoxEnterButton.width, textBoxEnterButton.height, textBoxEnterButton.isMouseOver(mX, mY), GuiIcon.ARROW_ENTER, this.frame());
         });
-        //this.addElement(textBoxEnterButton);
 
         // (Top) Name text box enter button:
         CommonButton<ReactorControlRodContainer> textEnterButton = new CommonButton<>(this, 114, 27, 17, 14, GuiIcon.ARROW_ENTER, GuiIcon.ARROW_ENTER_DISABLED, Component.translatable("screen.biggerreactorsrework.reactor_redstone_port.apply.tooltip"));

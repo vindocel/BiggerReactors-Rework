@@ -120,7 +120,6 @@ public class ReactorControlRodTile extends ReactorBaseTile implements MenuProvid
         return insertion;
     }
 
-    // TODO: What should the default control rod name be? I think it should be Chris Houlihan...
     private String name = "";
 
     public void setName(String name) {

@@ -11,7 +11,6 @@ import biggerreactorsrework.client.GuiTheme;
 //?}
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.vertex.PoseStack;
 //? if =26.1.2 || =26.3 {
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -49,7 +48,6 @@ import biggerreactorsrework.core.client.gui.api.IRender;
 import biggerreactorsrework.core.client.gui.api.ITooltip;
 import biggerreactorsrework.core.client.gui.elements.AbstractElement;
 
-import javax.annotation.Nonnull;
 //? if =26.1.2 || =26.3 {
 import java.util.List;
 
@@ -211,7 +209,6 @@ public abstract class ModScreen<T extends AbstractContainerMenu> extends Abstrac
         if (element != null) {
             this.screenElements.add(element);
         }
-        //this.addListener(element);
     }
 
     /**

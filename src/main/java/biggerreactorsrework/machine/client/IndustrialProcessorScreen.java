@@ -50,7 +50,6 @@ import biggerreactorsrework.machine.side.SideRules;
 import biggerreactorsrework.machine.side.Transmission;
 import biggerreactorsrework.machine.state.IndustrialProcessorState;
 import biggerreactorsrework.core.client.gui.screens.ModScreen;
-import biggerreactorsrework.core.client.gui.RenderHelper;
 import biggerreactorsrework.core.client.gui.elements.RenderedElement;
 import biggerreactorsrework.core.client.gui.elements.TooltipElement;
 //? if =26.1.2 || =26.3 {

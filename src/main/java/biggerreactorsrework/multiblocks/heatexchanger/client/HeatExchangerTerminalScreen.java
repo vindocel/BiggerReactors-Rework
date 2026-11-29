@@ -3,13 +3,10 @@ package biggerreactorsrework.multiblocks.heatexchanger.client;
 import biggerreactorsrework.client.GuiTheme;
 
 //? if =26.1.2 || =26.3 {
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.core.Registry;
 //?} else if =1.21.1 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.core.Registry;
 */
 //?}
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,15 +23,12 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.material.Fluid;
 //? if =26.1.2 || =26.3 {
 import net.minecraft.world.level.material.Fluids;
-import biggerreactorsrework.BiggerReactors;
 //?} else if =1.21.1 {
 /*import net.minecraft.world.level.material.Fluids;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import biggerreactorsrework.BiggerReactors;
 */
 //?}
-import biggerreactorsrework.Config;
 import biggerreactorsrework.client.CommonRender;
 import biggerreactorsrework.client.GaugeBar;
 import biggerreactorsrework.client.GuiArt;

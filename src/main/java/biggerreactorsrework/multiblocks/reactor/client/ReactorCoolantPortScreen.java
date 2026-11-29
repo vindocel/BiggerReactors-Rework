@@ -5,21 +5,17 @@ import biggerreactorsrework.client.GuiTheme;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
-import biggerreactorsrework.BiggerReactors;
 //?} else if =1.21.1 {
 /*import biggerreactorsrework.client.GuiTheme;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import biggerreactorsrework.BiggerReactors;
 */
 //?}
 import biggerreactorsrework.client.Biselector;

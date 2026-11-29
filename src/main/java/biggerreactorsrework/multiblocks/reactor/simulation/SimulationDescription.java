@@ -1,8 +1,5 @@
 package biggerreactorsrework.multiblocks.reactor.simulation;
 
-import biggerreactorsrework.Config;
-import biggerreactorsrework.multiblocks.reactor.simulation.cpu.FullPassReactorSimulation;
-import biggerreactorsrework.multiblocks.reactor.simulation.cpu.TimeSlicedReactorSimulation;
 import biggerreactorsrework.registries.ReactorModeratorRegistry;
 import biggerreactorsrework.core.serialization.ISerializable;
 import biggerreactorsrework.core.serialization.DataCompound;

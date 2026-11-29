@@ -308,8 +308,6 @@ public class HeatExchangerMultiblockController extends MultiblockController<Heat
     private int primaryCursor,secondaryCursor,primaryMaintenanceCursor,secondaryMaintenanceCursor;
     public double thermalLinks;
     public final biggerreactorsrework.thermal.ThermalExchanger thermalExchange = new biggerreactorsrework.thermal.ThermalExchanger();
-    private boolean thermalInitialized;
-    private double thermalStorageChange;
     private HeatExchangerCapacity.Geometry statisticsGeometry;
     private String statisticsProfile="";
     private java.util.concurrent.CompletableFuture<biggerreactorsrework.core.util.Statistics.Potential> capacityEstimate;
@@ -380,13 +378,13 @@ public class HeatExchangerMultiblockController extends MultiblockController<Heat
     private void validationPassed() {
 
         // its in kelvin, 150C and 20C
-        double ambientTemperature = level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.WATER_EVAPORATES, net.minecraft.world.phys.Vec3.ZERO, null) ? 423.15 : 293.15; // TODO config these, also the end
+        double ambientTemperature = level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.WATER_EVAPORATES, net.minecraft.world.phys.Vec3.ZERO, null) ? 423.15 : 293.15;
         ambientHeatBody.setTemperature(ambientTemperature);
 //?} else if =1.21.1 {
 /*    private void validationPassed() {
 
         // its in kelvin, 150C and 20C
-        double ambientTemperature = level.dimensionType().ultraWarm() ? 423.15 : 293.15; // TODO config these, also the end
+        double ambientTemperature = level.dimensionType().ultraWarm() ? 423.15 : 293.15;
         ambientHeatBody.setTemperature(ambientTemperature);
 */
 //?}
@@ -548,7 +546,6 @@ public class HeatExchangerMultiblockController extends MultiblockController<Heat
         if (condenserTank.transitionedLastTick() > 0 || evaporatorTank.transitionedLastTick() > 0)
             soundActiveUntil = CoreEvents.tickNumber() + 10;
         biggerreactorsrework.audio.MachineAudio.publish(1, min(), max(), renderTerminals, CoreEvents.tickNumber() < soundActiveUntil, 0);
-        thermalStorageChange=0;
         if(balancedOutputs) {
             for(boolean circuit:new boolean[]{true,false}) for(boolean maintenance:new boolean[]{false,true}) {
                 int phase=maintenance?0:1;
@@ -572,7 +569,6 @@ public class HeatExchangerMultiblockController extends MultiblockController<Heat
 
     @Override
     public CompoundTag mergeNBTs(CompoundTag nbtA, CompoundTag nbtB) {
-        // TODO: this, as a whole, this
         return nbtA;
     }
 

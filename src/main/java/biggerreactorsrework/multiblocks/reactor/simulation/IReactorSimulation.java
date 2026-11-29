@@ -51,14 +51,6 @@ public interface IReactorSimulation extends ISerializable, IDebuggable {
 
     double ambientTemperature();
 
-    default boolean isAsync() {
-        return false;
-    }
-
-    default boolean readyToTick() {
-        return true;
-    }
-
     @NotNull
     @Override
     DataCompound save();

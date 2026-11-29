@@ -52,7 +52,6 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 @SuppressWarnings("StringConcatenationArgumentToLogCall")
@@ -116,7 +115,6 @@ public class Registry {
     private RegisterCapabilitiesEvent registerCapabilitiesEvent;
 
     private final WorkQueue clientSetupQueue = new WorkQueue();
-    private FMLClientSetupEvent clientSetupEvent;
 
     private final WorkQueue commonSetupQueue = new WorkQueue();
 //? if =26.1.2 || =26.3 {
@@ -382,9 +380,7 @@ public class Registry {
     }
 
     private void clientSetupEventHandler(FMLClientSetupEvent event) {
-        clientSetupEvent = event;
         clientSetupQueue.runAll();
-        clientSetupEvent = null;
     }
 
     private void commonSetupEventHandler(FMLCommonSetupEvent event) {
@@ -847,7 +843,6 @@ public class Registry {
         });
     }
 
-    // TODO: move this to solution similar to what is used for tile entities
     private void registerContainerAnnotation(String modNamespace, Class<?> containerClazz, final String memberName) {
         if (containerClazz.isAnnotationPresent(IgnoreRegistration.class)) {
             if (!IS_DEV_ENVIRONMENT || containerClazz.getAnnotation(IgnoreRegistration.class).ignoreInDev()) {
@@ -1034,7 +1029,6 @@ public class Registry {
             // this is safe, surely
             // should actually be, otherwise previous checks should have errored
             // i was wrong, sorta, i do need to check that this is the correct type
-            // TODO: check this type, somehow
             Class<?> tileClass = (Class<?>) ((ParameterizedType) field.getGenericType()).getActualTypeArguments()[0];
 
             LinkedList<Block> blocks = tileBlocks.remove(tileClass);

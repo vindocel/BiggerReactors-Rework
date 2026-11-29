@@ -4,12 +4,10 @@ package biggerreactorsrework.machine.tiles.impl;
 import net.minecraft.world.item.ItemStack;
 import biggerreactorsrework.core.transfer.ItemSlots;
 import biggerreactorsrework.core.transfer.SlotStorage;
-import biggerreactorsrework.items.ingots.BlutoniumIngot;
 //?} else if =1.21.1 {
 /*import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
-import biggerreactorsrework.items.ingots.BlutoniumIngot;
 */
 //?}
 import biggerreactorsrework.items.ingots.CyaniteIngot;

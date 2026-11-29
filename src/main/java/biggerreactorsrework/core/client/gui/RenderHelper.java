@@ -2,7 +2,6 @@ package biggerreactorsrework.core.client.gui;
 
 import com.google.common.collect.PeekingIterator;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 //? if =26.1.2 || =26.3 {
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -28,7 +27,6 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 */
 //?}
-import biggerreactorsrework.core.CoreEvents;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -151,7 +149,6 @@ public class RenderHelper {
      * @param resourceLocation The texture/resource to draw.
      */
     public static void bindTexture(Identifier resourceLocation) {
-        //Minecraft.getInstance().getTextureManager().bindForSetup(resourceLocation);
         RenderHelper.currentResource = resourceLocation;
     }
 
@@ -203,7 +200,6 @@ public class RenderHelper {
      ^/
     public static void bindTexture(ResourceLocation resourceLocation) {
         RenderSystem.setShaderTexture(0, resourceLocation);
-        //Minecraft.getInstance().getTextureManager().bindForSetup(resourceLocation);
         RenderHelper.currentResource = resourceLocation;
     }
 

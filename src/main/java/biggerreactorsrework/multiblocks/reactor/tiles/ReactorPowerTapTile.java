@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 //?} else if =1.21.1 {
 /*package biggerreactorsrework.multiblocks.reactor.tiles;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 */
 //?}
@@ -22,7 +21,6 @@ import biggerreactorsrework.core.util.BlockStates;
 import biggerreactorsrework.core.util.NonnullDefault;
 
 import javax.annotation.Nullable;
-import javax.annotation.ParametersAreNonnullByDefault;
 
 import static biggerreactorsrework.multiblocks.reactor.blocks.ReactorPowerTap.ConnectionState.*;
 

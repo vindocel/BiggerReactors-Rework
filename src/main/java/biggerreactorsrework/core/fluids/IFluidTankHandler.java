@@ -49,9 +49,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public interface IFluidTankHandler extends IFluidHandler {
 
-    default IFluidHandler fluidHandlerCapability() {
-        return this;
-    }
 */
 //?}
 

@@ -317,61 +317,6 @@ public class Util {
 
     private static final BlockPos.MutableBlockPos chunkPos = new BlockPos.MutableBlockPos();
 
-    public static void setBlockStatesAndUpdateLight(Long2ObjectMap<BlockState> newStates, Level world) {
-        stateChunks.clear();
-        ((Long2ObjectMap.FastEntrySet<BlockState>) newStates.long2ObjectEntrySet()).fastIterator().forEachRemaining((entry) -> {
-            final var posLong = entry.getLongKey();
-            final var state = entry.getValue();
-            chunkPos.set(BlockPos.getX(posLong) >> 4, 0, BlockPos.getZ(posLong) >> 4);
-            Long2ObjectLinkedOpenHashMap<BlockState> chunksNewStates = stateChunks.get(chunkPos.asLong());
-            if (chunksNewStates == null) {
-                if (existingMaps.isEmpty()) {
-                    chunksNewStates = new Long2ObjectLinkedOpenHashMap<>();
-                } else {
-                    chunksNewStates = existingMaps.pop();
-                    chunksNewStates.clear();
-                }
-                stateChunks.put(chunkPos.asLong(), chunksNewStates);
-            }
-            chunksNewStates.put(posLong, state);
-        });
-        ((Long2ObjectMap.FastEntrySet<Long2ObjectLinkedOpenHashMap<BlockState>>) stateChunks.long2ObjectEntrySet()).fastIterator().forEachRemaining((entry) -> {
-            final var cPosLong = entry.getLongKey();
-            final var states = entry.getValue();
-            ServerChunkCache chunkSource = ((ServerChunkCache) world.getChunkSource());
-            LevelChunk chunk = (LevelChunk) chunkSource.getChunk(BlockPos.getX(cPosLong), BlockPos.getZ(cPosLong), ChunkStatus.FULL, true);
-            assert chunk != null;
-            LevelChunkSection[] chunkSections = chunk.getSections();
-            ((Long2ObjectMap.FastEntrySet<BlockState>) states.long2ObjectEntrySet()).fastIterator().forEachRemaining((entry1) -> {
-                final var bPosLong = entry1.getLongKey();
-//? if =26.1.2 || =26.3 {
-                final var state = entry1.getValue();
-                final var sectionIndex = (BlockPos.getY(bPosLong) >> 4) - chunk.getMinSectionY();
-                LevelChunkSection section = chunkSections[sectionIndex];
-//?} else if =1.21.1 {
-/*                final var state = entry1.getValue();
-                final var sectionIndex = (BlockPos.getY(bPosLong) >> 4) - chunk.getMinSection();
-                LevelChunkSection section = chunkSections[sectionIndex];
-*/
-//?}
-                if (section != null) {
-                    section.getStates().set(BlockPos.getX(bPosLong) & 15, BlockPos.getY(bPosLong) & 15, BlockPos.getZ(bPosLong) & 15, state);
-                    world.getLightEngine().checkBlock(chunkPos.set(bPosLong));
-                    chunkSource.blockChanged(chunkPos.set(bPosLong));
-                }
-            });
-//? if =26.1.2 || =26.3 {
-            existingMaps.add(states);
-            chunk.markUnsaved();
-        });
-//?} else if =1.21.1 {
-/*            existingMaps.add(states);
-            chunk.setUnsaved(true);
-        });
-*/
-//?}
-    }
-
     private static final ObjectArrayList<Long2ObjectLinkedOpenHashMap<BlockState>> existingMaps = new ObjectArrayList<>();
     private static final Long2ObjectLinkedOpenHashMap<Long2ObjectLinkedOpenHashMap<BlockState>> stateChunks = new Long2ObjectLinkedOpenHashMap<>();
 
@@ -414,7 +359,6 @@ public class Util {
                     markForUpdatePacket(bPosLong);
                     // this does add some overhead, but in many cases both the new and old state are repeated  for a *lot* of blocks, so this shouldn't cause a bunch of cache misses
                     // the renderchunk rebuild on the client is also much more intensive than this, so *meh*
-                    // TODO: add this check to the other setblockstate functions
                     if (oldState == state) {
                         return;
                     }
@@ -568,65 +512,18 @@ public class Util {
         updateArrays.clear();
     }
 
-    public static Direction directionFromPositions(BlockPos reference, BlockPos neighbor) {
-        int xDifference = neighbor.getX() - reference.getX();
-        int yDifference = neighbor.getY() - reference.getY();
-        int zDifference = neighbor.getZ() - reference.getZ();
-        if (Math.abs(xDifference) + Math.abs(yDifference) + Math.abs(zDifference) > 1) {
-            throw new IllegalArgumentException("positions not neighbors");
-        }
-        if (xDifference == -1) {
-            return Direction.WEST;
-        } else if (xDifference == 1) {
-            return Direction.EAST;
-        } else if (yDifference == -1) {
-            return Direction.DOWN;
-        } else if (yDifference == 1) {
-            return Direction.UP;
-        } else if (zDifference == -1) {
-            return Direction.NORTH;
-        } else if (zDifference == 1) {
-            return Direction.SOUTH;
-        }
-        throw new IllegalArgumentException("identical positions gives");
 //? if =26.1.2 || =26.3 {
-    }
-
-
     private static final TagKey<Item> WRENCH_TAG_0 = TagKey.create(Registries.ITEM, Identifier.parse("c:tools/wrench"));
     private static final TagKey<Item> WRENCH_TAG_1 = TagKey.create(Registries.ITEM, Identifier.parse("c:wrenches"));
-
-    public static boolean isWrench(Item item) {
 //?} else if =1.21.1 {
-/*    }
-
-
-    private static final TagKey<Item> WRENCH_TAG_0 = TagKey.create(Registries.ITEM, ResourceLocation.parse("c:tools/wrench"));
+/*    private static final TagKey<Item> WRENCH_TAG_0 = TagKey.create(Registries.ITEM, ResourceLocation.parse("c:tools/wrench"));
     private static final TagKey<Item> WRENCH_TAG_1 = TagKey.create(Registries.ITEM, ResourceLocation.parse("c:wrenches"));
-
-    public static boolean isWrench(Item item) {
 */
 //?}
+
+    public static boolean isWrench(Item item) {
         return item.builtInRegistryHolder().is(WRENCH_TAG_0) || item.builtInRegistryHolder().is(WRENCH_TAG_1);
     }
-
-    @Deprecated(forRemoval = true)
-    public static boolean isEntireAreaLoaded(Level level, Vector3ic min, Vector3ic max) {
-        return isEntireAreaLoaded(level, SectionPos.blockToSectionCoord(min.x()), SectionPos.blockToSectionCoord(min.z()), SectionPos.blockToSectionCoord(max.x()), SectionPos.blockToSectionCoord(max.z()));
-    }
-
-    @Deprecated(forRemoval = true)
-    public static boolean isEntireAreaLoaded(Level level, int minCX, int minCZ, int maxCX, int maxCZ) {
-        for (int i = minCX; i <= maxCX; i++) {
-            for (int j = minCZ; j <= maxCZ; j++) {
-                if (level.getChunk(i, j, ChunkStatus.FULL, false) == null) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-
 
     public static int clampToInt(long val) {
         return (int) Math.min(Integer.MAX_VALUE, Math.max(Integer.MIN_VALUE, val));

@@ -144,7 +144,6 @@ public final class VirtualPlant {
 
     public long reactorConversion() { return reactorTank == null ? 0 : reactor.coolantTank().transitionedLastTick(); }
     public long exchangerSteam() { return exchanger == null ? 0 : exchanger.secondary.transitionedLastTick(); }
-    public long exchangerConversion() { return exchanger == null ? 0 : exchanger.primary.transitionedLastTick(); }
     public long turbineFlow() { return turbine == null ? 0 : turbine.flowLastTick(); }
     public double rpm() { return turbine == null ? 0 : turbine.RPM(); }
     public biggerreactorsrework.thermal.ThermalSnapshot thermal() { return reactor.thermal(); }

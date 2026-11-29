@@ -36,7 +36,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.AirBlock;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 import java.util.ArrayList;
@@ -49,9 +48,6 @@ public final class RecipeViewerData {
     }
 
     public record ModeratorBlock(ItemStack block, ReactorModeratorRegistry.IModeratorProperties properties) {
-    }
-
-    public record ModeratorFluid(Fluid fluid, ReactorModeratorRegistry.IModeratorProperties properties) {
     }
 
     public record Coil(ItemStack block, TurbineCoilRegistry.CoilData data) {

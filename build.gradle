@@ -115,8 +115,6 @@ neoForge {
 
 sourceSets.main {
     java {
-        // Not part of the current port (kept unchanged in the tree): the unregistered reactor2 prototype.
-        exclude 'biggerreactorsrework/multiblocks/reactor2/**'
         if (!emiEnabled) exclude 'biggerreactorsrework/client/deps/emi/**'
         if (!reiEnabled) exclude 'biggerreactorsrework/client/deps/rei/**'
         if (!ocEnabled) {

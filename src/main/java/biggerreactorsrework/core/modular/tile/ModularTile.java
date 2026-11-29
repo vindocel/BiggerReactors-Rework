@@ -63,8 +63,6 @@ public class ModularTile extends BlockEntity implements IModularTile, IDebuggabl
     }
 
     public static final Logger MODULE_LOGGER = LogManager.getLogger("BiggerReactors-Rework/ModularTile");
-    @Deprecated(forRemoval = true)
-    public static final Logger LOGGER = MODULE_LOGGER;
 
     boolean removed = false;
     private final Object2ObjectOpenHashMap<Class<?>, TileModule<?>> modules = new Object2ObjectOpenHashMap<>();

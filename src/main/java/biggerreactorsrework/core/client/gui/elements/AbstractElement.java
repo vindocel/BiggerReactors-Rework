@@ -63,7 +63,6 @@ public abstract class AbstractElement<T extends AbstractContainerMenu> implement
     /**
      * Used to enable or disable the element entirely.
      * This is a generic state toggle and can be used for whatever.
-     * TODO: remove this, migrate logic to whatever uses it.
      */
     public boolean stateEnable;
 

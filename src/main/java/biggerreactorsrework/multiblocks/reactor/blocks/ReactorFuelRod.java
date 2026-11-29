@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 /*package biggerreactorsrework.multiblocks.reactor.blocks;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 */
 //?}
@@ -20,8 +19,6 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import biggerreactorsrework.multiblocks.reactor.tiles.ReactorFuelRodTile;
 //?} else if =1.21.1 {
 /*import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import biggerreactorsrework.multiblocks.reactor.tiles.ReactorFuelRodTile;
 */
 //?}

@@ -6,8 +6,6 @@ import biggerreactorsrework.client.deps.RecipeViewerData;
 import biggerreactorsrework.client.deps.RecipeViewerData.Cyanite;
 import biggerreactorsrework.client.deps.RecipeViewerData.Stats;
 import biggerreactorsrework.client.deps.RecipeViewers;
-import biggerreactorsrework.items.ingots.BlutoniumIngot;
-import biggerreactorsrework.items.ingots.CyaniteIngot;
 import biggerreactorsrework.machine.blocks.IndustrialProcessor;
 import biggerreactorsrework.multiblocks.reactor.blocks.ReactorTerminal;
 import biggerreactorsrework.multiblocks.turbine.blocks.TurbineTerminal;
@@ -20,8 +18,6 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.material.Fluids;
 
 import java.util.List;
 

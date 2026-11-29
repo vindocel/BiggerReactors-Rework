@@ -236,7 +236,6 @@ public class ReactorRedstonePortTile extends ReactorBaseTile implements MenuProv
             assert level != null;
             level.setBlockAndUpdate(worldPosition, getBlockState().setValue(ReactorRedstonePort.IS_LIT_BOOLEAN_PROPERTY, isLit));
         }
-        // TODO: 7/22/21 only mark changed when it actually changed
         this.setChanged();
     }
 

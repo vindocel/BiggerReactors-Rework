@@ -4,14 +4,12 @@ package biggerreactorsrework.core.energy;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.capabilities.BlockCapability;
-import biggerreactorsrework.core.CoreEvents;
 import biggerreactorsrework.core.transfer.TransferSnapshots;
 import biggerreactorsrework.core.util.API;
 //?} else if =1.21.1 {
 /*import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.capabilities.BlockCapability;
-import biggerreactorsrework.core.CoreEvents;
 import biggerreactorsrework.core.util.API;
 */
 //?}

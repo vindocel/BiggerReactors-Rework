@@ -68,7 +68,6 @@ public interface IPersistentMultiblockTile<
         public void readNBT(CompoundTag nbt) {
             origin = nbt.read("machine_origin", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
             // backwards compat with opening older worlds
-            // TODO: require this
             if (nbt.contains("last_assembly_state")) {
                 // Modified 2026-10-30: invalid metadata must not prevent reconstruction of valid stored machines.
                 lastAssemblyState = biggerreactorsrework.core.util.SavedValues.enumValue(IValidatedMultiblock.AssemblyState.class, nbt.getStringOr("last_assembly_state", ""), IValidatedMultiblock.AssemblyState.DISASSEMBLED);
@@ -83,7 +82,6 @@ public interface IPersistentMultiblockTile<
 /*        public void readNBT(CompoundTag nbt) {
             origin = nbt.hasUUID("machine_origin") ? nbt.getUUID("machine_origin") : null;
             // backwards compat with opening older worlds
-            // TODO: require this
             if (nbt.contains("last_assembly_state")) {
                 // Modified 2026-10-30: invalid metadata must not prevent reconstruction of valid stored machines.
                 lastAssemblyState = biggerreactorsrework.core.util.SavedValues.enumValue(IValidatedMultiblock.AssemblyState.class, nbt.getString("last_assembly_state"), IValidatedMultiblock.AssemblyState.DISASSEMBLED);

@@ -4,7 +4,6 @@ import biggerreactorsrework.core.parsers.Element;
 import biggerreactorsrework.core.util.NonnullDefault;
 
 import java.lang.reflect.Field;
-import java.util.Objects;
 
 @NonnullDefault
 public class SpecStringNode extends SpecValueNode {

@@ -1,7 +1,6 @@
 package biggerreactorsrework.client;
 
 //? if =26.1.2 || =26.3 {
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 //?} else if =1.21.1 {
@@ -26,7 +25,6 @@ import biggerreactorsrework.core.client.gui.elements.RenderedElement;
 
 import javax.annotation.Nonnull;
 //? if =26.1.2 || =26.3 {
-import java.util.Locale;
 
 public class CommonRender {
 

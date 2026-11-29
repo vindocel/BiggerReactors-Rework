@@ -42,27 +42,6 @@ public interface ItemSlots {
         return stack;
     }
 
-    /** Fills the slots that already hold the same item first, then the empty ones; returns what did not fit. */
-    static ItemStack insertStacked(ItemSlots slots, ItemStack stack, boolean simulate) {
-        if (slots == null || stack.isEmpty()) {
-            return stack;
-        }
-        if (!stack.isStackable()) {
-            return insert(slots, stack, simulate);
-        }
-        int size = slots.getSlots();
-        for (int i = 0; i < size && !stack.isEmpty(); i++) {
-            if (ItemStack.isSameItemSameComponents(slots.getStackInSlot(i), stack)) {
-                stack = slots.insertItem(i, stack, simulate);
-            }
-        }
-        for (int i = 0; i < size && !stack.isEmpty(); i++) {
-            if (slots.getStackInSlot(i).isEmpty()) {
-                stack = slots.insertItem(i, stack, simulate);
-            }
-        }
-        return stack;
-    }
 }
 //?} else if =1.21.1 {
 //?}

@@ -2,33 +2,24 @@
 package biggerreactorsrework.multiblocks.reactor.client;
 
 // Modified 2026-11-01: native Minecraft 26.1.2 API.
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import biggerreactorsrework.BiggerReactors;
 //?} else if =1.21.1 {
 /*package biggerreactorsrework.multiblocks.reactor.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import biggerreactorsrework.BiggerReactors;
 */
 //?} else if =26.3 {
 /*package biggerreactorsrework.multiblocks.reactor.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import biggerreactorsrework.BiggerReactors;
 */
 //?}
 import biggerreactorsrework.client.CommonRender;

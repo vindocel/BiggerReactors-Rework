@@ -145,7 +145,6 @@ public class FluidTransitionRegistry {
 
     public static Collection<FluidTransition> transitions() { return List.copyOf(new HashSet<>(liquidTransitions.values())); }
 
-    // TODO: unify these names across all registries
     private enum RegistryType {
         tag,
         registry,

@@ -132,7 +132,6 @@ public class ReactorModeratorRegistry {
     }
     public static Map<Block,ModeratorProperties> snapshot(){return Map.copyOf(registry);}
 
-    // TODO: unify these names across all registries
     private enum RegistryType {
         tag,
         registry,

@@ -13,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import biggerreactorsrework.Config;
@@ -32,7 +31,6 @@ import biggerreactorsrework.registries.ReactorModeratorRegistry;
 import biggerreactorsrework.core.CoreEvents;
 import biggerreactorsrework.core.debug.DebugInfo;
 import biggerreactorsrework.core.multiblock.MultiblockController;
-import biggerreactorsrework.core.multiblock.MultiblockTileModule;
 import biggerreactorsrework.core.multiblock.ValidationException;
 import biggerreactorsrework.core.multiblock.common.IEventMultiblock;
 import biggerreactorsrework.core.multiblock.common.IPersistentMultiblock;
@@ -395,9 +393,6 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
 
     @Override
     protected void merge(ReactorMultiblockController other) {
-//        if (state != AssemblyState.PAUSED) {
-//            setActive(ReactorActivity.INACTIVE);
-//        }
         distributeFuel();
         other.distributeFuel();
     }
@@ -899,7 +894,6 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
             return;
         }
 
-        // TODO: These are mixed between the new enums and old booleans. Migrate them fully to enums.
         reactorState.reactorActivity = reactorActivity;
         reactorState.reactorType = simulation.battery() != null ? ReactorType.PASSIVE : ReactorType.ACTIVE;
 

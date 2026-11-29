@@ -1,7 +1,6 @@
 package biggerreactorsrework.gametest;
 
 import biggerreactorsrework.BiggerReactors;
-import biggerreactorsrework.core.util.HeatBody;
 import biggerreactorsrework.multiblocks.heatexchanger.HeatExchangerCapacity;
 import biggerreactorsrework.multiblocks.heatexchanger.tiles.HeatExchangerBaseTile;
 import biggerreactorsrework.registries.FluidTransitionRegistry;

@@ -101,7 +101,6 @@ public class RenderedElement<T extends AbstractContainerMenu> extends TooltipEle
             if (this.onRender != null) {
                 this.onRender.trigger(graphics, mouseX, mouseY);
             } else {
-//                this.blit(graphics);
             }
         }
         // Reset for next call.

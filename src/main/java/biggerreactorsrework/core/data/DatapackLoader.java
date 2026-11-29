@@ -1,7 +1,5 @@
 package biggerreactorsrework.core.data;
 
-import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
-import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 //? if =26.1.2 || =26.3 {
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -67,7 +65,6 @@ public class DatapackLoader<T> {
 
         for (final var entry : resourceLocations.entrySet()) {
             final var resourceLocation = entry.getKey();
-            // TODO: 9/8/22 add an option for enforcing this
             if (!resourceLocation.getNamespace().equals(baseResourceLocation.getNamespace())) {
                 continue;
             }
@@ -116,7 +113,6 @@ public class DatapackLoader<T> {
             final var resourceLocation = entry.getKey();
 */
 //?}
-            // TODO: 9/8/22 add an option for enforcing this
             if (!resourceLocation.getNamespace().equals(baseResourceLocation.getNamespace())) {
                 continue;
             }

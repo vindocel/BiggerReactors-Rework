@@ -89,11 +89,6 @@ final class GuideReferences {
     private GuideReferences() {
     }
 
-    /** Every chapter marks its own first mentions. */
-    static void startChapter() {
-        SEEN.clear();
-    }
-
     /**
      * Translated highlights use readable green inks on paper, retaining red for warnings.
      * The first mention of each referenced item is marked.

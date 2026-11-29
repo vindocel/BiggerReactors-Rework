@@ -68,7 +68,6 @@ public class HeatExchangerTerminalTile extends HeatExchangerBaseTile implements 
 
     @Override
     public void updateState() {
-        // TODO: trigger an actual update
         if (nullableController() == null) {
             return;
         }

@@ -68,7 +68,6 @@ public class TurbineCoilRegistry {
     public static synchronized Map<Block, CoilData> snapshot() {
         return Map.copyOf(registry);
     }
-    // TODO: unify these names across all registries
     private enum RegistryType {
         tag,
         registry,

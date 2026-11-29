@@ -6,7 +6,6 @@ import biggerreactorsrework.core.util.NonnullDefault;
 import biggerreactorsrework.core.util.TriConsumer;
 
 import java.lang.reflect.Field;
-import java.util.Objects;
 import java.util.function.BiFunction;
 
 @NonnullDefault

@@ -85,12 +85,6 @@ public class HeatBody {
         return rfTransferred;
     }
     
-    public double additionalRFForTemperature(double targetTemperature) {
-        double currentRF = rfFromTemperature(temperature);
-        double targetRF = rfFromTemperature(targetTemperature);
-        return targetRF - currentRF;
-    }
-    
     public double temperatureWithAdditionalRF(double rf) {
         return temperature + (isInfinite ? 0 : rf / (rfPerKelvin));
     }
@@ -106,9 +100,5 @@ public class HeatBody {
     
     public double rf() {
         return rfFromTemperature(temperature);
-    }
-    
-    public double tempFromRF(double rf) {
-        return rf / (rfPerKelvin);
     }
 }

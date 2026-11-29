@@ -1,13 +1,10 @@
 package biggerreactorsrework.core.client.gui.elements;
 
 //? if =26.1.2 || =26.3 {
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 //?} else if =1.21.1 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 */
 //?}
 import net.minecraft.network.chat.Component;
