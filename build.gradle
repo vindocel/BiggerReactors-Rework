@@ -241,6 +241,10 @@ tasks.named('jar', Jar).configure {
     }
 }
 
+if (!(guide_version ==~ /\d+\.\d+\.\d+/)) {
+    throw new GradleException("guide_version must be MAJOR.MINOR.PATCH, got '${guide_version}'")
+}
+
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
     var replaceProperties = [
             minecraft_version      : minecraft_version,
@@ -251,6 +255,7 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : project.version,
+            guide_version          : guide_version,
             cc_version             : cc_version,
             oc_version             : project.findProperty('oc_version') ?: '',
             optional_dependencies  : """

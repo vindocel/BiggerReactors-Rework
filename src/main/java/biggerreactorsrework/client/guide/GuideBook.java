@@ -75,7 +75,8 @@ final class GuideBook {
     private void layout() {
         for (GuideElement e : List.of(new Emblem(), new CenteredText(Component.translatable("guide.biggerreactorsrework.cover.title"),
                         GuideElements.HEADING), new CenteredText(Component.translatable("guide.biggerreactorsrework.cover.subtitle"),
-                        GuideElements.MUTED), new GuideElements.Spacer(2),
+                        GuideElements.MUTED), new CenteredText(Component.translatable("guide.biggerreactorsrework.cover.version",
+                        biggerreactorsrework.BiggerReactors.guideVersion()), GuideElements.MUTED), new GuideElements.Spacer(2),
                 new GuideElements.Text(Component.translatable("guide.biggerreactorsrework.cover.intro")))) {
             add(e, null);
         }

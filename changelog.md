@@ -20,6 +20,7 @@ Applies to Minecraft 1.21.1, 26.1.2 and 26.3.
 - Reactor access ports have switches to pull fuel or push cyanite into the adjacent inventory, depending on the port direction.
 - Configuration options with a visible effect show an example image in their description.
 - Added a crafting recipe for the Reactor Wrench, shown in the guide.
+- The guide cover shows the guide version, which changes only when the guide's content changes.
 
 ## Fixed
 

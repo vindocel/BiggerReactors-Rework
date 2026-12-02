@@ -330,6 +330,7 @@
   "guide.biggerreactorsrework.content.troubleshooting": "Não monta: leia o terminal; confira casca, dimensões, colunas e peças internas. Sem produção: confira combustível, barras e modo. Energia não sai: confira tomada, conexão e capacidade do destino. Resíduo não sai: confira ejeção, direção e espaço. Processador Industrial parado: confira receita, ingredientes, fluido, FE e saída. Turbina gira sem gerar: confira bobina, vapor e retirada de FE. Trocador parado: confira quatro portas, circuitos e transições. Parada após algum tempo: confira destinos cheios, alimentação contínua e chunks carregados. Antes de unir máquinas independentes, esvazie os estoques; a união de duas máquinas abastecidas é bloqueada para preservar o conteúdo.",
   "guide.biggerreactorsrework.cover.title": "BiggerReactors-Rework",
   "guide.biggerreactorsrework.cover.subtitle": "Manual de operação",
+  "guide.biggerreactorsrework.cover.version": "Versão do guia %s",
   "guide.biggerreactorsrework.cover.intro": "Do primeiro reator aos circuitos de vapor. Receitas e tabelas acompanham os dados do mundo.",
   "guide.biggerreactorsrework.recipe": "Receita",
   "block.biggerreactorsrework.turbine_redstone_port": "Porta de Redstone da Turbina",

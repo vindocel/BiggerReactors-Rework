@@ -33,6 +33,7 @@ public class BiggerReactors {
     public static final boolean LOG_DEBUG = LOGGER.isDebugEnabled();
 
     private static String version;
+    private static String guideVersion;
 
     public BiggerReactors(IEventBus modBus, ModContainer container) {
         // Modified 2026-10-28: common events, with playback isolated to the client.
@@ -56,6 +57,7 @@ public class BiggerReactors {
         version = container.getModInfo().getVersion().toString();
 */
 //?}
+        guideVersion = String.valueOf(container.getModInfo().getModProperties().getOrDefault("guideVersion", ""));
         new Registry(modid, BiggerReactors.class.getPackageName(), modBus, new ReferenceArrayList<>(), new ReferenceArrayList<>());
         biggerreactorsrework.machine.recipe.ReprocessingRecipes.register(modBus);
 //? if =26.1.2 || =26.3 {
@@ -117,6 +119,10 @@ public class BiggerReactors {
         ReactorModeratorRegistry.loadRegistry();
         TurbineCoilRegistry.loadRegistry();
         FluidTransitionRegistry.loadRegistry();
+    }
+
+    public static String guideVersion() {
+        return guideVersion;
     }
 
     public static String modVersion() {

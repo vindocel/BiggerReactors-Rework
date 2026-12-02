@@ -330,6 +330,7 @@
   "guide.biggerreactorsrework.content.troubleshooting": "Cannot assemble: read the terminal; check shell, dimensions, columns and internal parts. No production: check fuel, rods and mode. No energy output: check tap, connection and destination capacity. No waste output: check ejection, direction and space. Industrial Processor stopped: check recipe, ingredients, fluid, FE and output. Turbine spins without generation: check coils, vapor and FE extraction. Exchanger stopped: check four ports, circuits and transitions. Stops later: check full destinations, continuous supply and loaded chunks. Before joining independent machines, empty their inventories; joining two independently stocked machines is blocked to preserve their contents.",
   "guide.biggerreactorsrework.cover.title": "BiggerReactors-Rework",
   "guide.biggerreactorsrework.cover.subtitle": "Operations manual",
+  "guide.biggerreactorsrework.cover.version": "Guide version %s",
   "guide.biggerreactorsrework.cover.intro": "From your first reactor to vapor circuits. Recipes and tables follow world data.",
   "guide.biggerreactorsrework.recipe": "Recipe",
   "block.biggerreactorsrework.turbine_redstone_port": "Turbine Redstone Port",
