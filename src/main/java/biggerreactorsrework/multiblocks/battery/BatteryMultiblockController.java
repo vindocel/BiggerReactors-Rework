@@ -382,8 +382,25 @@ public class BatteryMultiblockController extends MultiblockController<BatteryBas
     // Added 2026-11-01: assembled battery milestone, without changes to saved charge.
     private final biggerreactorsrework.advancement.ReworkAdvancements.Reporter advancements = new biggerreactorsrework.advancement.ReworkAdvancements.Reporter();
 
+    private void configureTurbineConnections() {
+        boolean changed = false;
+        BatteryEnergyPortTile freePort = null;
+        for (var port : energyPorts) {
+            if (port.facesTurbineOutput()) {
+                if (port.direction() == PortDirection.OUTLET) {
+                    port.setDirection(PortDirection.INLET);
+                    changed = true;
+                }
+            } else if (freePort == null || port.getBlockPos().compareTo(freePort.getBlockPos()) < 0) {
+                freePort = port;
+            }
+        }
+        if (changed && outlets.isEmpty() && freePort != null) freePort.setDirection(PortDirection.OUTLET);
+    }
+
     @Override
     public void tick() {
+        configureTurbineConnections();
         chargeItems();
 
         long available = Math.min(stored, transferLimit - outputThisTick);

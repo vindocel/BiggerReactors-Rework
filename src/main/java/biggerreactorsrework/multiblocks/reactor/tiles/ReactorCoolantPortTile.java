@@ -232,6 +232,10 @@ public class ReactorCoolantPortTile extends ReactorBaseTile implements IFluidTan
         }
     }
 
+    public boolean isInlet() {
+        return direction == INLET;
+    }
+
     public void setDirection(ReactorAccessPort.PortDirection direction) {
         if (this.direction != direction) maintenanceCold = false;
         this.direction = direction;

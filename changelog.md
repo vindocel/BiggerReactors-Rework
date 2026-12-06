@@ -5,6 +5,7 @@ Applies to Minecraft 1.21.1, 26.1.2 and 26.3.
 ## Changed
 
 - The guide cover shows the mod icon.
+- Assembled fluid ports facing each other automatically follow the reactor and heat exchanger flow directions. Battery ports facing a turbine power tap become energy inlets.
 
 # 0.1.7 (BiggerReactors-Rework)
 

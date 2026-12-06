@@ -554,7 +554,7 @@ public class TurbineMultiblockController extends MultiblockController<TurbineBas
 
     @Override
     public void tick() {
-
+        fluidPorts.forEach(TurbineFluidPortTile::configureFluidConnection);
         if (updateBlockStates) {
             updateBlockStates = false;
             updateBlockStates();

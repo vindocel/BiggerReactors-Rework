@@ -5,14 +5,18 @@ import biggerreactorsrework.calculator.design.*;
 import biggerreactorsrework.calculator.simulation.PlantSpec;
 import biggerreactorsrework.calculator.simulation.VirtualPlant;
 import biggerreactorsrework.fluids.LiquidObsidian;
+import biggerreactorsrework.multiblocks.battery.blocks.BatteryCasing;
+import biggerreactorsrework.multiblocks.battery.blocks.BatteryCell;
+import biggerreactorsrework.multiblocks.battery.blocks.BatteryEnergyPort;
+import biggerreactorsrework.multiblocks.battery.blocks.BatteryTerminal;
+import biggerreactorsrework.multiblocks.battery.tiles.BatteryEnergyPortTile;
 import biggerreactorsrework.multiblocks.heatexchanger.tiles.HeatExchangerBaseTile;
 import biggerreactorsrework.multiblocks.heatexchanger.tiles.HeatExchangerFluidPortTile;
 import biggerreactorsrework.multiblocks.reactor.blocks.ReactorAccessPort;
 import biggerreactorsrework.multiblocks.reactor.tiles.ReactorBaseTile;
 import biggerreactorsrework.multiblocks.reactor.tiles.ReactorCoolantPortTile;
-import biggerreactorsrework.multiblocks.turbine.blocks.TurbineFluidPort;
+import biggerreactorsrework.multiblocks.turbine.blocks.TurbinePowerTap;
 import biggerreactorsrework.multiblocks.turbine.tiles.TurbineBaseTile;
-import biggerreactorsrework.multiblocks.turbine.tiles.TurbineFluidPortTile;
 import biggerreactorsrework.registries.FluidTransitionRegistry;
 import biggerreactorsrework.registries.TurbineCoilRegistry;
 import net.minecraft.core.BlockPos;
@@ -74,26 +78,20 @@ public final class CalculatorGameTests {
         return local.offset(plant.machines().get(machine).offset()).offset(ORIGIN);
     }
 
-    /** Port directions are tile settings the player chooses in each port's screen. */
-    static void configurePorts(GameTestHelper h, PlantLayout plant) {
-        for (int m = 0; m < plant.machines().size(); m++) {
-            var machine = plant.machines().get(m).machine();
+    private static net.minecraft.world.level.block.entity.BlockEntity tileAt(GameTestHelper h, BlockPos pos) {
 //? if =26.1.2 || =26.3 {
-            for (var port : machine.ports()) {
-                var tile = GameTestSupport.be(h,at(plant, m, port.pos()));
-                if (tile instanceof ReactorCoolantPortTile reactorPort)
+        return GameTestSupport.be(h, pos);
 //?} else if =1.21.1 {
-/*            for (var port : machine.ports()) {
-                var tile = h.getBlockEntity(at(plant, m, port.pos()));
-                if (tile instanceof ReactorCoolantPortTile reactorPort)
+/*        return h.getBlockEntity(pos);
 */
 //?}
-                    reactorPort.setDirection(port.role().inlet() ? ReactorAccessPort.PortDirection.INLET : ReactorAccessPort.PortDirection.OUTLET);
-                else if (tile instanceof TurbineFluidPortTile turbinePort)
-                    turbinePort.setDirection(port.role().inlet() ? TurbineFluidPort.PortDirection.INLET : TurbineFluidPort.PortDirection.OUTLET);
-                else if (tile instanceof HeatExchangerFluidPortTile exchangerPort)
-                    exchangerPort.controller().setInletPort(exchangerPort, port.role().inlet());
-            }
+    }
+
+    /** Only the reactor needs its ports configured manually for the calculator's layouts. */
+    private static void configureReactorPorts(GameTestHelper h, PlantLayout plant) {
+        for (var port : plant.machines().getFirst().machine().ports()) {
+            var reactorPort = (ReactorCoolantPortTile) tileAt(h, at(plant, 0, port.pos()));
+            reactorPort.setDirection(port.role().inlet() ? ReactorAccessPort.PortDirection.INLET : ReactorAccessPort.PortDirection.OUTLET);
         }
     }
 
@@ -137,6 +135,47 @@ public final class CalculatorGameTests {
         assertConnected(h, plant);
         place(h, plant);
         h.succeedWhen(() -> h.assertTrue(assembled(h, plant), "advanced plant did not assemble"));
+    }
+
+    @GameTest(template = "empty_64x48x40", timeoutTicks = 200)
+    public static void touchingTurbineChargesBatteryThroughAutomaticallyConfiguredPort(GameTestHelper h) {
+        var plant = PlantAssembler.water(liquidReactor(), ironTurbine(1000));
+        h.assertTrue(plant != null, "water plant could not be assembled");
+        place(h, plant);
+        var tap = plant.machines().get(1).machine().blocks().entrySet().stream()
+                .filter(entry -> entry.getValue().is(TurbinePowerTap.INSTANCE)).findFirst().orElseThrow();
+        BlockPos tapPos = at(plant, 1, tap.getKey());
+        BlockPos input = tapPos.east();
+        BlockPos outlet = input.east(2);
+        BlockPos cell = input.east();
+        for (int x = 0; x < 3; x++) {
+            for (int y = -1; y <= 1; y++) {
+                for (int z = -1; z <= 1; z++) {
+                    BlockPos pos = input.offset(x, y, z);
+                    h.setBlock(pos, pos.equals(cell) ? BatteryCell.INSTANCE : BatteryCasing.INSTANCE);
+                }
+            }
+        }
+        h.setBlock(input, BatteryEnergyPort.INSTANCE);
+        h.setBlock(outlet, BatteryEnergyPort.INSTANCE);
+        h.setBlock(cell.south(), BatteryTerminal.INSTANCE);
+        h.startSequence().thenWaitUntil(() -> {
+            h.assertTrue(assembled(h, plant), "water plant did not assemble");
+            h.assertTrue(h.getBlockState(input).getValue(ASSEMBLED), "battery did not assemble");
+        }).thenExecute(() -> {
+            ((BatteryEnergyPortTile) tileAt(h, outlet)).setDirection(BatteryEnergyPort.PortDirection.INLET);
+            ((BatteryEnergyPortTile) tileAt(h, input)).setDirection(BatteryEnergyPort.PortDirection.OUTLET);
+            var turbine = ((TurbineBaseTile) tileAt(h, tapPos)).controller();
+            var charge = new net.minecraft.nbt.CompoundTag();
+            charge.putLong("storedPower", 100);
+            turbine.simulation().battery().deserializeNBT(charge);
+        }).thenWaitUntil(() -> {
+            var inputPort = (BatteryEnergyPortTile) tileAt(h, input);
+            h.assertTrue(inputPort.direction() == BatteryEnergyPort.PortDirection.INLET, "battery port did not follow the turbine");
+            h.assertTrue(((BatteryEnergyPortTile) tileAt(h, outlet)).direction() == BatteryEnergyPort.PortDirection.OUTLET,
+                    "battery lost its exposed outlet");
+            h.assertTrue(inputPort.controller().stored() == 100, "battery did not receive the turbine's energy");
+        }).thenSucceed();
     }
 
     /** The exchanger geometry the calculator counts must equal what the controller counted on assembly. */
@@ -223,13 +262,13 @@ public final class CalculatorGameTests {
         var spec = new PlantSpec(reactor, null, coolant, exchanger, water, turbine, TurbineCoilRegistry.getCoilData(Blocks.IRON_BLOCK), primary, secondary);
         h.startSequence().thenWaitUntil(() -> h.assertTrue(assembled(h, plant), "plant did not assemble")).thenExecute(() -> {
 //? if =26.1.2 || =26.3 {
-            configurePorts(h, plant);
+            configureReactorPorts(h, plant);
             var r = ((ReactorBaseTile) GameTestSupport.be(h,at(plant, 0, plant.machines().get(0).machine().ports().getFirst().pos()))).controller();
             var x = ((HeatExchangerBaseTile) GameTestSupport.be(h,at(plant, 1, exchanger.hotIn()))).controller();
             var t = ((TurbineBaseTile) GameTestSupport.be(h,at(plant, 2, plant.machines().get(2).machine().ports().getFirst().pos()))).controller();
             r.setAllControlRodLevels(reactor.insertion());
 //?} else if =1.21.1 {
-/*            configurePorts(h, plant);
+/*            configureReactorPorts(h, plant);
             var r = ((ReactorBaseTile) h.getBlockEntity(at(plant, 0, plant.machines().get(0).machine().ports().getFirst().pos()))).controller();
             var x = ((HeatExchangerBaseTile) h.getBlockEntity(at(plant, 1, exchanger.hotIn()))).controller();
             var t = ((TurbineBaseTile) h.getBlockEntity(at(plant, 2, plant.machines().get(2).machine().ports().getFirst().pos()))).controller();
@@ -357,7 +396,7 @@ public final class CalculatorGameTests {
         var plant = outcome.plant();
         place(h, plant);
         h.startSequence().thenWaitUntil(() -> h.assertTrue(assembled(h, plant), "searched plant did not assemble")).thenExecute(() -> {
-            configurePorts(h, plant);
+            configureReactorPorts(h, plant);
 //? if =26.1.2 || =26.3 {
             var reactorPort = plant.machines().get(0).machine().port(MachineLayout.Role.REACTOR_COLD_IN).pos();
             var r = ((ReactorBaseTile) GameTestSupport.be(h,at(plant, 0, reactorPort))).controller();

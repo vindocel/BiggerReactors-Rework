@@ -537,6 +537,7 @@ public class HeatExchangerMultiblockController extends MultiblockController<Heat
 
     @Override
     public void tick() {
+        configureReactorConnections();
         // Modified 2026-11-02: shared atomic recipe; legacy temperatures never produce additional output.
         condenserTank.sampleFlows();evaporatorTank.sampleFlows();
         var preset=Config.CONFIG.Reactor.Thermal.snapshot(Config.CONFIG.Reactor.PerFuelRodCapacity,Config.CONFIG.Reactor.CoolantTankAmountPerFuelRod);
@@ -614,6 +615,29 @@ public class HeatExchangerMultiblockController extends MultiblockController<Heat
     }
 
     public java.util.List<HeatExchangerFluidPortTile> fluidPorts() { return java.util.List.copyOf(fluidPorts); }
+
+    private void configureReactorConnections() {
+        boolean changed = false;
+        boolean hasInlet = false;
+        boolean hasOutlet = false;
+        HeatExchangerFluidPortTile freePort = null;
+        for (var port : fluidPorts) {
+            if (!port.isCondenser()) continue;
+            var reactorPort = port.facingReactorPort();
+            if (reactorPort == null) {
+                if (freePort == null || port.getBlockPos().compareTo(freePort.getBlockPos()) < 0) freePort = port;
+            } else if (port.isInlet() == reactorPort.isInlet()) {
+                port.setInlet(!reactorPort.isInlet());
+                changed = true;
+            }
+            hasInlet |= port.isInlet();
+            hasOutlet |= !port.isInlet();
+        }
+        if (changed) {
+            if (freePort != null && (!hasInlet || !hasOutlet)) freePort.setInlet(!hasInlet);
+            refreshRenderPaths();
+        }
+    }
 
     public void setInletPort(HeatExchangerFluidPortTile port, boolean inlet) {
         port.setInlet(inlet);

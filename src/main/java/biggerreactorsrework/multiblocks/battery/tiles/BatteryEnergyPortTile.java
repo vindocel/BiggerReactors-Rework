@@ -8,9 +8,11 @@ import biggerreactorsrework.core.multiblock.common.IEventMultiblock;
 import biggerreactorsrework.core.multiblock.validated.IValidatedMultiblock;
 import biggerreactorsrework.core.registry.RegisterTile;
 import biggerreactorsrework.core.util.BlockStates;
+import biggerreactorsrework.multiblocks.FacingPort;
 import biggerreactorsrework.multiblocks.battery.blocks.BatteryEnergyPort;
 import biggerreactorsrework.multiblocks.battery.blocks.BatteryEnergyPort.PortDirection;
 import biggerreactorsrework.multiblocks.battery.containers.BatteryEnergyPortContainer;
+import biggerreactorsrework.multiblocks.turbine.tiles.TurbinePowerTapTile;
 //? if =26.1.2 || =26.3 {
 import biggerreactorsrework.multiblocks.battery.state.BatteryEnergyPortState;
 import net.minecraft.core.BlockPos;
@@ -60,6 +62,10 @@ public class BatteryEnergyPortTile extends BatteryBaseTile implements IEnergyTil
 
     public PortDirection direction() {
         return direction;
+    }
+
+    public boolean facesTurbineOutput() {
+        return FacingPort.find(level, worldPosition, outputDirection) instanceof TurbinePowerTapTile;
     }
 
     public void setDirection(PortDirection direction) {

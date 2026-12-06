@@ -32,6 +32,8 @@ import biggerreactorsrework.multiblocks.heatexchanger.blocks.HeatExchangerFluidP
 //?}
 import biggerreactorsrework.multiblocks.heatexchanger.containers.HeatExchangerFluidPortContainer;
 import biggerreactorsrework.multiblocks.heatexchanger.state.HeatExchangerFluidPortState;
+import biggerreactorsrework.multiblocks.FacingPort;
+import biggerreactorsrework.multiblocks.reactor.tiles.ReactorCoolantPortTile;
 import biggerreactorsrework.core.client.gui.api.IHasUpdatableState;
 import biggerreactorsrework.core.fluids.FluidHandlerWrapper;
 import biggerreactorsrework.core.fluids.IFluidTankHandler;
@@ -115,6 +117,14 @@ public class HeatExchangerFluidPortTile extends HeatExchangerBaseTile implements
 
     public boolean isInlet() {
         return inlet;
+    }
+
+    @Nullable
+    public ReactorCoolantPortTile facingReactorPort() {
+        if (condenser && FacingPort.find(level, worldPosition, outputDirection) instanceof ReactorCoolantPortTile port) {
+            return port;
+        }
+        return null;
     }
 
     public void setCondenser(boolean condenser) {

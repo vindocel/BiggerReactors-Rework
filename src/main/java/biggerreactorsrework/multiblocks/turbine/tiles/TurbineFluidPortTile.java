@@ -21,6 +21,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import biggerreactorsrework.multiblocks.FacingPort;
+import biggerreactorsrework.multiblocks.heatexchanger.tiles.HeatExchangerFluidPortTile;
+import biggerreactorsrework.multiblocks.reactor.tiles.ReactorCoolantPortTile;
 import biggerreactorsrework.multiblocks.turbine.blocks.TurbineFluidPort;
 import biggerreactorsrework.multiblocks.turbine.containers.TurbineFluidPortContainer;
 import biggerreactorsrework.multiblocks.turbine.simulation.ITurbineFluidTank;
@@ -220,6 +223,24 @@ public class TurbineFluidPortTile extends TurbineBaseTile implements IFluidTankH
     public void setDirection(TurbineFluidPort.PortDirection direction) {
         this.direction = direction;
         this.setChanged();
+        if (level != null && !level.isClientSide() && getBlockState().getValue(PORT_DIRECTION_ENUM_PROPERTY) != direction) {
+            level.setBlockAndUpdate(worldPosition, getBlockState().setValue(PORT_DIRECTION_ENUM_PROPERTY, direction));
+        }
+    }
+
+    public void configureFluidConnection() {
+        var neighbor = FacingPort.find(level, worldPosition, waterOutputDirection);
+        boolean neighborIsInlet;
+        if (neighbor instanceof HeatExchangerFluidPortTile port && !port.isCondenser()) {
+            neighborIsInlet = port.isInlet();
+        } else if (neighbor instanceof ReactorCoolantPortTile port) {
+            // The calculator's water route connects the reactor directly to the turbine.
+            neighborIsInlet = port.isInlet();
+        } else {
+            return;
+        }
+        var expected = neighborIsInlet ? OUTLET : INLET;
+        if (direction != expected) setDirection(expected);
     }
 
     @Override
@@ -251,7 +272,6 @@ public class TurbineFluidPortTile extends TurbineBaseTile implements IFluidTankH
             // Modified 2026-10-30: reject invalid command types and domains before mutation.
             if (!(requestData instanceof Integer value) || value < 0 || value > 1) return;
             this.setDirection(((Integer) requestData != 0) ? OUTLET : INLET);
-            level.setBlockAndUpdate(this.worldPosition, this.getBlockState().setValue(PORT_DIRECTION_ENUM_PROPERTY, direction));
         }
         super.runRequest(requestName, requestData);
     }
