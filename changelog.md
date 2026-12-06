@@ -1,3 +1,11 @@
+# 0.1.8 (BiggerReactors-Rework)
+
+Applies to Minecraft 1.21.1, 26.1.2 and 26.3.
+
+## Changed
+
+- The guide cover shows the mod icon.
+
 # 0.1.7 (BiggerReactors-Rework)
 
 Applies to Minecraft 1.21.1, 26.1.2 and 26.3.

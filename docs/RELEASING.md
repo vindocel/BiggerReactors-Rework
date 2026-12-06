@@ -23,7 +23,9 @@ The author creates the tag and publishes its GitHub Release. **A tag alone does 
 
 Every selected artifact must pass its build, unit tests and clean GameTests before any store upload begins. Distribution artifacts are validated by Minecraft range and full release version, then transferred to the publication jobs. Store versions use `v<version>+<minecraft>` so files remain distinct. Existing versions are skipped per store; failed lookups stop uploading. A partially completed store upload is not an atomic transaction; rerunning the workflow checks existing versions before retrying missing ones.
 
-The `management` environment keeps the existing `ID_DO_CURSEFORGE` and `ID_DO_MODRINTH` variables and `CURSEFORGE_TOKEN` and `MODRINTH_TOKEN` secrets. CI and pull requests have no publishing secrets. The current CurseForge lookup uses the public CFWidget API; unavailable or invalid responses stop publishing. Publication must be verified on both stores after an actual release.
+The `management` environment keeps the existing `ID_DO_CURSEFORGE` and `ID_DO_MODRINTH` variables and `CURSEFORGE_TOKEN` and `MODRINTH_TOKEN` secrets. CI and pull requests have no publishing secrets.
+
+For each selected Minecraft target, the existing-version check queries CFWidget first and falls back to Curse Tools if CFWidget is unavailable, pending, or returns invalid data. Both public lookups use the configured CurseForge project ID without credentials. The file must list the selected Minecraft version and NeoForge, and match either the release name `v<version>+<minecraft>` (with an optional leading `v`) or the exact JAR name. Curse Tools must return every page consistently before the checker can confirm that a file is missing. If neither provider can complete the check, the step fails before writing publication decisions and both uploads are blocked for that target. Verify publication on both stores after an actual release.
 
 ## Local validation
 

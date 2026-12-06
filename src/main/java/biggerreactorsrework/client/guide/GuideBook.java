@@ -25,14 +25,18 @@ import net.minecraft.util.FormattedCharSequence;
 final class GuideBook {
 //? if =26.1.2 || =26.3 {
     static final int GAP = 5;
-    /** The book's own texture: its page illustrations and the core seal decorate the guide. */
+    /** The book's own texture: its page illustrations decorate the guide. */
     static final Identifier TEXTURE = GuideIds.id("textures/block/guide_book.png");
+    /** The mod icon (the same image as the mod list), shown on the cover page. */
+    static final Identifier ICON = GuideIds.id("textures/gui/guide_icon.png");
 
     record Placed(GuideElement element, int y, int height) {
 //?} else if =1.21.1 {
 /*    static final int GAP = 5;
-    /^* The book's own texture: its page illustrations and the core seal decorate the guide. ^/
+    /^* The book's own texture: its page illustrations decorate the guide. ^/
     static final ResourceLocation TEXTURE = GuideIds.id("textures/item/guide_book.png");
+    /^* The mod icon (the same image as the mod list), shown on the cover page. ^/
+    static final ResourceLocation ICON = GuideIds.id("textures/gui/guide_icon.png");
 
     record Placed(GuideElement element, int y, int height) {
 */
@@ -220,7 +224,7 @@ final class GuideBook {
 
     // ------------------------------------------------------------------ front matter and decoration
 
-    /** The core seal of the cover, centered. */
+    /** The mod icon on the cover, centered. */
     record Emblem() implements GuideElement {
         @Override
         public int height(GuideScreen screen, int width) {
@@ -230,12 +234,12 @@ final class GuideBook {
 //? if =26.1.2 || =26.3 {
         @Override
         public void render(GuideScreen screen, GuiGraphicsExtractor g, int x, int y, int width, int mouseX, int mouseY) {
-            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, x + (width - 32) / 2, y + 1, 32, 64, 32, 32, 16, 16, 128, 128);
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ICON, x + (width - 32) / 2, y + 1, 0, 0, 32, 32, 64, 64, 64, 64);
         }
 //?} else if =1.21.1 {
 /*        @Override
         public void render(GuideScreen screen, GuiGraphics g, int x, int y, int width, int mouseX, int mouseY) {
-            g.blit(TEXTURE, x + (width - 32) / 2, y + 1, 32, 32, 32, 64, 16, 16, 128, 128);
+            g.blit(ICON, x + (width - 32) / 2, y + 1, 32, 32, 0, 0, 64, 64, 64, 64);
         }
 */
 //?}

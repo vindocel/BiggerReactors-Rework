@@ -14,6 +14,8 @@ Design your own reactor, turn its heat into steam, drive a turbine and store the
 
 💬 Join [Dimensional Labs on Discord](https://discord.gg/YT2yQt4uPW), the shared community for BiggerReactors-Rework, Dimensional Flux Miner and Dimensional Flux. Ask questions, report bugs and share your builds with other players.
 
+🌐 See the reactor assembly on the [BiggerReactors Rework showcase](https://showcase.dlabs.vip/bigger-reactors.html).
+
 > ### 🤖 Transparency notice: AI use
 >
 > We want to be upfront about how AI tools were used in this project:
