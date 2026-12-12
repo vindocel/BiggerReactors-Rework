@@ -18,6 +18,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.material.Fluids;
 //? if =26.1.2 || =26.3 {
 import net.neoforged.neoforge.fluids.*;
@@ -67,6 +69,53 @@ public final class IndustrialProcessorGameTests {
     }
 */
 //?}
+    @GameTest(template="empty_7x7x7")
+    public static void automaticInputSkipsAnIncompatibleStack(GameTestHelper h) {
+        var processor = machine(h);
+        var chestPos = new BlockPos(2, 3, 2);
+        h.setBlock(chestPos, Blocks.CHEST);
+        var chest = (ChestBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(chestPos));
+        chest.setItem(0, new ItemStack(Items.OBSIDIAN));
+        chest.setItem(1, new ItemStack(CyaniteIngot.INSTANCE));
+        processor.getItemHandler().setStackInSlot(0, new ItemStack(CyaniteIngot.INSTANCE));
+        processor.runRequest("sideBatch", 0);
+        processor.runRequest("autoInput", null);
+
+        for (int i = 0; i < 200; i++) processor.tick();
+
+        h.assertTrue(processor.getItemHandler().getStackInSlot(1).is(BlutoniumIngot.INSTANCE),
+                "the first chest slot blocked delivery of the second cyanite ingot");
+        h.assertTrue(chest.getItem(0).is(Items.OBSIDIAN), "an incompatible stack moved");
+        h.assertTrue(chest.getItem(1).isEmpty(), "the matching stack was not pulled");
+        h.succeed();
+    }
+
+    @GameTest(template="empty_7x7x7")
+    public static void perOperationCostOverridesPerTickCost(GameTestHelper h) {
+        String recipeJson = """
+                {"ingredient":%s,"result":{"id":"minecraft:stone","count":1},
+                "fluid":"minecraft:water","ticks":2,"fluid_per_tick":%d,"fluid_per_operation":%d}
+                """;
+        var lava = new FluidStack(Fluids.LAVA, 100);
+        var ops = net.minecraft.resources.RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE,
+                h.getLevel().registryAccess());
+        var codec = biggerreactorsrework.machine.recipe.ReprocessingRecipe.CODEC.codec();
+//? if =26.1.2 || =26.3 {
+        String ingredient = "\"minecraft:obsidian\"";
+//?} else if =1.21.1 {
+/*        String ingredient = "{\"item\":\"minecraft:obsidian\"}";
+*/
+//?}
+        var free = codec.parse(ops, com.google.gson.JsonParser.parseString(recipeJson.formatted(ingredient, 1, 0))).getOrThrow();
+        var paid = codec.parse(ops, com.google.gson.JsonParser.parseString(recipeJson.formatted(ingredient, 0, 2))).getOrThrow();
+        h.assertTrue(free.acceptsStoredFluid(lava) && free.fluidCostAt(0) == 0,
+                "a zero-cost operation should accept an unrelated fluid already stored");
+        h.assertTrue(!paid.acceptsStoredFluid(lava) && paid.fluidCostAt(0) == 1,
+                "a paid operation should reject the wrong stored fluid");
+        h.assertTrue(paid.acceptsStoredFluid(new FluidStack(Fluids.WATER, 100)), "matching fluid was rejected");
+        h.succeed();
+    }
+
     @GameTest(template="empty_7x7x7")
     public static void configuredFluidOutputPushesToAdjacentInput(GameTestHelper h) {
         var source = machine(h);

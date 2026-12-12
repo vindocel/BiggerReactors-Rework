@@ -198,6 +198,8 @@ public class TurbineFluidPortTile extends TurbineBaseTile implements IFluidTankH
 
     IFluidTankHandler handler = null;
     private TurbineFluidPort.PortDirection direction = INLET;
+    private TurbineFluidPort.PortDirection manualDirection = INLET;
+    private boolean automaticDirection;
     public final TurbineFluidPortState fluidPortState = new TurbineFluidPortState(this);
 
     @SuppressWarnings("DuplicatedCode")
@@ -221,11 +223,21 @@ public class TurbineFluidPortTile extends TurbineBaseTile implements IFluidTankH
     }
 
     public void setDirection(TurbineFluidPort.PortDirection direction) {
+        if (automaticDirection) return;
+        manualDirection = direction;
+        applyDirection(direction);
+        setChanged();
+    }
+
+    private void applyDirection(TurbineFluidPort.PortDirection direction) {
         this.direction = direction;
-        this.setChanged();
         if (level != null && !level.isClientSide() && getBlockState().getValue(PORT_DIRECTION_ENUM_PROPERTY) != direction) {
             level.setBlockAndUpdate(worldPosition, getBlockState().setValue(PORT_DIRECTION_ENUM_PROPERTY, direction));
         }
+    }
+
+    public boolean hasAutomaticDirection() {
+        return automaticDirection;
     }
 
     public void configureFluidConnection() {
@@ -237,30 +249,33 @@ public class TurbineFluidPortTile extends TurbineBaseTile implements IFluidTankH
             // The calculator's water route connects the reactor directly to the turbine.
             neighborIsInlet = port.isInlet();
         } else {
+            automaticDirection = false;
+            applyDirection(manualDirection);
             return;
         }
-        var expected = neighborIsInlet ? OUTLET : INLET;
-        if (direction != expected) setDirection(expected);
+        automaticDirection = true;
+        applyDirection(neighborIsInlet ? OUTLET : INLET);
     }
 
     @Override
     protected void readNBT(CompoundTag compound) {
 //? if =26.1.2 || =26.3 {
         if (compound.contains("direction")) {
-            direction = biggerreactorsrework.core.util.SavedValues.enumValue(TurbineFluidPort.PortDirection.class, compound.getStringOr("direction", ""), TurbineFluidPort.PortDirection.INLET);
+            manualDirection = biggerreactorsrework.core.util.SavedValues.enumValue(TurbineFluidPort.PortDirection.class, compound.getStringOr("direction", ""), INLET);
         }
 //?} else if =1.21.1 {
 /*        if (compound.contains("direction")) {
-            direction = biggerreactorsrework.core.util.SavedValues.enumValue(TurbineFluidPort.PortDirection.class, compound.getString("direction"), TurbineFluidPort.PortDirection.INLET);
+            manualDirection = biggerreactorsrework.core.util.SavedValues.enumValue(TurbineFluidPort.PortDirection.class, compound.getString("direction"), INLET);
         }
 */
 //?}
+        direction = manualDirection;
     }
 
     @Override
     protected CompoundTag writeNBT() {
         CompoundTag NBT = new CompoundTag();
-        NBT.putString("direction", String.valueOf(direction));
+        NBT.putString("direction", manualDirection.name());
         return NBT;
     }
 
@@ -297,6 +312,7 @@ public class TurbineFluidPortTile extends TurbineBaseTile implements IFluidTankH
     @Override
     public void updateState() {
         fluidPortState.direction = (this.direction == INLET);
+        fluidPortState.automaticDirection = automaticDirection;
     }
 
 
@@ -317,6 +333,8 @@ public class TurbineFluidPortTile extends TurbineBaseTile implements IFluidTankH
     @Override
     public void onDisassembly() {
         waterOutputDirection = null;
+        automaticDirection = false;
+        direction = manualDirection;
         transitionTank = null;
         neighborChanged();
     }

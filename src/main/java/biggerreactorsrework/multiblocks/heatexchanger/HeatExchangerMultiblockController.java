@@ -469,10 +469,17 @@ public class HeatExchangerMultiblockController extends MultiblockController<Heat
         }
 
         // Preserve all configured directions; initialize a missing direction only once for each logical circuit.
-        for(boolean circuit:new boolean[]{true,false}) {
-            var ports=fluidPorts.stream().filter(p->p.isCondenser()==circuit).sorted(java.util.Comparator.comparing(HeatExchangerFluidPortTile::getBlockPos)).toList();
-            if(ports.stream().noneMatch(HeatExchangerFluidPortTile::isInlet) && !ports.isEmpty())ports.getFirst().setInlet(true);
-            if(ports.stream().allMatch(HeatExchangerFluidPortTile::isInlet) && ports.size()>1)ports.getLast().setInlet(false);
+        for (boolean circuit : new boolean[]{true, false}) {
+            var ports = fluidPorts.stream().filter(port -> port.isCondenser() == circuit).toList();
+            if (ports.size() < 2) continue;
+            boolean allInlets = ports.stream().allMatch(HeatExchangerFluidPortTile::isInlet);
+            boolean allOutlets = ports.stream().noneMatch(HeatExchangerFluidPortTile::isInlet);
+            if (allInlets || allOutlets) {
+                var order = java.util.Comparator.comparing(HeatExchangerFluidPortTile::getBlockPos);
+                ports.stream().filter(port -> !port.isDirectionConfigured())
+                        .min(allInlets ? order.reversed() : order)
+                        .ifPresent(port -> port.setInlet(allOutlets));
+            }
         }
 
         ambientHeatBody.setInfinite(true);
@@ -618,25 +625,36 @@ public class HeatExchangerMultiblockController extends MultiblockController<Heat
 
     private void configureReactorConnections() {
         boolean changed = false;
+        boolean hasReactor = false;
         boolean hasInlet = false;
         boolean hasOutlet = false;
         HeatExchangerFluidPortTile freePort = null;
         for (var port : fluidPorts) {
-            if (!port.isCondenser()) continue;
             var reactorPort = port.facingReactorPort();
-            if (reactorPort == null) {
-                if (freePort == null || port.getBlockPos().compareTo(freePort.getBlockPos()) < 0) freePort = port;
-            } else if (port.isInlet() == reactorPort.isInlet()) {
-                port.setInlet(!reactorPort.isInlet());
-                changed = true;
+            if (reactorPort != null) {
+                hasReactor = true;
+                boolean inlet = !reactorPort.isInlet();
+                changed |= port.applyAutomaticDirection(inlet);
+                hasInlet |= inlet;
+                hasOutlet |= !inlet;
+            } else if (port.isCondenser()) {
+                if (freePort == null || port.getBlockPos().compareTo(freePort.getBlockPos()) < 0) {
+                    if (freePort != null) changed |= freePort.applyAutomaticDirection(null);
+                    freePort = port;
+                } else {
+                    changed |= port.applyAutomaticDirection(null);
+                }
+                hasInlet |= port.manualInlet();
+                hasOutlet |= !port.manualInlet();
+            } else {
+                changed |= port.applyAutomaticDirection(null);
             }
-            hasInlet |= port.isInlet();
-            hasOutlet |= !port.isInlet();
         }
-        if (changed) {
-            if (freePort != null && (!hasInlet || !hasOutlet)) freePort.setInlet(!hasInlet);
-            refreshRenderPaths();
+        if (freePort != null) {
+            Boolean override = hasReactor && (!hasInlet || !hasOutlet) ? !hasInlet : null;
+            changed |= freePort.applyAutomaticDirection(override);
         }
+        if (changed) refreshRenderPaths();
     }
 
     public void setInletPort(HeatExchangerFluidPortTile port, boolean inlet) {

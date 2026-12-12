@@ -55,6 +55,9 @@ public class BatteryEnergyPortTile extends BatteryBaseTile implements IEnergyTil
     }
 
     private PortDirection direction = INLET;
+    private PortDirection manualDirection = INLET;
+    private boolean directionConfigured;
+    private boolean automaticDirection;
     @Nullable
     private Direction outputDirection = null;
     @Nullable
@@ -69,8 +72,33 @@ public class BatteryEnergyPortTile extends BatteryBaseTile implements IEnergyTil
     }
 
     public void setDirection(PortDirection direction) {
-        this.direction = direction;
+        if (automaticDirection) return;
+        manualDirection = direction;
+        directionConfigured = true;
+        applyDirection(direction);
         setChanged();
+    }
+
+    public PortDirection manualDirection() {
+        return manualDirection;
+    }
+
+    public boolean isDirectionConfigured() {
+        return directionConfigured;
+    }
+
+    public boolean hasAutomaticDirection() {
+        return automaticDirection;
+    }
+
+    public void applyAutomaticDirection(@Nullable PortDirection override) {
+        automaticDirection = override != null;
+        var expected = override == null ? manualDirection : override;
+        if (direction != expected) applyDirection(expected);
+    }
+
+    private void applyDirection(PortDirection direction) {
+        this.direction = direction;
         if (level != null && !level.isClientSide()) {
             BlockState state = getBlockState();
             if (state.getValue(PortDirection.PORT_DIRECTION_ENUM_PROPERTY) != direction) {
@@ -163,8 +191,11 @@ public class BatteryEnergyPortTile extends BatteryBaseTile implements IEnergyTil
     public void onAssemblyStateTransition(IValidatedMultiblock.AssemblyState oldState, IValidatedMultiblock.AssemblyState newState) {
         if (newState == IValidatedMultiblock.AssemblyState.ASSEMBLED) {
             outputDirection = getBlockState().getValue(BlockStates.FACING);
+            applyDirection(direction);
         } else {
             outputDirection = null;
+            automaticDirection = false;
+            direction = manualDirection;
         }
         neighborChanged();
     }
@@ -175,21 +206,30 @@ public class BatteryEnergyPortTile extends BatteryBaseTile implements IEnergyTil
 //? if =26.1.2 || =26.3 {
         if (compound.contains("direction")) {
             // Modified 2026-10-30: tolerate malformed direction metadata.
-            direction = biggerreactorsrework.core.util.SavedValues.enumValue(PortDirection.class, compound.getStringOr("direction", ""), PortDirection.INLET);
+            manualDirection = biggerreactorsrework.core.util.SavedValues.enumValue(PortDirection.class, compound.getStringOr("direction", ""), INLET);
         }
 //?} else if =1.21.1 {
 /*        if (compound.contains("direction")) {
             // Modified 2026-10-30: tolerate malformed direction metadata.
-            direction = biggerreactorsrework.core.util.SavedValues.enumValue(PortDirection.class, compound.getString("direction"), PortDirection.INLET);
+            manualDirection = biggerreactorsrework.core.util.SavedValues.enumValue(PortDirection.class, compound.getString("direction"), INLET);
         }
 */
 //?}
+//? if =26.1.2 || =26.3 {
+        directionConfigured = compound.getBooleanOr("directionConfigured", compound.contains("direction"));
+//?} else if =1.21.1 {
+/*        directionConfigured = compound.contains("directionConfigured")
+                ? compound.getBoolean("directionConfigured") : compound.contains("direction");
+*/
+//?}
+        direction = manualDirection;
     }
 
     @Override
     protected CompoundTag writeNBT() {
         CompoundTag nbt = super.writeNBT();
-        nbt.putString("direction", direction.name());
+        nbt.putString("direction", manualDirection.name());
+        nbt.putBoolean("directionConfigured", directionConfigured);
         return nbt;
     }
 
@@ -203,6 +243,7 @@ public class BatteryEnergyPortTile extends BatteryBaseTile implements IEnergyTil
     @Override
     public void updateState() {
         portState.direction = direction == INLET;
+        portState.automaticDirection = automaticDirection;
         portState.connected = isConnected();
     }
 

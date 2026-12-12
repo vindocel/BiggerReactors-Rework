@@ -69,9 +69,10 @@ public class TurbineFluidPortScreen extends ModScreen<TurbineFluidPortContainer>
      */
     public void initControls() {
         // (Left) Direction toggle:
-        Biselector<TurbineFluidPortContainer> directionToggle = new Biselector<>(this, 8, 18, Component.translatable("screen.biggerreactorsrework.turbine_fluid_port.direction_toggle.tooltip"),
+        directionToggle = new Biselector<>(this, 8, 18, Component.translatable("screen.biggerreactorsrework.turbine_fluid_port.direction_toggle.tooltip"),
                 () -> turbineFluidPortState.direction ? 0 : 1, SelectorColors.CYAN, SelectorColors.RED);
         directionToggle.onMouseReleased = (mX, mY, btn) -> {
+            if (turbineFluidPortState.automaticDirection) return false;
             // Click logic.
             this.getMenu().executeRequest("setDirection", directionToggle.getState() == 0 ? 1 : 0);
             return true;
@@ -90,6 +91,7 @@ public class TurbineFluidPortScreen extends ModScreen<TurbineFluidPortContainer>
 //? if =26.1.2 || =26.3 {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+        updateDirectionControl();
         super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
         // Render text for input/output direction:
@@ -104,6 +106,7 @@ public class TurbineFluidPortScreen extends ModScreen<TurbineFluidPortContainer>
 //?} else if =1.21.1 {
 /*    @Override
     public void render(@Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        updateDirectionControl();
         super.render(graphics, mouseX, mouseY, partialTicks);
 
         // Render text for input/output direction:
@@ -122,5 +125,14 @@ public class TurbineFluidPortScreen extends ModScreen<TurbineFluidPortContainer>
     @Override
     protected GuiFrame frame() {
         return GuiFrame.TURBINE;
+    }
+
+    private Biselector<TurbineFluidPortContainer> directionToggle;
+
+    private void updateDirectionControl() {
+        directionToggle.actionEnable = !turbineFluidPortState.automaticDirection;
+        directionToggle.tooltip = Component.translatable(turbineFluidPortState.automaticDirection
+                ? "screen.biggerreactorsrework.port.direction_automatic"
+                : "screen.biggerreactorsrework.turbine_fluid_port.direction_toggle.tooltip");
     }
 }

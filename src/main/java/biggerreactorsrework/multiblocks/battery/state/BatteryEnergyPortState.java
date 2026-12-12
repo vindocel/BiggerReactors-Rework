@@ -14,6 +14,7 @@ public class BatteryEnergyPortState implements GuiSync.IGUIPacket {
      * True for an inlet.
      */
     public boolean direction = true;
+    public boolean automaticDirection;
     public boolean connected = false;
     
     private final BatteryEnergyPortTile port;
@@ -30,6 +31,7 @@ public class BatteryEnergyPortState implements GuiSync.IGUIPacket {
             port.batteryState().appearanceReady = true;
         }
         direction = (Boolean) data.get("direction");
+        automaticDirection = Boolean.TRUE.equals(data.get("automaticDirection"));
         connected = (Boolean) data.get("connected");
     }
     
@@ -41,6 +43,7 @@ public class BatteryEnergyPortState implements GuiSync.IGUIPacket {
         HashMap<String, Object> data = new HashMap<>();
         data.put("appearancePos", port.batteryState().appearancePos.asLong());
         data.put("direction", direction);
+        data.put("automaticDirection", automaticDirection);
         data.put("connected", connected);
         return data;
     }

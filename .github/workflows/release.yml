@@ -1,7 +1,7 @@
 name: Publish Mod
 
 # Publish a GitHub Release to all configured Minecraft versions, one version, or a selected group.
-# Every selected artifact must pass its build and GameTests before publishing starts.
+# Every selected artifact must pass its build, GameTests and packaged server startup before publishing starts.
 on:
   release:
     types: [published]
@@ -91,6 +91,13 @@ jobs:
           VERSION: ${{ needs.resolve.outputs.version }}
           MINECRAFT: ${{ matrix.minecraft }}
         run: bash scripts/validate-release.sh artifact
+
+      - name: Start a dedicated server with the distribution JAR
+        shell: bash
+        env:
+          MINECRAFT: ${{ matrix.minecraft }}
+          MOD_JAR: ${{ steps.artifact.outputs.jar }}
+        run: node scripts/smoke-test-server.mjs "$MINECRAFT" "$MOD_JAR"
 
       - name: Save validated artifact
         uses: actions/upload-artifact@v7

@@ -45,9 +45,10 @@ public class BatteryEnergyPortScreen extends ModScreen<BatteryEnergyPortContaine
         super.init();
         this.titleLabelX = (this.imageWidth - this.font.width(this.getTitle())) / 2;
 
-        Biselector<BatteryEnergyPortContainer> directionToggle = new Biselector<>(this, 8, 18, Component.translatable("screen.biggerreactorsrework.battery_energy_port.direction_toggle.tooltip"),
+        directionToggle = new Biselector<>(this, 8, 18, Component.translatable("screen.biggerreactorsrework.battery_energy_port.direction_toggle.tooltip"),
                 () -> portState.direction ? 0 : 1, SelectorColors.CYAN, SelectorColors.RED);
         directionToggle.onMouseReleased = (mX, mY, btn) -> {
+            if (portState.automaticDirection) return false;
             this.getMenu().executeRequest("setDirection", directionToggle.getState() == 0 ? 1 : 0);
             return true;
         };
@@ -57,6 +58,7 @@ public class BatteryEnergyPortScreen extends ModScreen<BatteryEnergyPortContaine
 //? if =26.1.2 || =26.3 {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+        updateDirectionControl();
         super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
         String direction = portState.direction ? "input" : "output";
         GuiArt.scrollingText(graphics, this.getFont(), Component.translatable("screen.biggerreactorsrework.battery_energy_port.direction_toggle." + direction).getString(),
@@ -68,6 +70,7 @@ public class BatteryEnergyPortScreen extends ModScreen<BatteryEnergyPortContaine
 //?} else if =1.21.1 {
 /*    @Override
     public void render(@Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        updateDirectionControl();
         super.render(graphics, mouseX, mouseY, partialTicks);
         String direction = portState.direction ? "input" : "output";
         GuiArt.scrollingText(graphics, this.getFont(), Component.translatable("screen.biggerreactorsrework.battery_energy_port.direction_toggle." + direction).getString(),
@@ -82,5 +85,14 @@ public class BatteryEnergyPortScreen extends ModScreen<BatteryEnergyPortContaine
     @Override
     protected GuiFrame frame() {
         return GuiFrame.BATTERY;
+    }
+
+    private Biselector<BatteryEnergyPortContainer> directionToggle;
+
+    private void updateDirectionControl() {
+        directionToggle.actionEnable = !portState.automaticDirection;
+        directionToggle.tooltip = Component.translatable(portState.automaticDirection
+                ? "screen.biggerreactorsrework.port.direction_automatic"
+                : "screen.biggerreactorsrework.battery_energy_port.direction_toggle.tooltip");
     }
 }

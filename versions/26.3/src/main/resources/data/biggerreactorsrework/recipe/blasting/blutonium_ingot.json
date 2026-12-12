@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:blasting",
-  "ingredient": "biggerreactorsrework:blutonium_dust",
-  "result": {
-    "id": "biggerreactorsrework:blutonium_ingot"
-  },
-  "cookingtime": 100
-}

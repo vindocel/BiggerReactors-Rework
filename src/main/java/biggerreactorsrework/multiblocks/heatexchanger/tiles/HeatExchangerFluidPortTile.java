@@ -101,9 +101,39 @@ public class HeatExchangerFluidPortTile extends HeatExchangerBaseTile implements
     }
 
     private boolean inlet = true;
+    private boolean manualInlet = true;
+    private boolean directionConfigured;
+    private boolean automaticDirection;
     private boolean condenser = true;
 
     public void setInlet(boolean inlet) {
+        if (automaticDirection) return;
+        manualInlet = inlet;
+        directionConfigured = true;
+        applyInlet(inlet);
+    }
+
+    public boolean manualInlet() {
+        return manualInlet;
+    }
+
+    public boolean isDirectionConfigured() {
+        return directionConfigured;
+    }
+
+    public boolean hasAutomaticDirection() {
+        return automaticDirection;
+    }
+
+    public boolean applyAutomaticDirection(@Nullable Boolean override) {
+        automaticDirection = override != null;
+        boolean expected = override == null ? manualInlet : override;
+        if (inlet == expected) return false;
+        applyInlet(expected);
+        return true;
+    }
+
+    private void applyInlet(boolean inlet) {
         assert level != null;
         if (this.inlet != inlet) maintenanceCold = false;
         this.inlet = inlet;
@@ -299,13 +329,16 @@ public class HeatExchangerFluidPortTile extends HeatExchangerBaseTile implements
     protected void readNBT(CompoundTag compound) {
         maintenanceCold=compound.getBooleanOr("recoverInput", false);
         super.readNBT(compound);
-        inlet = compound.getBooleanOr("inlet", false);
+        manualInlet = inlet = compound.getBooleanOr("inlet", false);
+        directionConfigured = compound.getBooleanOr("directionConfigured", compound.contains("inlet"));
     }
 //?} else if =1.21.1 {
 /*    protected void readNBT(CompoundTag compound) {
         maintenanceCold=compound.getBoolean("recoverInput");
         super.readNBT(compound);
-        inlet = compound.getBoolean("inlet");
+        manualInlet = inlet = compound.getBoolean("inlet");
+        directionConfigured = compound.contains("directionConfigured")
+                ? compound.getBoolean("directionConfigured") : compound.contains("inlet");
     }
 */
 //?}
@@ -314,7 +347,8 @@ public class HeatExchangerFluidPortTile extends HeatExchangerBaseTile implements
     @Override
     protected CompoundTag writeNBT() {
         CompoundTag nbt = super.writeNBT();
-        nbt.putBoolean("inlet", inlet);
+        nbt.putBoolean("inlet", manualInlet);
+        nbt.putBoolean("directionConfigured", directionConfigured);
         nbt.putBoolean("recoverInput", isRecoveringInput());
         return nbt;
     }
@@ -328,12 +362,15 @@ public class HeatExchangerFluidPortTile extends HeatExchangerBaseTile implements
     @Override
     public void onAssembly() {
         outputDirection = getBlockState().getValue(BlockStates.FACING);
+        if (getBlockState().getValue(PORT_DIRECTION) != inlet) applyInlet(inlet);
         neighborChanged();
     }
 
     @Override
     public void onDisassembly() {
         outputDirection = null;
+        automaticDirection = false;
+        inlet = manualInlet;
         HETank = null;
         neighborChanged();
     }
@@ -348,6 +385,7 @@ public class HeatExchangerFluidPortTile extends HeatExchangerBaseTile implements
     @Override
     public void updateState() {
         state.direction = isInlet();
+        state.automaticDirection = automaticDirection;
         state.maintenanceCold=isRecoveringInput();
         state.condenser = isCondenser();
     }

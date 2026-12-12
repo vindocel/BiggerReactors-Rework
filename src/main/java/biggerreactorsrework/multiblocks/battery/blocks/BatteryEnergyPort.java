@@ -90,7 +90,8 @@ public class BatteryEnergyPort extends BatteryBaseBlock implements IAssemblyStat
     public InteractionResult onUse(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (hand == InteractionHand.MAIN_HAND && Util.isWrench(player.getMainHandItem().getItem())) {
             if (!level.isClientSide() && level.getBlockEntity(pos) instanceof BatteryEnergyPortTile port) {
-                PortDirection direction = state.getValue(PORT_DIRECTION_ENUM_PROPERTY).opposite();
+                if (port.hasAutomaticDirection()) return InteractionResult.SUCCESS;
+                PortDirection direction = port.direction().opposite();
 //? if =26.1.2 || =26.3 {
                 port.setDirection(direction);
                 player.sendOverlayMessage(Component.translatable("message.biggerreactorsrework.battery_energy_port." + direction.getSerializedName()));

@@ -2,16 +2,13 @@
     "type": "mekanism:crushing",
     "neoforge:conditions": [
         {
-            "type": "neoforge:never"
-        },
-        {
             "modid": "mekanism",
             "type": "neoforge:mod_loaded"
         }
     ],
     "input": {
         "count": 1,
-        "item": "biggerreactorsrework:ludicrite_ingot"
+        "ingredient": "biggerreactorsrework:ludicrite_ingot"
     },
     "output": {
         "id": "biggerreactorsrework:ludicrite_dust",

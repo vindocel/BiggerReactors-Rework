@@ -89,6 +89,9 @@ public record ReprocessingRecipe(Ingredient ingredient, int count, ItemStack res
     public boolean producesFluid() { return fluidTemplate.isPresent(); }
     public FluidStack fluidResult() { return fluidTemplate.map(FluidStackTemplate::create).orElse(FluidStack.EMPTY); }
     public long totalFluid() { return fluidPerOperation >= 0 ? fluidPerOperation : (long) water()*duration(); }
+    public boolean acceptsStoredFluid(FluidStack stored) {
+        return stored.isEmpty() || totalFluid() == 0 || stored.getFluid() == fluid;
+    }
     public int fluidCostAt(int progress) { return fluidPerOperation >= 0 ? (int)(((long)fluidPerOperation*(progress+1))/duration()-((long)fluidPerOperation*progress)/duration()) : water(); }
     public ItemStack result() { return resultTemplate.map(ItemStackTemplate::create).orElse(ItemStack.EMPTY); }
     @Override public boolean matches(SingleRecipeInput input, Level level) { return ingredient.test(input.item()) && input.item().getCount() >= count; }
@@ -119,6 +122,9 @@ public record ReprocessingRecipe(Ingredient ingredient, int count, ItemStack res
     public boolean producesFluid() { return !fluidResult.isEmpty(); }
     @Override public FluidStack fluidResult() { return fluidResult.copy(); }
     public long totalFluid() { return fluidPerOperation >= 0 ? fluidPerOperation : (long) water()*duration(); }
+    public boolean acceptsStoredFluid(FluidStack stored) {
+        return stored.isEmpty() || totalFluid() == 0 || stored.getFluid() == fluid;
+    }
     public int fluidCostAt(int progress) { return fluidPerOperation >= 0 ? (int)(((long)fluidPerOperation*(progress+1))/duration()-((long)fluidPerOperation*progress)/duration()) : water(); }
     @Override public ItemStack result() { return result.copy(); }
     @Override public boolean matches(SingleRecipeInput input, Level level) { return ingredient.test(input.item()) && input.item().getCount() >= count; }

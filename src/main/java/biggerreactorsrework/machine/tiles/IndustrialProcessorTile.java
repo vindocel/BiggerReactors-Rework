@@ -1,5 +1,11 @@
 package biggerreactorsrework.machine.tiles;
 
+import biggerreactorsrework.machine.recipe.ReprocessingRecipe;
+import biggerreactorsrework.machine.recipe.ReprocessingRecipes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -104,14 +110,6 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
     @RegisterCapability
     private static final CapabilityRegistration FLUID_HANDLER_CAP_REGISTRATION = CapabilityRegistration.tileCap(Capabilities.Fluid.BLOCK, IndustrialProcessorTile.class, (IndustrialProcessorTile tile, @Nullable Direction side) -> biggerreactorsrework.core.transfer.Transfer.exposeFluids(tile.fluidFor(side), tile));
 
-    /**
-     * The (mostly) current state of the machine.
-     */
-    public final IndustrialProcessorState cyaniteReprocessorState = new IndustrialProcessorState(this);
-    /**
-     * The work handler.
-     */
-    private WorkHandler workHandler = new WorkHandler(Config.CONFIG.IndustrialProcessor.TotalWorkTime);
 //?} else if =1.21.1 {
 /*    @RegisterCapability
     private static final CapabilityRegistration ITEM_HANDLER_CAP_REGISTRATION = CapabilityRegistration.tileCap(Capabilities.ItemHandler.BLOCK, IndustrialProcessorTile.class, (IndustrialProcessorTile tile, @Nullable Direction side) -> tile.itemHandlerFor(side));
@@ -122,16 +120,10 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
     @RegisterCapability
     private static final CapabilityRegistration FLUID_HANDLER_CAP_REGISTRATION = CapabilityRegistration.tileCap(Capabilities.FluidHandler.BLOCK, IndustrialProcessorTile.class, (IndustrialProcessorTile tile, @Nullable Direction side) -> tile.fluidFor(side));
 
-    /^*
-     * The (mostly) current state of the machine.
-     ^/
-    public final IndustrialProcessorState industrialProcessorState = new IndustrialProcessorState(this);
-    /^*
-     * The work handler.
-     ^/
-    private WorkHandler workHandler = new WorkHandler(Config.CONFIG.IndustrialProcessor.TotalWorkTime);
 */
 //?}
+    public final IndustrialProcessorState processorState = new IndustrialProcessorState(this);
+    private WorkHandler workHandler = new WorkHandler(Config.CONFIG.IndustrialProcessor.TotalWorkTime);
     /**
      * The item handler.
      */
@@ -532,7 +524,7 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
                 ItemStack remainder = this.itemHandler.insertItem(IndustrialProcessorItemHandler.INPUT_SLOT_INDEX, available, true);
                 int moved = available.getCount() - remainder.getCount();
                 if (moved <= 0) {
-                    return;
+                    continue;
                 }
                 this.itemHandler.insertItem(IndustrialProcessorItemHandler.INPUT_SLOT_INDEX, source.extractItem(slot, moved, false), false);
             }
@@ -760,84 +752,48 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
     @Override
     @Nonnull
     public IndustrialProcessorState getState() {
-//? if =26.1.2 || =26.3 {
         this.updateState();
-        return this.cyaniteReprocessorState;
+        return processorState;
     }
-//?} else if =1.21.1 {
-/*        this.updateState();
-        return this.industrialProcessorState;
-    }
-*/
-//?}
 
     /**
      * Call for an update to the current state information.
      */
     @Override
-//? if =26.1.2 || =26.3 {
     public void updateState() {
-        this.cyaniteReprocessorState.workTime = this.workHandler.getProgress();
-        this.cyaniteReprocessorState.workTimeTotal = this.workHandler.getGoal();
-        this.cyaniteReprocessorState.energyStored = this.energyStorage.getEnergyStored();
-        this.cyaniteReprocessorState.energyCapacity = this.energyStorage.getMaxEnergyStored();
-        this.cyaniteReprocessorState.waterStored = this.fluidTank.getFluidAmount();
-        this.cyaniteReprocessorState.waterCapacity = this.fluidTank.getCapacity();
-        this.cyaniteReprocessorState.outputStored = outputTank.getFluidAmount();
-        this.cyaniteReprocessorState.outputCapacity = outputTank.getCapacity();
-        this.cyaniteReprocessorState.outputFluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(outputTank.getFluid().getFluid()).toString();
-        this.cyaniteReprocessorState.inputFluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluidTank.getFluid().getFluid()).toString();
-        var entry=biggerreactorsrework.machine.recipe.ReprocessingRecipes.all(level).stream()
-//?} else if =1.21.1 {
-/*    public void updateState() {
-        this.industrialProcessorState.workTime = this.workHandler.getProgress();
-        this.industrialProcessorState.workTimeTotal = this.workHandler.getGoal();
-        this.industrialProcessorState.energyStored = this.energyStorage.getEnergyStored();
-        this.industrialProcessorState.energyCapacity = this.energyStorage.getMaxEnergyStored();
-        this.industrialProcessorState.waterStored = this.fluidTank.getFluidAmount();
-        this.industrialProcessorState.waterCapacity = this.fluidTank.getCapacity();
-        this.industrialProcessorState.outputStored = outputTank.getFluidAmount();
-        this.industrialProcessorState.outputCapacity = outputTank.getCapacity();
-        this.industrialProcessorState.outputFluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(outputTank.getFluid().getFluid()).toString();
-        this.industrialProcessorState.inputFluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluidTank.getFluid().getFluid()).toString();
-        var entry=biggerreactorsrework.machine.recipe.ReprocessingRecipes.all(level).stream()
-*/
-//?}
-            .filter(r->r.value().matches(new net.minecraft.world.item.crafting.SingleRecipeInput(itemHandler.getStackInSlot(0)),level)).findFirst().orElse(null);
-        String condition="no_item";
-        if(entry!=null) {
-//? if =26.1.2 || =26.3 {
-            var recipe=entry.value();int needed=recipe.fluidCostAt(Math.min(workHandler.getProgress(),recipe.duration()-1));
-            boolean space=recipe.producesFluid()?outputTank.fill(recipe.fluidResult(),FluidTanks.FluidAction.SIMULATE)==recipe.fluidResult().getAmount():itemHandler.insertItem(1,recipe.result(),true).isEmpty();
-            condition=!space?"output_full":energyStorage.getEnergyStored()<recipe.energy()?"no_energy":
-//?} else if =1.21.1 {
-/*            var recipe=entry.value();int needed=recipe.fluidCostAt(Math.min(workHandler.getProgress(),recipe.duration()-1));
-            boolean space=recipe.producesFluid()?outputTank.fill(recipe.fluidResult(),IFluidHandler.FluidAction.SIMULATE)==recipe.fluidResult().getAmount():itemHandler.insertItem(1,recipe.result(),true).isEmpty();
-            condition=!space?"output_full":energyStorage.getEnergyStored()<recipe.energy()?"no_energy":
-*/
-//?}
-                needed>0 && (fluidTank.getFluid().getFluid()!=recipe.fluid() || fluidTank.getFluidAmount()<needed)?"no_water":"working";
-//? if =26.1.2 || =26.3 {
-        }
-        cyaniteReprocessorState.condition=condition;
-        this.cyaniteReprocessorState.itemSides = this.sides.pack(Transmission.ITEM);
-        this.cyaniteReprocessorState.fluidSides = this.sides.pack(Transmission.FLUID);
-        this.cyaniteReprocessorState.energySides = this.sides.pack(Transmission.ENERGY);
-        this.cyaniteReprocessorState.autoInput = this.autoInput;
-        this.cyaniteReprocessorState.autoInputFluid = this.autoInputFluid;
-    }
-//?} else if =1.21.1 {
-/*        }
-        industrialProcessorState.condition=condition;
-        this.industrialProcessorState.itemSides = this.sides.pack(Transmission.ITEM);
-        this.industrialProcessorState.fluidSides = this.sides.pack(Transmission.FLUID);
-        this.industrialProcessorState.energySides = this.sides.pack(Transmission.ENERGY);
-        this.industrialProcessorState.autoInput = this.autoInput;
-        this.industrialProcessorState.autoInputFluid = this.autoInputFluid;
-    }
-*/
-//?}
+        var state = processorState;
+        state.workTime = workHandler.getProgress();
+        state.workTimeTotal = workHandler.getGoal();
+        state.energyStored = energyStorage.getEnergyStored();
+        state.energyCapacity = energyStorage.getMaxEnergyStored();
+        state.waterStored = fluidTank.getFluidAmount();
+        state.waterCapacity = fluidTank.getCapacity();
+        state.outputStored = outputTank.getFluidAmount();
+        state.outputCapacity = outputTank.getCapacity();
+        state.outputFluid = BuiltInRegistries.FLUID.getKey(outputTank.getFluid().getFluid()).toString();
+        state.inputFluid = BuiltInRegistries.FLUID.getKey(fluidTank.getFluid().getFluid()).toString();
 
+        var input = itemHandler.getStackInSlot(IndustrialProcessorItemHandler.INPUT_SLOT_INDEX);
+        var selected = selectRecipe(input);
+        if (selected != null) {
+            state.condition = recipeCondition(selected.value());
+        } else {
+            state.condition = matchingRecipes(input).findAny().isPresent() ? "no_water" : "no_item";
+        }
+
+        state.itemSides = sides.pack(Transmission.ITEM);
+        state.fluidSides = sides.pack(Transmission.FLUID);
+        state.energySides = sides.pack(Transmission.ENERGY);
+        state.autoInput = autoInput;
+        state.autoInputFluid = autoInputFluid;
+    }
+
+    private String recipeCondition(ReprocessingRecipe recipe) {
+        if (!hasOutputSpace(recipe)) return "output_full";
+        if (energyStorage.getEnergyStored() < recipe.energy()) return "no_energy";
+        int progress = Math.min(workHandler.getProgress(), recipe.duration() - 1);
+        return hasRequiredFluid(recipe, progress) ? "working" : "no_water";
+    }
     /**
      * Checks if the player can currently use this tile.
      *
@@ -1007,21 +963,39 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
         return biggerreactorsrework.machine.recipe.ReprocessingRecipes.all(level).stream().anyMatch(r -> r.value().fluid() == stack.getFluid());
     }
 
-//? if =26.1.2 || =26.3 {
-    private boolean canWork(biggerreactorsrework.machine.recipe.ReprocessingRecipe recipe) {
-        boolean room=recipe.producesFluid() ? outputTank.fill(recipe.fluidResult(),FluidTanks.FluidAction.SIMULATE)==recipe.fluidResult().getAmount() :
-            itemHandler.insertItem(IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX,recipe.result(),true).isEmpty();
-//?} else if =1.21.1 {
-/*    private boolean canWork(biggerreactorsrework.machine.recipe.ReprocessingRecipe recipe) {
-        boolean room=recipe.producesFluid() ? outputTank.fill(recipe.fluidResult(),IFluidHandler.FluidAction.SIMULATE)==recipe.fluidResult().getAmount() :
-            itemHandler.insertItem(IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX,recipe.result(),true).isEmpty();
-*/
-//?}
-        int water=recipe.fluidCostAt(workHandler.getProgress());
-        return room && energyStorage.getEnergyStored()>=recipe.energy() && (water==0 ||
-            fluidTank.getFluid().getFluid()==recipe.fluid() && fluidTank.getFluidAmount()>=water);
+    private java.util.stream.Stream<RecipeHolder<ReprocessingRecipe>> matchingRecipes(ItemStack stack) {
+        var input = new SingleRecipeInput(stack);
+        return ReprocessingRecipes.all(level).stream().filter(entry -> entry.value().matches(input, level));
     }
 
+    @Nullable
+    private RecipeHolder<ReprocessingRecipe> selectRecipe(ItemStack input) {
+        var stored = fluidTank.getFluid();
+        return matchingRecipes(input).filter(entry -> entry.value().acceptsStoredFluid(stored)).findFirst().orElse(null);
+    }
+
+    private boolean hasOutputSpace(ReprocessingRecipe recipe) {
+        if (!recipe.producesFluid()) {
+            return itemHandler.insertItem(IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX, recipe.result(), true).isEmpty();
+        }
+        var result = recipe.fluidResult();
+//? if =26.1.2 || =26.3 {
+        return outputTank.fill(result, FluidTanks.FluidAction.SIMULATE) == result.getAmount();
+//?} else if =1.21.1 {
+/*        return outputTank.fill(result, IFluidHandler.FluidAction.SIMULATE) == result.getAmount();
+*/
+//?}
+    }
+
+    private boolean hasRequiredFluid(ReprocessingRecipe recipe, int progress) {
+        int needed = recipe.fluidCostAt(progress);
+        return needed == 0 || (fluidTank.getFluid().getFluid() == recipe.fluid() && fluidTank.getFluidAmount() >= needed);
+    }
+
+    private boolean canWork(ReprocessingRecipe recipe) {
+        return hasOutputSpace(recipe) && energyStorage.getEnergyStored() >= recipe.energy()
+                && hasRequiredFluid(recipe, workHandler.getProgress());
+    }
     /**
      * Do work (if possible). Server side only.
      */
@@ -1048,10 +1022,7 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
         }
         this.itemPresentLastTick = inputStack.copy();
 
-        var selected = biggerreactorsrework.machine.recipe.ReprocessingRecipes.all(level).stream()
-                .filter(r -> r.value().matches(new net.minecraft.world.item.crafting.SingleRecipeInput(inputStack), level))
-                .filter(r -> r.value().water() == 0 || fluidTank.isEmpty() || r.value().fluid() == fluidTank.getFluid().getFluid())
-                .findFirst().orElse(null);
+        var selected = selectRecipe(inputStack);
         if (selected == null) {
             if (workHandler.getProgress() != 0) doUpdate = true;
             workHandler.clear(); activeRecipeId = null; activeRecipeSignature = ""; restoredRecipeSignature = "";

@@ -89,11 +89,12 @@ public class HeatExchangerFluidPortScreen extends ModScreen<HeatExchangerFluidPo
         addScreenElement(maintenance);
 
         // (Left) Direction toggle:
-        Biselector<HeatExchangerFluidPortContainer> directionToggle = new Biselector<>(this, 8, 33, Component.translatable("screen.biggerreactorsrework.heat_exchanger_fluid_port.direction_toggle.tooltip"),
+        directionToggle = new Biselector<>(this, 8, 33, Component.translatable("screen.biggerreactorsrework.heat_exchanger_fluid_port.direction_toggle.tooltip"),
                 () -> heatExchangerFluidPortState.direction ? 0 : 1,
                 () -> heatExchangerFluidPortState.condenser ? SelectorColors.RED : SelectorColors.CYAN,
                 () -> heatExchangerFluidPortState.condenser ? SelectorColors.CYAN : SelectorColors.RED);
         directionToggle.onMouseReleased = (mX, mY, btn) -> {
+            if (heatExchangerFluidPortState.automaticDirection) return false;
             // Click logic.
             this.getMenu().executeRequest("setDirection", directionToggle.getState() == 0 ? 1 : 0);
             return true;
@@ -147,6 +148,7 @@ public class HeatExchangerFluidPortScreen extends ModScreen<HeatExchangerFluidPo
             maintenance.enable();
 //? if =26.1.2 || =26.3 {
         } else maintenance.disable();
+        updateDirectionControl();
         super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
         // Render text to show what channel this is connected to.
@@ -159,6 +161,7 @@ public class HeatExchangerFluidPortScreen extends ModScreen<HeatExchangerFluidPo
         }
 //?} else if =1.21.1 {
 /*        } else maintenance.disable();
+        updateDirectionControl();
         super.render(graphics, mouseX, mouseY, partialTicks);
 
         // Render text to show what channel this is connected to.
@@ -197,5 +200,14 @@ public class HeatExchangerFluidPortScreen extends ModScreen<HeatExchangerFluidPo
     @Override
     protected GuiFrame frame() {
         return GuiFrame.HEAT_EXCHANGER;
+    }
+
+    private Biselector<HeatExchangerFluidPortContainer> directionToggle;
+
+    private void updateDirectionControl() {
+        directionToggle.actionEnable = !heatExchangerFluidPortState.automaticDirection;
+        directionToggle.tooltip = Component.translatable(heatExchangerFluidPortState.automaticDirection
+                ? "screen.biggerreactorsrework.port.direction_automatic"
+                : "screen.biggerreactorsrework.heat_exchanger_fluid_port.direction_toggle.tooltip");
     }
 }

@@ -1,4 +1,5 @@
 {
+  "screen.biggerreactorsrework.port.direction_automatic": "The connection between the machines controls this port direction.",
   "guide.biggerreactorsrework.calculator.experimental.title": "Experimental",
   "guide.biggerreactorsrework.calculator.experimental.text": "This calculator is being tested and may produce incorrect results.",
   "config.jade.plugin_biggerreactorsrework.energy_bar": "BiggerReactors energy bar",

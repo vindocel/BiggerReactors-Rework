@@ -114,6 +114,9 @@ neoForge {
 }
 
 sourceSets.main {
+    if (minecraft_version in ['26.1.2', '26.3']) {
+        resources.srcDir rootProject.file('src/main/resources-26')
+    }
     java {
         if (!emiEnabled) exclude 'biggerreactorsrework/client/deps/emi/**'
         if (!reiEnabled) exclude 'biggerreactorsrework/client/deps/rei/**'

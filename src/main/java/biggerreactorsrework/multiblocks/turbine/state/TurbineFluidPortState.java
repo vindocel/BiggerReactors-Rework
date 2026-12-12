@@ -14,6 +14,7 @@ public class TurbineFluidPortState implements GuiSync.IGUIPacket {
      * The direction of the port. True for input, false for output.
      */
     public boolean direction = false;
+    public boolean automaticDirection;
 
     /**
      * The tile whose information this belongs to.
@@ -29,6 +30,7 @@ public class TurbineFluidPortState implements GuiSync.IGUIPacket {
         // Modified 2026-10-30: resource ports share the terminal's appearance, not its menu origin.
         turbineFluidPortTile.readAppearance(data);
         direction = (Boolean) data.get("direction");
+        automaticDirection = Boolean.TRUE.equals(data.get("automaticDirection"));
     }
 
     @Override
@@ -39,6 +41,7 @@ public class TurbineFluidPortState implements GuiSync.IGUIPacket {
         data.put("appearancePos", turbineFluidPortTile.writeAppearance());
 
         data.put("direction", direction);
+        data.put("automaticDirection", automaticDirection);
 
         return data;
     }

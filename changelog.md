@@ -6,6 +6,9 @@ Applies to Minecraft 1.21.1, 26.1.2 and 26.3.
 
 - The guide cover shows the mod icon.
 - Assembled fluid ports facing each other automatically follow the reactor and heat exchanger flow directions. Battery ports facing a turbine power tap become energy inlets.
+- Automatically controlled ports show their effective direction and restore the saved manual setting when the connection is removed.
+- The Industrial Processor can pull a matching ingredient past an incompatible stack and respects per-operation fluid costs when selecting recipes.
+- Restored Mekanism crushing and enriching recipes on Minecraft 26.1.2.
 
 # 0.1.7 (BiggerReactors-Rework)
 

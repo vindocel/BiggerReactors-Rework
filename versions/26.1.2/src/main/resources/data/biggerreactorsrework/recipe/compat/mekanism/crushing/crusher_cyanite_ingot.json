@@ -2,16 +2,13 @@
     "type": "mekanism:crushing",
     "neoforge:conditions": [
         {
-            "type": "neoforge:never"
-        },
-        {
             "modid": "mekanism",
             "type": "neoforge:mod_loaded"
         }
     ],
     "input": {
         "count": 1,
-        "item": "biggerreactorsrework:cyanite_ingot"
+        "ingredient": "biggerreactorsrework:cyanite_ingot"
     },
     "output": {
         "id": "biggerreactorsrework:cyanite_dust",

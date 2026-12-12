@@ -90,15 +90,8 @@ public class TurbineFluidPort extends TurbineBaseBlock implements IAssemblyState
         if (container != InteractionResult.PASS) return container;
         if (handIn == InteractionHand.MAIN_HAND) {
             if (Util.isWrench(player.getMainHandItem().getItem())) {
-                PortDirection direction = state.getValue(PORT_DIRECTION_ENUM_PROPERTY);
-                direction = direction == INLET ? OUTLET : INLET;
-                state = state.setValue(PORT_DIRECTION_ENUM_PROPERTY, direction);
-                worldIn.setBlockAndUpdate(pos, state);
-                if (!worldIn.isClientSide()) {
-                    BlockEntity te = worldIn.getBlockEntity(pos);
-                    if (te instanceof TurbineFluidPortTile) {
-                        ((TurbineFluidPortTile) te).setDirection(direction);
-                    }
+                if (!worldIn.isClientSide() && worldIn.getBlockEntity(pos) instanceof TurbineFluidPortTile port) {
+                    port.setDirection(port.getState().direction ? OUTLET : INLET);
                 }
                 return InteractionResult.SUCCESS;
             }

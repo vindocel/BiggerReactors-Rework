@@ -88,14 +88,8 @@ public class HeatExchangerFluidPortBlock extends HeatExchangerBaseBlock implemen
         if (container != InteractionResult.PASS) return container;
         if (handIn == InteractionHand.MAIN_HAND) {
             if (Util.isWrench(player.getMainHandItem().getItem())) {
-                boolean direction = !state.getValue(PORT_DIRECTION);
-                state = state.setValue(PORT_DIRECTION, direction);
-                worldIn.setBlock(pos, state, 3);
-                if (!worldIn.isClientSide()) {
-                    BlockEntity te = worldIn.getBlockEntity(pos);
-                    if (te instanceof HeatExchangerFluidPortTile) {
-                        ((HeatExchangerFluidPortTile) te).setInletOtherOutlet(direction);
-                    }
+                if (!worldIn.isClientSide() && worldIn.getBlockEntity(pos) instanceof HeatExchangerFluidPortTile port) {
+                    port.setInletOtherOutlet(!port.isInlet());
                 }
                 return InteractionResult.SUCCESS;
             }

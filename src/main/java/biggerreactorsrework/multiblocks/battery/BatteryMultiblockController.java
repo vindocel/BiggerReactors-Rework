@@ -254,7 +254,7 @@ public class BatteryMultiblockController extends MultiblockController<BatteryBas
         stored = total;
         cellsDirty = false;
 
-        // A new battery needs an inlet and an outlet: if every port points the same way, flip one.
+        // Give a new battery an outlet without changing a previously configured port.
         boolean anyInlet = false;
         boolean anyOutlet = false;
         for (BatteryEnergyPortTile port : energyPorts) {
@@ -262,8 +262,9 @@ public class BatteryMultiblockController extends MultiblockController<BatteryBas
             anyOutlet |= port.direction() == PortDirection.OUTLET;
         }
         if (!anyInlet || !anyOutlet) {
-            BatteryEnergyPortTile first = energyPorts.iterator().next();
-            first.setDirection(first.direction().opposite());
+            energyPorts.stream().filter(port -> !port.isDirectionConfigured())
+                    .min(java.util.Comparator.comparing(BatteryEnergyPortTile::getBlockPos))
+                    .ifPresent(port -> port.setDirection(port.direction().opposite()));
         }
         refreshOutlets();
         refreshCellConnections();
@@ -383,19 +384,26 @@ public class BatteryMultiblockController extends MultiblockController<BatteryBas
     private final biggerreactorsrework.advancement.ReworkAdvancements.Reporter advancements = new biggerreactorsrework.advancement.ReworkAdvancements.Reporter();
 
     private void configureTurbineConnections() {
-        boolean changed = false;
+        boolean hasTurbine = false;
+        boolean hasManualOutlet = false;
         BatteryEnergyPortTile freePort = null;
         for (var port : energyPorts) {
             if (port.facesTurbineOutput()) {
-                if (port.direction() == PortDirection.OUTLET) {
-                    port.setDirection(PortDirection.INLET);
-                    changed = true;
-                }
-            } else if (freePort == null || port.getBlockPos().compareTo(freePort.getBlockPos()) < 0) {
+                hasTurbine = true;
+                port.applyAutomaticDirection(PortDirection.INLET);
+                continue;
+            }
+            hasManualOutlet |= port.manualDirection() == PortDirection.OUTLET;
+            if (freePort == null || port.getBlockPos().compareTo(freePort.getBlockPos()) < 0) {
+                if (freePort != null) freePort.applyAutomaticDirection(null);
                 freePort = port;
+            } else {
+                port.applyAutomaticDirection(null);
             }
         }
-        if (changed && outlets.isEmpty() && freePort != null) freePort.setDirection(PortDirection.OUTLET);
+        if (freePort != null) {
+            freePort.applyAutomaticDirection(hasTurbine && !hasManualOutlet ? PortDirection.OUTLET : null);
+        }
     }
 
     @Override

@@ -75,16 +75,9 @@ public class IndustrialProcessorContainer extends AbstractContainerMenu implemen
      */
     @Nullable
     @Override
-//? if =26.1.2 || =26.3 {
     public GuiSync.IGUIPacket getGuiPacket() {
-        return this.tileEntity.cyaniteReprocessorState;
+        return this.tileEntity.processorState;
     }
-//?} else if =1.21.1 {
-/*    public GuiSync.IGUIPacket getGuiPacket() {
-        return this.tileEntity.industrialProcessorState;
-    }
-*/
-//?}
 
     @Override
     public void executeRequest(String requestName, @Nullable Object requestData) {

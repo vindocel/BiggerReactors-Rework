@@ -21,7 +21,7 @@ The root `gradle.properties` also holds `guide_version`, shared by every Minecra
 
 The author creates the tag and publishes its GitHub Release. **A tag alone does not upload files.** Mark alpha/beta releases as Pre-release. Use the release body for public release notes. The workflow checks out that exact tag and resolves all selected targets dynamically.
 
-Every selected artifact must pass its build, unit tests and clean GameTests before any store upload begins. Distribution artifacts are validated by Minecraft range and full release version, then transferred to the publication jobs. Store versions use `v<version>+<minecraft>` so files remain distinct. Existing versions are skipped per store; failed lookups stop uploading. A partially completed store upload is not an atomic transaction; rerunning the workflow checks existing versions before retrying missing ones.
+Every selected artifact must pass its build, unit tests and clean GameTests before any store upload begins. The workflow checks the distribution JAR's Minecraft range and full release version, then installs the pinned NeoForge server in a temporary directory. It starts the server with that JAR, checks that the mod loaded and waits for a clean shutdown before uploading the artifact to the publication jobs. Store versions use `v<version>+<minecraft>` so files remain distinct. Existing versions are skipped per store. A failed lookup stops the upload. After a partial upload, rerun the workflow to check existing versions and retry the missing ones.
 
 The `management` environment keeps the existing `ID_DO_CURSEFORGE` and `ID_DO_MODRINTH` variables and `CURSEFORGE_TOKEN` and `MODRINTH_TOKEN` secrets. CI and pull requests have no publishing secrets.
 
@@ -39,6 +39,12 @@ python -B scripts/test-published.py
 ```
 
 The release tests use mocked Git/store responses and do not publish. Bash, Python and unzip are needed for release validation; GitHub Ubuntu runners provide them. Use an explicit `:<minecraft>:` task path for clients so a generic task does not launch multiple games. Keep Stonecutter's active/VCS version at 26.1.2 when finishing edits.
+
+To test a distribution JAR on a dedicated server locally, run the following command from the repository root with Node.js, curl and the target's Java version available.
+
+```powershell
+node scripts/smoke-test-server.mjs 26.1.2 versions/26.1.2/build/libs/biggerreactorsrework-26.1.2-0.1.8.jar
+```
 
 ### Reactor access port controls
 

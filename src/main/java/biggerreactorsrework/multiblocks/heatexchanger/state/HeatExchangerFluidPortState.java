@@ -14,6 +14,7 @@ public class HeatExchangerFluidPortState implements GuiSync.IGUIPacket {
      * The direction of the port. True for input, false for output.
      */
     public boolean direction = false;
+    public boolean automaticDirection;
     public boolean maintenanceCold;
 
     /**
@@ -38,6 +39,7 @@ public class HeatExchangerFluidPortState implements GuiSync.IGUIPacket {
         // Modified 2026-10-30: resource ports share the terminal's appearance, not its menu origin.
         heatExchangerFluidPortTile.readAppearance(data);
         this.direction = (Boolean) data.get("direction");
+        automaticDirection = Boolean.TRUE.equals(data.get("automaticDirection"));
         this.condenser = (Boolean) data.get("condenser");
     }
 
@@ -49,6 +51,7 @@ public class HeatExchangerFluidPortState implements GuiSync.IGUIPacket {
         data.put("appearancePos", heatExchangerFluidPortTile.writeAppearance());
 
         data.put("direction", this.direction);
+        data.put("automaticDirection", automaticDirection);
         data.put("condenser", this.condenser);
 
         data.put("maintenanceCold",maintenanceCold);

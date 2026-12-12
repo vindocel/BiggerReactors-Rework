@@ -16,7 +16,9 @@ import biggerreactorsrework.multiblocks.reactor.blocks.ReactorAccessPort;
 import biggerreactorsrework.multiblocks.reactor.tiles.ReactorBaseTile;
 import biggerreactorsrework.multiblocks.reactor.tiles.ReactorCoolantPortTile;
 import biggerreactorsrework.multiblocks.turbine.blocks.TurbinePowerTap;
+import biggerreactorsrework.multiblocks.turbine.blocks.TurbineFluidPort;
 import biggerreactorsrework.multiblocks.turbine.tiles.TurbineBaseTile;
+import biggerreactorsrework.multiblocks.turbine.tiles.TurbineFluidPortTile;
 import biggerreactorsrework.registries.FluidTransitionRegistry;
 import biggerreactorsrework.registries.TurbineCoilRegistry;
 import net.minecraft.core.BlockPos;
@@ -83,6 +85,17 @@ public final class CalculatorGameTests {
         return GameTestSupport.be(h, pos);
 //?} else if =1.21.1 {
 /*        return h.getBlockEntity(pos);
+*/
+//?}
+    }
+
+    private static void reloadTile(GameTestHelper h, BlockPos pos) {
+        var tile = tileAt(h, pos);
+        var tag = tile.saveWithFullMetadata(h.getLevel().registryAccess());
+//? if =26.1.2 || =26.3 {
+        GameTestSupport.load(tile, tag, h);
+//?} else if =1.21.1 {
+/*        tile.loadWithComponents(tag, h.getLevel().registryAccess());
 */
 //?}
     }
@@ -159,22 +172,77 @@ public final class CalculatorGameTests {
         h.setBlock(input, BatteryEnergyPort.INSTANCE);
         h.setBlock(outlet, BatteryEnergyPort.INSTANCE);
         h.setBlock(cell.south(), BatteryTerminal.INSTANCE);
+        ((BatteryEnergyPortTile) tileAt(h, outlet)).setDirection(BatteryEnergyPort.PortDirection.INLET);
+        ((BatteryEnergyPortTile) tileAt(h, input)).setDirection(BatteryEnergyPort.PortDirection.OUTLET);
         h.startSequence().thenWaitUntil(() -> {
             h.assertTrue(assembled(h, plant), "water plant did not assemble");
             h.assertTrue(h.getBlockState(input).getValue(ASSEMBLED), "battery did not assemble");
         }).thenExecute(() -> {
-            ((BatteryEnergyPortTile) tileAt(h, outlet)).setDirection(BatteryEnergyPort.PortDirection.INLET);
-            ((BatteryEnergyPortTile) tileAt(h, input)).setDirection(BatteryEnergyPort.PortDirection.OUTLET);
             var turbine = ((TurbineBaseTile) tileAt(h, tapPos)).controller();
             var charge = new net.minecraft.nbt.CompoundTag();
             charge.putLong("storedPower", 100);
             turbine.simulation().battery().deserializeNBT(charge);
         }).thenWaitUntil(() -> {
             var inputPort = (BatteryEnergyPortTile) tileAt(h, input);
+            h.assertTrue(inputPort.hasAutomaticDirection(), "the linked battery port did not report automatic control");
             h.assertTrue(inputPort.direction() == BatteryEnergyPort.PortDirection.INLET, "battery port did not follow the turbine");
             h.assertTrue(((BatteryEnergyPortTile) tileAt(h, outlet)).direction() == BatteryEnergyPort.PortDirection.OUTLET,
                     "battery lost its exposed outlet");
             h.assertTrue(inputPort.controller().stored() == 100, "battery did not receive the turbine's energy");
+        }).thenExecute(() -> reloadTile(h, input)).thenWaitUntil(() -> {
+            var inputPort = (BatteryEnergyPortTile) tileAt(h, input);
+            h.assertTrue(inputPort.hasAutomaticDirection() && inputPort.direction() == BatteryEnergyPort.PortDirection.INLET,
+                    "the battery did not recover the active connection after loading its saved port");
+        }).thenExecute(() -> {
+            var inputPort = (BatteryEnergyPortTile) tileAt(h, input);
+            inputPort.runRequest("setDirection", 0);
+            h.setBlock(tapPos, Blocks.AIR);
+        }).thenWaitUntil(() -> {
+            var inputPort = (BatteryEnergyPortTile) tileAt(h, input);
+            h.assertTrue(!inputPort.hasAutomaticDirection() && inputPort.direction() == BatteryEnergyPort.PortDirection.OUTLET,
+                    "disconnecting the turbine did not restore the battery's saved outlet");
+            var outletPort = (BatteryEnergyPortTile) tileAt(h, outlet);
+            h.assertTrue(!outletPort.hasAutomaticDirection() && outletPort.direction() == BatteryEnergyPort.PortDirection.INLET,
+                    "disconnecting the turbine left the fallback outlet active");
+        }).thenExecute(() -> h.setBlock(tapPos, tap.getValue()))
+                .thenWaitUntil(() -> h.assertTrue(((BatteryEnergyPortTile) tileAt(h, input)).hasAutomaticDirection(),
+                        "the battery did not reconnect after the turbine reassembled"))
+                .thenSucceed();
+    }
+
+    @GameTest(template = "empty_64x48x40", timeoutTicks = 200)
+    public static void automaticFluidPortsRestoreManualDirectionsWhenDisconnected(GameTestHelper h) {
+        var plant = PlantAssembler.advanced(new ReactorDesign(4, 6, 4, ReactorDesign.Pattern.CHECKER, null, 40),
+                new ExchangerDesign(6, 2), ironTurbine(1000));
+        h.assertTrue(plant != null, "advanced plant could not be assembled");
+        place(h, plant);
+        var exchangerLayout = plant.machines().get(1).machine();
+        var exchangerPosition = at(plant, 1, exchangerLayout.port(MachineLayout.Role.EXCHANGER_COLD_OUT).pos());
+        var otherCondenser = at(plant, 1, exchangerLayout.port(MachineLayout.Role.EXCHANGER_HOT_IN).pos());
+        var turbinePosition = at(plant, 2, plant.machines().get(2).machine().port(MachineLayout.Role.TURBINE_STEAM_IN).pos());
+        var exchanger = (HeatExchangerFluidPortTile) tileAt(h, exchangerPosition);
+        var turbine = (TurbineFluidPortTile) tileAt(h, turbinePosition);
+        configureReactorPorts(h, plant);
+        exchanger.setInlet(true);
+        ((HeatExchangerFluidPortTile) tileAt(h, otherCondenser)).setInlet(false);
+        turbine.setDirection(TurbineFluidPort.PortDirection.OUTLET);
+        h.startSequence().thenWaitUntil(() -> {
+            h.assertTrue(exchanger.hasAutomaticDirection() && !exchanger.isInlet(), "exchanger failed to follow the adjacent reactor");
+            h.assertTrue(turbine.hasAutomaticDirection() && turbine.getState().direction, "turbine failed to follow the adjacent exchanger");
+        }).thenExecute(() -> {
+            exchanger.runRequest("setDirection", 1);
+            turbine.runRequest("setDirection", 0);
+            var exchangerFacing = h.getBlockState(exchangerPosition).getValue(biggerreactorsrework.core.util.BlockStates.FACING);
+            h.setBlock(exchangerPosition.relative(exchangerFacing), Blocks.AIR);
+        }).thenWaitUntil(() -> {
+            h.assertTrue(!exchanger.hasAutomaticDirection() && exchanger.isInlet(),
+                    "exchanger did not restore the manual inlet after the reactor disconnected");
+        }).thenExecute(() -> {
+            var turbineFacing = h.getBlockState(turbinePosition).getValue(biggerreactorsrework.core.util.BlockStates.FACING);
+            h.setBlock(turbinePosition.relative(turbineFacing), Blocks.AIR);
+        }).thenWaitUntil(() -> {
+            h.assertTrue(!turbine.hasAutomaticDirection() && !turbine.getState().direction,
+                    "turbine did not restore the manual outlet after the exchanger disconnected");
         }).thenSucceed();
     }
 

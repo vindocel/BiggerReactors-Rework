@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:blasting",
-  "ingredient": "biggerreactorsrework:ludicrite_dust",
-  "result": {
-    "id": "biggerreactorsrework:ludicrite_ingot"
-  },
-  "cookingtime": 100
-}
