@@ -80,11 +80,11 @@ public final class HeatExchangeCategory implements IRecipeCategory<RecipeViewerD
 //? if =26.1.2 || =26.3 {
     @Override
     public void draw(RecipeViewerData.HeatExchange recipe, IRecipeSlotsView slots, GuiGraphicsExtractor g, double mouseX, double mouseY) {
-        recipe.card().draw(g);
+        recipe.card().draw(RecipeViewerData.canvas(g, false));
 //?} else if =1.21.1 {
 /*    @Override
     public void draw(RecipeViewerData.HeatExchange recipe, IRecipeSlotsView slots, GuiGraphics g, double mouseX, double mouseY) {
-        recipe.card().draw(g);
+        recipe.card().draw(RecipeViewerData.canvas(g, false));
 */
 //?}
     }

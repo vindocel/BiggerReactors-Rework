@@ -1,213 +1,65 @@
 package biggerreactorsrework.multiblocks.heatexchanger.client;
 
-import biggerreactorsrework.client.GuiTheme;
-
-//? if =26.1.2 || =26.3 {
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.player.Inventory;
-//?} else if =1.21.1 {
-/*import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-*/
-//?}
-import biggerreactorsrework.client.Biselector;
-import biggerreactorsrework.client.SelectorColors;
-import biggerreactorsrework.client.GuiArt;
-import biggerreactorsrework.client.GuiFrame;
-import biggerreactorsrework.client.GuiIcon;
+import biggerreactorsrework.client.screen.ArtWidget;
+import biggerreactorsrework.client.screen.DirectionToggle;
+import biggerreactorsrework.client.screen.MachineLook;
+import biggerreactorsrework.client.screen.MachineScreen;
 import biggerreactorsrework.multiblocks.heatexchanger.containers.HeatExchangerFluidPortContainer;
 import biggerreactorsrework.multiblocks.heatexchanger.state.HeatExchangerFluidPortState;
-import biggerreactorsrework.core.client.gui.elements.InteractiveElement;
-import biggerreactorsrework.core.client.gui.screens.ModScreen;
+import java.util.function.Supplier;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import steelframe.api.icon.Icons;
+import steelframe.api.screen.Panel;
+import steelframe.api.screen.ScreenBuilder;
+import steelframe.api.theme.StatusColor;
+import steelframe.api.widget.Button;
 
-//? if =26.1.2 || =26.3 {
-import javax.annotation.Nonnull;
+public final class HeatExchangerFluidPortScreen extends MachineScreen<HeatExchangerFluidPortContainer> {
+    private static final int WIDTH = 176;
 
-public class HeatExchangerFluidPortScreen extends ModScreen<HeatExchangerFluidPortContainer> {
-//?} else if =1.21.1 {
-/*import javax.annotation.Nonnull;
-
-@OnlyIn(Dist.CLIENT)
-public class HeatExchangerFluidPortScreen extends ModScreen<HeatExchangerFluidPortContainer> {
-*/
-//?}
-
-
-    private HeatExchangerFluidPortState heatExchangerFluidPortState;
-
-    public HeatExchangerFluidPortScreen(HeatExchangerFluidPortContainer container, Inventory playerInventory, Component title) {
-        super(container, playerInventory, title, 176, 92);
-
-        // Initialize access port state.
-        heatExchangerFluidPortState = (HeatExchangerFluidPortState) this.getMenu().getGuiPacket();
+    public HeatExchangerFluidPortScreen(HeatExchangerFluidPortContainer menu, Inventory inventory, Component title) {
+        super(menu, inventory, title, WIDTH, 92);
     }
-
-    /**
-     * Initialize the screen.
-     */
-    @Override
-    public void init() {
-        super.init();
-
-        // Set title to be drawn in the center.
-        this.titleLabelX = (this.imageWidth - this.font.width(this.getTitle())) / 2;
-
-        // Initialize tooltips:
-
-        // Initialize controls:
-        this.initControls();
-
-        // Initialize gauges:
-
-        // Initialize symbols:
-    }
-
-    /**
-     * Initialize controls.
-     */
-    private Biselector<HeatExchangerFluidPortContainer> maintenance;
-
-    private boolean showRecovery() {
-        return heatExchangerFluidPortState.direction;
-    }
-
-    public void initControls() {
-        maintenance = new Biselector<>(this,8,66,Component.translatable("thermal.biggerreactorsrework.recover_hot_coolant_tooltip"),()->heatExchangerFluidPortState.maintenanceCold?1:0,SelectorColors.CYAN);
-        maintenance.onMouseReleased = (mx, my, button) -> {
-            if (!showRecovery()) return false;
-            getMenu().executeRequest("recoverInput", !heatExchangerFluidPortState.maintenanceCold);
-            return true;
-        };
-        maintenance.disable();
-        addScreenElement(maintenance);
-
-        // (Left) Direction toggle:
-        directionToggle = new Biselector<>(this, 8, 33, Component.translatable("screen.biggerreactorsrework.heat_exchanger_fluid_port.direction_toggle.tooltip"),
-                () -> heatExchangerFluidPortState.direction ? 0 : 1,
-                () -> heatExchangerFluidPortState.condenser ? SelectorColors.RED : SelectorColors.CYAN,
-                () -> heatExchangerFluidPortState.condenser ? SelectorColors.CYAN : SelectorColors.RED);
-        directionToggle.onMouseReleased = (mX, mY, btn) -> {
-            if (heatExchangerFluidPortState.automaticDirection) return false;
-            // Click logic.
-            this.getMenu().executeRequest("setDirection", directionToggle.getState() == 0 ? 1 : 0);
-            return true;
-        };
-        this.addScreenElement(directionToggle);
-
-        // (Left) Manual dump button:
-        InteractiveElement<HeatExchangerFluidPortContainer> manualEjectButton = new InteractiveElement<>(this, 8, 49, 15, 15, 0, 0, Component.translatable("screen.biggerreactorsrework.heat_exchanger_fluid_port.manual_dump.tooltip"));
-        manualEjectButton.onMouseReleased = (mX, mY, btn) -> {
-            // Click logic. Extra check necessary since this is an "in-class" button.
-            if (manualEjectButton.isMouseOver(mX, mY)) {
-                // Mouse is hovering, do the thing.
-                this.getMenu().executeRequest("dumpTanks", this.heatExchangerFluidPortState.condenser);
-                // Play the selection sound.
-                manualEjectButton.playSound(SoundEvents.UI_BUTTON_CLICK);
-                return true;
-            } else {
-                // It ain't hovered, don't do the thing.
-                return false;
-            }
-        };
-        manualEjectButton.onRender = ((mS, mX, mY) -> {
-            // Custom rendering.
-            GuiArt.button(mS, manualEjectButton.x, manualEjectButton.y, manualEjectButton.width, manualEjectButton.height, manualEjectButton.isMouseOver(mX, mY), GuiIcon.EJECT, this.frame());
-        });
-        this.addScreenElement(manualEjectButton);
-    }
-
-    /**
-     * Draw the status text for this screen.
-     *
-     * @param poseStack    The current pose stack.
-     * @param mouseX       The x position of the mouse.
-     * @param mouseY       The y position of the mouse.
-     * @param partialTicks Partial ticks.
-     */
-//? if =26.1.2 || =26.3 {
-    @Override
-    public void extractRenderState(@Nonnull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        String recoveryKey = heatExchangerFluidPortState.condenser
-//?} else if =1.21.1 {
-/*    @Override
-    public void render(@Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        String recoveryKey = heatExchangerFluidPortState.condenser
-*/
-//?}
-                ? "thermal.biggerreactorsrework.recover_hot_coolant"
-                : "thermal.biggerreactorsrework.recover_water";
-        if (showRecovery()) {
-            maintenance.tooltip = Component.translatable(recoveryKey + "_tooltip");
-            maintenance.enable();
-//? if =26.1.2 || =26.3 {
-        } else maintenance.disable();
-        updateDirectionControl();
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-
-        // Render text to show what channel this is connected to.
-        if (heatExchangerFluidPortState.condenser) {
-            // Text for when connected to a condenser:
-            graphics.text(this.getFont(), Component.translatable("screen.biggerreactorsrework.heat_exchanger_fluid_port.channel_type.condenser").getString(), this.getLeftPos() + 8, this.getTopPos() + 22, GuiTheme.textColor(), false);
-        } else {
-            // Text for when connected to an evaporator.
-            graphics.text(this.getFont(), Component.translatable("screen.biggerreactorsrework.heat_exchanger_fluid_port.channel_type.evaporator").getString(), this.getLeftPos() + 8, this.getTopPos() + 22, GuiTheme.textColor(), false);
-        }
-//?} else if =1.21.1 {
-/*        } else maintenance.disable();
-        updateDirectionControl();
-        super.render(graphics, mouseX, mouseY, partialTicks);
-
-        // Render text to show what channel this is connected to.
-        if (heatExchangerFluidPortState.condenser) {
-            // Text for when connected to a condenser:
-            graphics.drawString(this.getFont(), Component.translatable("screen.biggerreactorsrework.heat_exchanger_fluid_port.channel_type.condenser").getString(), this.getGuiLeft() + 8, this.getGuiTop() + 22, GuiTheme.textColor(), false);
-        } else {
-            // Text for when connected to an evaporator.
-            graphics.drawString(this.getFont(), Component.translatable("screen.biggerreactorsrework.heat_exchanger_fluid_port.channel_type.evaporator").getString(), this.getGuiLeft() + 8, this.getGuiTop() + 22, GuiTheme.textColor(), false);
-        }
-*/
-//?}
-
-        String circuit = heatExchangerFluidPortState.condenser ? "coolant_" : "";
-//? if =26.1.2 || =26.3 {
-        String direction = heatExchangerFluidPortState.direction ? "input" : "output";
-        graphics.text(getFont(), Component.translatable("screen.biggerreactorsrework.heat_exchanger_fluid_port.direction_toggle."
-                + circuit + direction), getLeftPos() + 42, getTopPos() + 37, GuiTheme.textColor(), false);
-
-        // Render text for manual tank eject:
-        graphics.text(this.getFont(), Component.translatable("screen.biggerreactorsrework.heat_exchanger_fluid_port.manual_dump").getString(), this.getLeftPos() + 26, this.getTopPos() + 53, GuiTheme.textColor(), false);
-        if (showRecovery()) GuiArt.scrollingText(graphics,getFont(),Component.translatable(recoveryKey).getString(),getLeftPos()+42,getTopPos()+70,126,GuiTheme.textColor());
-    }
-//?} else if =1.21.1 {
-/*        String direction = heatExchangerFluidPortState.direction ? "input" : "output";
-        graphics.drawString(getFont(), Component.translatable("screen.biggerreactorsrework.heat_exchanger_fluid_port.direction_toggle."
-                + circuit + direction), getGuiLeft() + 42, getGuiTop() + 37, GuiTheme.textColor(), false);
-
-        // Render text for manual tank eject:
-        graphics.drawString(this.getFont(), Component.translatable("screen.biggerreactorsrework.heat_exchanger_fluid_port.manual_dump").getString(), this.getGuiLeft() + 26, this.getGuiTop() + 53, GuiTheme.textColor(), false);
-        if (showRecovery()) GuiArt.scrollingText(graphics,getFont(),Component.translatable(recoveryKey).getString(),getGuiLeft()+42,getGuiTop()+70,126,GuiTheme.textColor());
-    }
-*/
-//?}
 
     @Override
-    protected GuiFrame frame() {
-        return GuiFrame.HEAT_EXCHANGER;
+    protected MachineLook look() {
+        return MachineLook.HEAT_EXCHANGER;
     }
 
-    private Biselector<HeatExchangerFluidPortContainer> directionToggle;
+    @Override
+    protected void buildMachine(ScreenBuilder screen) {
+        screen.home(this::home);
+    }
 
-    private void updateDirectionControl() {
-        directionToggle.actionEnable = !heatExchangerFluidPortState.automaticDirection;
-        directionToggle.tooltip = Component.translatable(heatExchangerFluidPortState.automaticDirection
-                ? "screen.biggerreactorsrework.port.direction_automatic"
-                : "screen.biggerreactorsrework.heat_exchanger_fluid_port.direction_toggle.tooltip");
+    private HeatExchangerFluidPortState state() {
+        return (HeatExchangerFluidPortState) guiState();
+    }
+
+    private static String key(String name) {
+        return "screen.biggerreactorsrework.heat_exchanger_fluid_port." + name;
+    }
+
+    private void home(Panel panel) {
+        centeredTitle(panel);
+        text(panel, 8, 22, WIDTH - 16, () -> translate(key("channel_type." + (state().condenser ? "condenser" : "evaporator"))));
+        // The hot side of each circuit is red: coolant arrives hot, and water leaves as steam.
+        panel.add(new DirectionToggle(() -> !state().direction,
+                () -> state().condenser ? StatusColor.RED : StatusColor.CYAN,
+                () -> state().condenser ? StatusColor.CYAN : StatusColor.RED,
+                () -> menu.executeRequest("setDirection", state().direction ? 1 : 0))
+                .tooltip(() -> ArtWidget.lines(translate(state().automaticDirection
+                        ? "screen.biggerreactorsrework.port.direction_automatic" : key("direction_toggle.tooltip"))))
+                .disabledWhen(() -> state().automaticDirection, Component.empty()), SWITCH_X, 33);
+        text(panel, SWITCH_LABEL_X, 37, WIDTH - 50, () -> translate(key("direction_toggle."
+                + (state().condenser ? "coolant_" : "") + (state().direction ? "input" : "output"))));
+
+        panel.add(Button.icon(Icons.EJECT, () -> menu.executeRequest("dumpTanks", state().condenser)).size(15, 15)
+                .tooltip(() -> ArtWidget.lines(translate(key("manual_dump.tooltip")))), SWITCH_X, 49);
+        text(panel, 26, 53, WIDTH - 34, () -> translate(key("manual_dump")));
+
+        Supplier<String> recovery = () -> "thermal.biggerreactorsrework." + (state().condenser ? "recover_hot_coolant" : "recover_water");
+        toggleRow(panel, 66, StatusColor.CYAN, () -> state().maintenanceCold, on -> menu.executeRequest("recoverInput", on),
+                () -> translate(recovery.get() + "_tooltip"), () -> translate(recovery.get()), WIDTH - 50, () -> state().direction);
     }
 }

@@ -6,6 +6,7 @@ import biggerreactorsrework.client.deps.RecipeViewerData;
 import biggerreactorsrework.client.deps.RecipeViewerData.Cyanite;
 import biggerreactorsrework.client.deps.RecipeViewerData.Stats;
 import biggerreactorsrework.client.deps.RecipeViewers;
+import biggerreactorsrework.client.screen.MachineArt;
 import biggerreactorsrework.machine.blocks.IndustrialProcessor;
 import biggerreactorsrework.multiblocks.reactor.blocks.ReactorTerminal;
 import biggerreactorsrework.multiblocks.turbine.blocks.TurbineTerminal;
@@ -49,19 +50,11 @@ public class BiggerReactorsEmiPlugin implements EmiPlugin {
 
     @Override
     public void register(EmiRegistry registry) {
-        registry.addGenericExclusionArea((screen, consumer) -> {
-            if (screen instanceof biggerreactorsrework.core.client.gui.screens.ModScreen<?> modScreen) {
-                for (var area : modScreen.extraAreas()) {
-                    consumer.accept(new dev.emi.emi.api.widget.Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
-                }
-            }
 //? if =26.1.2 || =26.3 {
-        });
         registry.addCategory(CYANITE_REPROCESSING);
         registry.addCategory(MODERATOR_BLOCK);
 //?} else if =1.21.1 {
-/*        });
-        registry.addCategory(INDUSTRIAL_PROCESSING);
+/*        registry.addCategory(INDUSTRIAL_PROCESSING);
         registry.addCategory(MODERATOR_BLOCK);
 */
 //?}
@@ -115,7 +108,7 @@ public class BiggerReactorsEmiPlugin implements EmiPlugin {
 
         @Override
         public void addWidgets(WidgetHolder widgets) {
-            widgets.addDrawable(0, 0, RecipeViewerData.FluidCard.WIDTH, card.height(), (g, mouseX, mouseY, delta) -> card.draw(g));
+            widgets.addDrawable(0, 0, RecipeViewerData.FluidCard.WIDTH, card.height(), (g, mouseX, mouseY, delta) -> card.draw(RecipeViewerData.canvas(g, false)));
             widgets.addSlot(inputs.getFirst(), 0, RecipeViewerData.FluidCard.inputY()).drawBack(false);
             widgets.addSlot(outputs.getFirst(), 0, card.outputY()).drawBack(false).recipeContext(this);
             for (int i = 0; i < card.stats().size(); i++) {
@@ -134,11 +127,11 @@ public class BiggerReactorsEmiPlugin implements EmiPlugin {
     private static final class IndustrialTankWidget extends dev.emi.emi.api.widget.TankWidget {
         private final net.neoforged.neoforge.fluids.FluidStack fluid;
         IndustrialTankWidget(EmiIngredient ingredient,int x,int y,net.neoforged.neoforge.fluids.FluidStack fluid) {
-            super(ingredient,x,y,biggerreactorsrework.client.GaugeBar.WIDTH,biggerreactorsrework.client.GaugeBar.HEIGHT,Math.max(1,fluid.getAmount()));
+            super(ingredient,x,y,MachineArt.GAUGE_WIDTH,MachineArt.GAUGE_HEIGHT,Math.max(1,fluid.getAmount()));
             this.fluid=fluid.copy();drawBack(false);
         }
         @Override public void drawStack(net.minecraft.client.gui.GuiGraphics g,int mouseX,int mouseY,float delta) {
-            biggerreactorsrework.client.GaugeBar.drawFluid(g,x,y,fluid.getAmount(),Math.max(1,fluid.getAmount()),fluid);
+            Cyanite.drawTank(RecipeViewerData.canvas(g, false), x, y, fluid);
         }
     }
 
@@ -163,7 +156,7 @@ public class BiggerReactorsEmiPlugin implements EmiPlugin {
 
         @Override
         public void addWidgets(WidgetHolder widgets) {
-            widgets.addDrawable(0, 0, Cyanite.WIDTH, Cyanite.HEIGHT, (g, mouseX, mouseY, delta) -> Cyanite.draw(g, recipe));
+            widgets.addDrawable(0, 0, Cyanite.WIDTH, Cyanite.HEIGHT, (g, mouseX, mouseY, delta) -> Cyanite.draw(RecipeViewerData.canvas(g, false), recipe));
             widgets.addSlot(inputs.getFirst(), Cyanite.INPUT_X, Cyanite.SLOT_Y).drawBack(false);
             if(recipe.producesFluid()) widgets.add(new IndustrialTankWidget(outputs.getFirst(),Cyanite.PRODUCT_X,0,recipe.fluidResult())).recipeContext(this);
             else widgets.addSlot(outputs.getFirst(),Cyanite.OUTPUT_X,Cyanite.SLOT_Y).drawBack(false).recipeContext(this);
@@ -193,7 +186,7 @@ public class BiggerReactorsEmiPlugin implements EmiPlugin {
 
         @Override
         public void addWidgets(WidgetHolder widgets) {
-            widgets.addDrawable(0, 0, Stats.WIDTH, Stats.height(stats), (g, mouseX, mouseY, delta) -> Stats.draw(g, stats));
+            widgets.addDrawable(0, 0, Stats.WIDTH, Stats.height(stats), (g, mouseX, mouseY, delta) -> Stats.draw(RecipeViewerData.canvas(g, false), stats));
             widgets.addSlot(stack, 0, Stats.slotY(stats)).drawBack(false);
             for (int i = 0; i < stats.size(); i++) {
                 widgets.addTooltipText(Stats.tooltip(stats.get(i)), Stats.rowX(), i * Stats.ROW, Stats.rowWidth(), Stats.ROW);

@@ -58,9 +58,9 @@ public final class GuiThemes {
     }
     private static String volumeKey(BlockPos pos) {
         var level = Minecraft.getInstance().level;
-        if (level != null && level.getBlockEntity(pos) instanceof biggerreactorsrework.core.modular.tile.ModularTile tile
-                && tile.machineAudio.kind() >= 0) {
-            return key(tile.machineAudio.min()) + "|audio:" + tile.machineAudio.kind();
+        if (level != null) {
+            var audio = biggerreactorsrework.audio.MachineAudio.state(level.getBlockEntity(pos));
+            if (audio.kind() >= 0) return key(audio.min()) + "|audio:" + audio.kind();
         }
         return key(pos) + "|audio";
     }

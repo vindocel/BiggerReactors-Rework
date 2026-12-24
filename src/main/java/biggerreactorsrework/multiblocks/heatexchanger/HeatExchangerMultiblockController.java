@@ -26,6 +26,9 @@ import biggerreactorsrework.multiblocks.heatexchanger.blocks.HeatExchangerBaseBl
 import biggerreactorsrework.multiblocks.heatexchanger.tiles.HeatExchangerBaseTile;
 import biggerreactorsrework.multiblocks.heatexchanger.tiles.HeatExchangerChannelTile;
 import biggerreactorsrework.multiblocks.heatexchanger.tiles.HeatExchangerFluidPortTile;
+import biggerreactorsrework.multiblocks.terminal.TerminalDisplay;
+import biggerreactorsrework.multiblocks.terminal.TerminalRules;
+import biggerreactorsrework.multiblocks.terminal.TerminalStatus;
 import biggerreactorsrework.util.FluidTransitionTank;
 import biggerreactorsrework.core.CoreEvents;
 import biggerreactorsrework.core.multiblock.MultiblockController;
@@ -78,6 +81,7 @@ public class HeatExchangerMultiblockController extends MultiblockController<Heat
         return renderTerminals.stream().map(BlockEntity::getBlockPos).min(net.minecraft.core.BlockPos::compareTo)
                 .map(net.minecraft.core.BlockPos::immutable).orElse(fallback);
     }
+    private final biggerreactorsrework.multiblocks.terminal.TerminalMonitor terminalMonitor = new biggerreactorsrework.multiblocks.terminal.TerminalMonitor();
     private long soundActiveUntil;
 
     @Nullable
@@ -539,6 +543,7 @@ public class HeatExchangerMultiblockController extends MultiblockController<Heat
     @Override
     public void onDisassembled() {
         biggerreactorsrework.audio.MachineAudio.publish(1, min(), max(), renderTerminals, false, 0);
+        terminalMonitor.reset();
         condenserChannels.forEach(channel->setChannelLight(channel,false));
     }
 
@@ -567,9 +572,31 @@ public class HeatExchangerMultiblockController extends MultiblockController<Heat
             }
         } else fluidPorts.forEach(HeatExchangerFluidPortTile::pushFluid);
         if(CoreEvents.tickNumber()%10==0)updateFluidRendering();
+        updateTerminals();
         if (CoreEvents.tickNumber() % 2 == 0) {
             dirty();
         }
+    }
+
+    private void updateTerminals() {
+        long hot = condenserTank.fluidAmountInTank(0), water = evaporatorTank.fluidAmountInTank(0);
+        var transition = condenserTank.activeTransition();
+        boolean usable = !condenserTank.hasUnresolvedProfile() && !evaporatorTank.hasUnresolvedProfile();
+        var found = usable || thermalLinks <= 0 ? TerminalRules.exchanger(CoreEvents.tickNumber() < soundActiveUntil, thermalLinks > 0,
+                hot, condenserTank.perSideCapacity - condenserTank.fluidAmountInTank(1), biggerreactorsrework.thermal.ThermalExchanger.HOT_BATCH,
+                water, evaporatorTank.perSideCapacity - evaporatorTank.fluidAmountInTank(1), transition == null ? 1 : transition.steamPerBatch) : null;
+        terminalMonitor.tick(level, renderTerminals, usable && (hot > 0 || water > 0), found, this::terminalDisplay);
+    }
+
+    /** Gauges: hot fluid, cooled fluid, water, steam, transfer. */
+    private TerminalDisplay terminalDisplay(TerminalStatus status) {
+        var thermal = Config.CONFIG.Reactor.Thermal;
+        return TerminalDisplay.of(status, true,
+                TerminalDisplay.pixels(condenserTank.fluidAmountInTank(0), condenserTank.perSideCapacity, 6),
+                TerminalDisplay.pixels(condenserTank.fluidAmountInTank(1), condenserTank.perSideCapacity, 6),
+                TerminalDisplay.pixels(evaporatorTank.fluidAmountInTank(0), evaporatorTank.perSideCapacity, 6),
+                TerminalDisplay.pixels(evaporatorTank.fluidAmountInTank(1), evaporatorTank.perSideCapacity, 6),
+                TerminalDisplay.pixels(thermalExchange.inputKJ, thermalLinks * thermal.HotMBPerLink * thermal.KJPerCoolant, 18));
     }
 
     @Override

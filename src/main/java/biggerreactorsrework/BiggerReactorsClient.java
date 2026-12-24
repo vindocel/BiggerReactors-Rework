@@ -10,6 +10,8 @@ import biggerreactorsrework.multiblocks.heatexchanger.containers.HeatExchangerFl
 import biggerreactorsrework.multiblocks.heatexchanger.containers.HeatExchangerTerminalContainer;
 import biggerreactorsrework.multiblocks.reactor.client.*;
 import biggerreactorsrework.multiblocks.reactor.containers.*;
+import biggerreactorsrework.multiblocks.terminal.client.TerminalRenderer;
+import biggerreactorsrework.multiblocks.terminal.client.TerminalScreens;
 import biggerreactorsrework.multiblocks.turbine.client.TurbineFluidPortScreen;
 import biggerreactorsrework.multiblocks.turbine.client.TurbineTerminalScreen;
 import biggerreactorsrework.multiblocks.turbine.containers.TurbineFluidPortContainer;
@@ -85,6 +87,7 @@ public final class BiggerReactorsClient {
     }
 
     static void init(IEventBus modBus) {
+        biggerreactorsrework.client.screen.MachineArt.protect();
         modBus.addListener(biggerreactorsrework.multiblocks.turbine.client.TurbineAtmosphereEffects::registerParticles);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) -> {
 //?} else if =1.21.1 {
@@ -97,6 +100,7 @@ public final class BiggerReactorsClient {
     }
 
     static void init(IEventBus modBus) {
+        biggerreactorsrework.client.screen.MachineArt.protect();
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) -> {
 */
 //?}
@@ -112,7 +116,6 @@ public final class BiggerReactorsClient {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 biggerreactorsrework.multiblocks.turbine.client.TurbineAtmosphereEffects::tick);
         modBus.addListener(biggerreactorsrework.client.HeatedFluidSprites::register);
-        biggerreactorsrework.client.GuiSettingsEvents.register();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
 //?} else if =1.21.1 {
 /*        });
@@ -120,7 +123,6 @@ public final class BiggerReactorsClient {
         biggerreactorsrework.client.sound.MachineSoundManager.init();
         modBus.addListener(biggerreactorsrework.client.HeatedFluidSprites::register);
         modBus.addListener(biggerreactorsrework.multiblocks.turbine.client.TurbineAtmosphereEffects::registerParticles);
-        biggerreactorsrework.client.GuiSettingsEvents.register();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 biggerreactorsrework.multiblocks.turbine.client.TurbineAtmosphereEffects::tick);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
@@ -131,18 +133,12 @@ public final class BiggerReactorsClient {
                     biggerreactorsrework.client.calculator.CalculatorClient.disconnected();
 //? if =26.1.2 || =26.3 {
                 });
-        modBus.addListener((net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent event) -> event.registerPipeline(biggerreactorsrework.client.GuiTheme.DARK_PIPELINE));
-        modBus.addListener(biggerreactorsrework.client.config.ConfigPaint::registerPipelines);
         modBus.addListener(BiggerReactorsClient::registerFluidModels);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) -> {
             if (event.getItemStack().getItem() instanceof net.minecraft.world.item.BlockItem item && item.getBlock() instanceof biggerreactorsrework.core.modular.block.BlockTooltip block) {
                 block.appendTooltip(event.getItemStack(), event.getToolTip()::add);
             }
         });
-        modBus.addListener((net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent event) ->
-                event.register(biggerreactorsrework.client.guide.GuideBookRenderer.ID, biggerreactorsrework.client.guide.GuideBookRenderer.Unbaked.MAP_CODEC));
-        modBus.addListener((net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent event) ->
-                biggerreactorsrework.client.guide.GuidePictures.register(event));
         modBus.addListener(biggerreactorsrework.compat.DarkModeCompat::onInterModEnqueue);
         // Added 2026-11-03: describe the Frozen Obsidian process on its bucket.
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) -> {
@@ -153,15 +149,6 @@ public final class BiggerReactorsClient {
         modBus.addListener(BiggerReactorsClient::registerScreens);
 //?} else if =1.21.1 {
 /*                });
-        modBus.addListener((net.neoforged.neoforge.client.event.RegisterShadersEvent event) -> {
-            try {
-                event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),
-                        ResourceLocation.fromNamespaceAndPath(BiggerReactors.modid, "dark_gui"),
-                        com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX), biggerreactorsrework.client.GuiTheme::setShader);
-            } catch (java.io.IOException e) {
-                throw new java.io.UncheckedIOException("Could not load the machine GUI theme shader", e);
-            }
-        });
         modBus.addListener(biggerreactorsrework.compat.DarkModeCompat::onInterModEnqueue);
         modBus.addListener(BiggerReactorsClient::registerScreens);
 */
@@ -171,25 +158,18 @@ public final class BiggerReactorsClient {
         HeatExchangerChannelModels.init(modBus);
         biggerreactorsrework.client.ConnectedGlassModels.init(modBus);
         biggerreactorsrework.client.ReactorRodModels.init(modBus);
-        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() ->
-                biggerreactorsrework.items.tools.GuideBookItem.open = biggerreactorsrework.client.guide.GuideBookAnimation::requestOpen));
+        biggerreactorsrework.client.TerminalModels.init(modBus);
+        biggerreactorsrework.client.guide.ReactorGuide.register();
 //? if =26.1.2 || =26.3 {
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(biggerreactorsrework.client.guide.GuideBookAnimation::onClientTick);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RecipesReceivedEvent event) ->
                 biggerreactorsrework.machine.recipe.RecipeAccess.setClientRecipes(event.getRecipeMap()));
-        modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterStandalone event) ->
-                biggerreactorsrework.client.guide.GuideBookRenderer.models().forEach(id -> biggerreactorsrework.client.guide.ModelRendering.register(event, id)));
     }
 //?} else if =1.21.1 {
-/*        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(biggerreactorsrework.client.guide.GuideBookAnimation::onClientTick);
-        // Added 2026-11-03: a short description of how Frozen Obsidian behaves.
+/*        // Added 2026-11-03: a short description of how Frozen Obsidian behaves.
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) -> {
             if (event.getItemStack().is(biggerreactorsrework.fluids.FrozenObsidian.INSTANCE.getBucket()))
                 event.getToolTip().add(net.minecraft.network.chat.Component.translatable("fluid.biggerreactorsrework.frozen_obsidian.description")
                         .withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
-        });
-        modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) -> {
-            biggerreactorsrework.client.guide.GuideBookRenderer.models().forEach(id -> event.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(id)));
         });
     }
 */
@@ -200,6 +180,11 @@ public final class BiggerReactorsClient {
         event.registerBlockEntityRenderer(TurbineRotorBearingTile.SUPPLIER.TYPE, TurbineRotorRenderer::new);
         event.registerBlockEntityRenderer(biggerreactorsrework.multiblocks.reactor.tiles.ReactorManifoldTile.SUPPLIER.TYPE,ReactorManifoldRenderer::new);
         event.registerBlockEntityRenderer(biggerreactorsrework.multiblocks.heatexchanger.tiles.HeatExchangerChannelTile.SUPPLIER.TYPE,biggerreactorsrework.multiblocks.heatexchanger.client.HeatExchangerFluidRenderer::new);
+        event.registerBlockEntityRenderer(biggerreactorsrework.machine.tiles.IndustrialProcessorTile.SUPPLIER.TYPE, biggerreactorsrework.machine.client.IndustrialProcessorRenderer::new);
+        event.registerBlockEntityRenderer(biggerreactorsrework.multiblocks.reactor.tiles.ReactorTerminalTile.SUPPLIER.TYPE, TerminalRenderer.of("reactor", TerminalScreens::reactor));
+        event.registerBlockEntityRenderer(biggerreactorsrework.multiblocks.heatexchanger.tiles.HeatExchangerTerminalTile.SUPPLIER.TYPE, TerminalRenderer.of("heat_exchanger", TerminalScreens::exchanger));
+        event.registerBlockEntityRenderer(biggerreactorsrework.multiblocks.turbine.tiles.TurbineTerminalTile.SUPPLIER.TYPE, TerminalRenderer.of("turbine", TerminalScreens::turbine));
+        event.registerBlockEntityRenderer(biggerreactorsrework.multiblocks.battery.tiles.BatteryTerminalTile.SUPPLIER.TYPE, TerminalRenderer.of("battery", TerminalScreens::battery));
     }
 
 //? if =26.1.2 || =26.3 {
@@ -221,10 +206,6 @@ public final class BiggerReactorsClient {
     private static void registerScreens(RegisterMenuScreensEvent event) {
 //?} else if =1.21.1 {
 /*    private static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
-            private final biggerreactorsrework.client.guide.GuideBookRenderer renderer = new biggerreactorsrework.client.guide.GuideBookRenderer();
-            @Override public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() { return renderer; }
-        }, biggerreactorsrework.items.tools.GuideBookItem.INSTANCE);
         for (var info : Registry.FLUID_CLIENT_INFO) {
             event.registerFluidType(new IClientFluidTypeExtensions() {
                 @Override
@@ -268,7 +249,7 @@ public final class BiggerReactorsClient {
     private static void registerScreens(RegisterMenuScreensEvent event) {
 */
 //?}
-        event.register(ReactorTerminalContainer.INSTANCE, CommonReactorTerminalScreen::new);
+        event.register(ReactorTerminalContainer.INSTANCE, ReactorTerminalScreen::create);
         event.register(ReactorCoolantPortContainer.INSTANCE, ReactorCoolantPortScreen::new);
         event.register(ReactorAccessPortContainer.INSTANCE, ReactorAccessPortScreen::new);
         event.register(ReactorControlRodContainer.INSTANCE, ReactorControlRodScreen::new);

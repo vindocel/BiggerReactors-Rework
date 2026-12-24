@@ -133,6 +133,18 @@ configurations {
 }
 
 repositories {
+    // Steelframe Lib: the jars its release workflow attaches to each GitHub release.
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = 'SteelframeGitHubReleases'
+                url = 'https://github.com/vindocel/Steelframe/releases/download'
+                patternLayout { artifact 'v[revision]/[module]-[revision].[ext]' }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeGroup 'steelframe.github' }
+    }
     // Modified 2026-11-01: official 26.1.2 scripting APIs, compile-only.
     exclusiveContent {
         forRepository {
@@ -187,7 +199,16 @@ repositories {
     }
 }
 
+// Steelframe Lib is required on both sides. -Psteelframe_local=<folder> uses
+// <folder>/steelframe-<minecraft>-<version>.jar instead, to test an unreleased build.
+var steelframeLocal = project.findProperty('steelframe_local')
+
 dependencies {
+    if (steelframeLocal) {
+        implementation files("${steelframeLocal}/steelframe-${minecraft_version}-${steelframe_version}.jar")
+    } else {
+        implementation "steelframe.github:steelframe-${minecraft_version}:${steelframe_version}"
+    }
     compileOnly("dev.latvian.mods:kubejs-neoforge:${kubejs_version}") { transitive = false }
     compileOnly("dev.latvian.mods:rhino:${rhino_version}") { transitive = false }
     // Modified 2026-10-31: optional native peripherals; the CC implementation is never bundled.
@@ -259,6 +280,7 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
             mod_license            : mod_license,
             mod_version            : project.version,
             guide_version          : guide_version,
+            steelframe_version     : steelframe_version,
             cc_version             : cc_version,
             oc_version             : project.findProperty('oc_version') ?: '',
             optional_dependencies  : """

@@ -1,6 +1,7 @@
 {
-  "parent": "block/cube_all",
+  "parent": "biggerreactorsrework:block/heat_exchanger/terminal/off",
   "textures": {
-    "all": "biggerreactorsrework:block/heat_exchanger/terminal/active"
+    "frame": "biggerreactorsrework:block/heat_exchanger/terminal/frame_joined",
+    "screen": "biggerreactorsrework:block/heat_exchanger/terminal/active"
   }
 }

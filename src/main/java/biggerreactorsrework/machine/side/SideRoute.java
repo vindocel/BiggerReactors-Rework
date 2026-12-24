@@ -7,16 +7,16 @@ import java.util.Locale;
  */
 public enum SideRoute {
     NONE(null, 0xFFCFCFCF),
-    ITEM_INPUT(Transmission.ITEM, 0xFFC9071F),
-    ITEM_OUTPUT(Transmission.ITEM, 0xFF366BD0),
+    ITEM_INPUT(Transmission.ITEM, 0xFF366BD0),
+    ITEM_OUTPUT(Transmission.ITEM, 0xFFC9071F),
     ITEM_INPUT_OUTPUT(Transmission.ITEM, 0xFFA460D9),
-    FLUID_INPUT(Transmission.FLUID, 0xFFC9071F),
+    FLUID_INPUT(Transmission.FLUID, 0xFF366BD0),
     /**
      * Energy is always the light blue of the energy bar.
      */
     ENERGY_INPUT(Transmission.ENERGY, 0xFF36CFEE),
     // Modified 2026-10-27: append to preserve serialized ordinals.
-    FLUID_OUTPUT(Transmission.FLUID, 0xFF366BD0),
+    FLUID_OUTPUT(Transmission.FLUID, 0xFFC9071F),
     FLUID_INPUT_OUTPUT(Transmission.FLUID, 0xFFA460D9);
 
     public static final SideRoute[] VALUES = values();
@@ -34,6 +34,10 @@ public enum SideRoute {
 
     public int color() {
         return color;
+    }
+
+    public Transmission transmission() {
+        return transmission;
     }
 
     public boolean insertsItems() {

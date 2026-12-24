@@ -49,6 +49,12 @@ public interface ITurbineSimulation extends NbtSerializable {
     
     boolean coilEngaged();
     
+    /** The coil is engaged and has at least one block to generate with. */
+    boolean coilWorking();
+    
+    /** The rotor already turns at the speed this flow sustains. */
+    boolean speedSettled();
+    
     long FEGeneratedLastTick();
     
     @Deprecated

@@ -1,29 +1,49 @@
 {
   "variants": {
-    "assembled=false": {
+    "assembled=false,facing=north": {
       "model": "biggerreactorsrework:block/heat_exchanger/terminal/off"
     },
+    "assembled=false,facing=south": {
+      "model": "biggerreactorsrework:block/heat_exchanger/terminal/off",
+      "y": 180
+    },
+    "assembled=false,facing=east": {
+      "model": "biggerreactorsrework:block/heat_exchanger/terminal/off",
+      "y": 90
+    },
+    "assembled=false,facing=west": {
+      "model": "biggerreactorsrework:block/heat_exchanger/terminal/off",
+      "y": 270
+    },
+    "assembled=false,facing=up": {
+      "model": "biggerreactorsrework:block/heat_exchanger/terminal/off",
+      "x": 270
+    },
+    "assembled=false,facing=down": {
+      "model": "biggerreactorsrework:block/heat_exchanger/terminal/off",
+      "x": 90
+    },
     "assembled=true,facing=north": {
-      "model": "biggerreactorsrework:block/heat_exchanger/terminal/active_assembled"
+      "model": "biggerreactorsrework:block/heat_exchanger/terminal/active"
     },
     "assembled=true,facing=south": {
-      "model": "biggerreactorsrework:block/heat_exchanger/terminal/active_assembled",
+      "model": "biggerreactorsrework:block/heat_exchanger/terminal/active",
       "y": 180
     },
     "assembled=true,facing=east": {
-      "model": "biggerreactorsrework:block/heat_exchanger/terminal/active_assembled",
+      "model": "biggerreactorsrework:block/heat_exchanger/terminal/active",
       "y": 90
     },
     "assembled=true,facing=west": {
-      "model": "biggerreactorsrework:block/heat_exchanger/terminal/active_assembled",
+      "model": "biggerreactorsrework:block/heat_exchanger/terminal/active",
       "y": 270
     },
     "assembled=true,facing=up": {
-      "model": "biggerreactorsrework:block/heat_exchanger/terminal/active_assembled",
+      "model": "biggerreactorsrework:block/heat_exchanger/terminal/active_vertical",
       "x": 270
     },
     "assembled=true,facing=down": {
-      "model": "biggerreactorsrework:block/heat_exchanger/terminal/active_assembled",
+      "model": "biggerreactorsrework:block/heat_exchanger/terminal/active_vertical",
       "x": 90
     }
   }

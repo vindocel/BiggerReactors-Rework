@@ -25,6 +25,10 @@ import biggerreactorsrework.multiblocks.turbine.blocks.TurbineRotorShaft;
 import biggerreactorsrework.multiblocks.turbine.simulation.ITurbineSimulation;
 import biggerreactorsrework.multiblocks.turbine.simulation.modern.ModernTurbineSimulation;
 import biggerreactorsrework.multiblocks.turbine.state.TurbineActivity;
+import biggerreactorsrework.multiblocks.terminal.TerminalDisplay;
+import biggerreactorsrework.multiblocks.terminal.TerminalRotor;
+import biggerreactorsrework.multiblocks.terminal.TerminalRules;
+import biggerreactorsrework.multiblocks.terminal.TerminalStatus;
 import biggerreactorsrework.multiblocks.turbine.state.TurbineState;
 import biggerreactorsrework.multiblocks.turbine.state.VentState;
 import biggerreactorsrework.multiblocks.turbine.tiles.*;
@@ -305,6 +309,8 @@ public class TurbineMultiblockController extends MultiblockController<TurbineBas
     private boolean updateBlockStates = false;
 
     private final Set<TurbineTerminalTile> terminals = new HashSet<>();
+    private final biggerreactorsrework.multiblocks.terminal.TerminalMonitor terminalMonitor = new biggerreactorsrework.multiblocks.terminal.TerminalMonitor();
+    private int terminalRotorStep;
 
     public net.minecraft.core.BlockPos appearancePos(net.minecraft.core.BlockPos fallback) {
         net.minecraft.core.BlockPos anchor = null;
@@ -422,6 +428,7 @@ public class TurbineMultiblockController extends MultiblockController<TurbineBas
     @Override
     public void onDisassembled() {
         biggerreactorsrework.audio.MachineAudio.publish(2, min(), max(), terminals, false, 0);
+        terminalMonitor.reset();
         if(capacityEstimate!=null)capacityEstimate.cancel(true);
         capacityEstimate=null;statisticsKey="";
         rpmSync.reset();
@@ -586,6 +593,8 @@ public class TurbineMultiblockController extends MultiblockController<TurbineBas
             coolantPort.pushFluid();
         }
 
+        updateTerminals();
+
         float steamDensity = biggerreactorsrework.util.TurbineAtmosphere.density(
                 simulation.fluidTank().vaporAmount(), simulation.fluidTank().perSideCapacity(),
                 simulation.active(), simulation.flowLastTick(), simulation.nominalFlowRate());
@@ -603,6 +612,26 @@ public class TurbineMultiblockController extends MultiblockController<TurbineBas
         if (CoreEvents.tickNumber() % 2 == 0) {
             dirty();
         }
+    }
+
+    private void updateTerminals() {
+        var tank = simulation.fluidTank();
+        var battery = simulation.battery();
+        boolean waterBlocked = simulation.ventState() == VentState.CLOSED && tank.liquidAmount() >= tank.perSideCapacity();
+        var found = simulation.active() ? TerminalRules.turbine(simulation.coilWorking(), simulation.flowLastTick(), simulation.nominalFlowRate(),
+                tank.vaporAmount(), waterBlocked, battery.stored() >= battery.capacity(), simulation.speedSettled(), simulation.bladeEfficiencyLastTick()) : null;
+        terminalMonitor.tick(level, terminals, simulation.active(), found, this::terminalDisplay);
+    }
+
+    /** Gauges: rotor speed, steam, water, energy, speed step of the turning rotor. */
+    private TerminalDisplay terminalDisplay(TerminalStatus status) {
+        var tank = simulation.fluidTank();
+        var battery = simulation.battery();
+        terminalRotorStep = TerminalRotor.speedStep(simulation.RPM(), terminalRotorStep);
+        return TerminalDisplay.of(status, true, TerminalDisplay.reading(simulation.RPM(), ITurbineSimulation.MAX_RPM, 9),
+                TerminalDisplay.pixels(tank.vaporAmount(), tank.perSideCapacity(), 9),
+                TerminalDisplay.pixels(tank.liquidAmount(), tank.perSideCapacity(), 9),
+                TerminalDisplay.pixels(battery.stored(), battery.capacity(), 18), terminalRotorStep);
     }
 
     public void updateDataPacket(TurbineState turbineState) {

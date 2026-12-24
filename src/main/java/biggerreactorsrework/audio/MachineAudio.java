@@ -3,17 +3,25 @@ package biggerreactorsrework.audio;
 // Added 2026-10-28: synchronize only terminal snapshots, once per machine state change.
 import biggerreactorsrework.core.CoreEvents;
 import biggerreactorsrework.core.modular.tile.ModularTile;
+import biggerreactorsrework.machine.tiles.IndustrialProcessorTile;
 import biggerreactorsrework.multiblocks.reactor.tiles.ReactorTerminalTile;
 import biggerreactorsrework.multiblocks.turbine.tiles.TurbineTerminalTile;
 import biggerreactorsrework.multiblocks.heatexchanger.tiles.HeatExchangerTerminalTile;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.joml.Vector3ic;
 import java.util.Collection;
 import java.util.function.Consumer;
 
 public final class MachineAudio {
     private MachineAudio() {}
-    public static Consumer<ModularTile> clientUpdate = tile -> {};
+    public static Consumer<BlockEntity> clientUpdate = tile -> {};
+
+    /** Modified 2026-12-23: single-block machines describe their own operation. */
+    public static MachineAudioState state(BlockEntity tile) {
+        if (tile instanceof ModularTile modular) return modular.machineAudio;
+        return tile instanceof IndustrialProcessorTile processor ? processor.machineAudio() : MachineAudioState.EMPTY;
+    }
 
     public static boolean supported(ModularTile tile) {
         return tile instanceof ReactorTerminalTile || tile instanceof TurbineTerminalTile || tile instanceof HeatExchangerTerminalTile;

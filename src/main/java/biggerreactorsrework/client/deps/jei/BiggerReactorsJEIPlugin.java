@@ -75,18 +75,6 @@ public class BiggerReactorsJEIPlugin implements IModPlugin {
     }
 
     @Override
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration) {
-        registration.addGuiContainerHandler((Class) biggerreactorsrework.core.client.gui.screens.ModScreen.class,
-                new mezz.jei.api.gui.handlers.IGuiContainerHandler<biggerreactorsrework.core.client.gui.screens.ModScreen<?>>() {
-                    @Override
-                    public List<net.minecraft.client.renderer.Rect2i> getGuiExtraAreas(biggerreactorsrework.core.client.gui.screens.ModScreen<?> screen) {
-                        return screen.extraAreas();
-                    }
-                });
-    }
-
-    @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         if (!enabled()) {
             return;

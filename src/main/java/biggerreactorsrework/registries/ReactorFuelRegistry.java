@@ -68,6 +68,11 @@ public final class ReactorFuelRegistry {
         }
         return cachedEntries;
     }
+    /** Added 2026-12-24: the mod's own blutonium ingot and block; every other fuel is drawn as uranium. */
+    public static boolean blutonium(ItemStack stack) {
+        return !stack.isEmpty() && (stack.is(BlutoniumIngot.INSTANCE) || stack.is(MaterialBlock.BLUTONIUM.asItem()));
+    }
+
     public static long amount(ItemStack stack) {
         if (stack.isEmpty()) return 0;
         var item = stack.getItem().builtInRegistryHolder();

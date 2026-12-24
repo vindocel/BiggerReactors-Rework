@@ -4,7 +4,7 @@ import biggerreactorsrework.BiggerReactors;
 import biggerreactorsrework.multiblocks.heatexchanger.blocks.HeatExchangerCondenserChannelBlock;
 //? if =26.1.2 || =26.3 {
 import biggerreactorsrework.multiblocks.heatexchanger.blocks.HeatExchangerEvaporatorChannelBlock;
-import biggerreactorsrework.client.guide.ModelRendering;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -37,12 +37,15 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.DelegateBlockStateModel;
 import net.neoforged.neoforge.client.model.quad.BakedNormals;
+import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 //?} else if =1.21.1 {
 /*import net.neoforged.bus.api.IEventBus;
 import net.minecraft.world.level.block.Blocks;
@@ -75,6 +78,7 @@ public final class HeatExchangerChannelModels {
 //? if =26.1.2 || =26.3 {
     }
 
+    private static final Map<Identifier, StandaloneModelKey<BlockStateModelPart>> MODELS = new HashMap<>();
     private static final Identifier CONNECTION_ERROR = model("block/heat_exchanger/casing/corner");
     private static final Identifier CONDENSER_STRAIGHT = model("block/heat_exchanger/hot_channel/connected_tb");
     private static final Identifier CONDENSER_CORNER = model("block/heat_exchanger/hot_channel/connected_bn");
@@ -144,12 +148,16 @@ public final class HeatExchangerChannelModels {
         modBus.addListener(HeatExchangerChannelModels::modifyBakingResult);
     }
 
+    private static void register(ModelEvent.RegisterStandalone event, Identifier id) {
+        event.register(MODELS.computeIfAbsent(id, key -> new StandaloneModelKey<>(key::toString)), SimpleUnbakedStandaloneModel.simpleModelWrapper(id));
+    }
+
     private static void registerStandalone(ModelEvent.RegisterStandalone event) {
-        ModelRendering.register(event, CONNECTION_ERROR);
-        ModelRendering.register(event, CONDENSER_STRAIGHT);
-        ModelRendering.register(event, CONDENSER_CORNER);
-        ModelRendering.register(event, EVAPORATOR_STRAIGHT);
-        ModelRendering.register(event, EVAPORATOR_CORNER);
+        register(event, CONNECTION_ERROR);
+        register(event, CONDENSER_STRAIGHT);
+        register(event, CONDENSER_CORNER);
+        register(event, EVAPORATOR_STRAIGHT);
+        register(event, EVAPORATOR_CORNER);
     }
 //?} else if =1.21.1 {
 /*    public static void init(IEventBus modBus) {
@@ -269,7 +277,7 @@ public final class HeatExchangerChannelModels {
         }
 
         private Transformed part() {
-            var base = ModelRendering.model(selection.model);
+            var base = Minecraft.getInstance().getModelManager().getStandaloneModel(MODELS.get(selection.model));
             if (part == null || baseUsed != base) {
                 part = new Transformed(transform(base, selection.rotation), base);
                 baseUsed = base;

@@ -20,8 +20,8 @@ public interface SideRules {
     List<SideRoute> ENERGY = List.of(SideRoute.NONE, SideRoute.ENERGY_INPUT);
 
     /**
-     * Industrial Processor: FRONT locked; the other faces take cyanite in, give blutonium out, take water in and take
-     * energy in. Every configurable face starts accepting energy.
+     * Industrial Processor: FRONT locked; the other faces take items in, give items out, take liquid in, give liquid
+     * out and take energy in. Every configurable face starts accepting energy.
      */
     SideRules INDUSTRIAL_PROCESSOR = new SideRules() {
         @Override

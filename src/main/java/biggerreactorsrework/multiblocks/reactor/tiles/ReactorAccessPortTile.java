@@ -166,14 +166,14 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
     @Override
     public Object transferSnapshot() {
         var reactorSim = nullableController() == null ? null : controller().simulation();
-        return reactorSim == null ? null : new long[]{reactorSim.fuelTank().fuel(), reactorSim.fuelTank().waste()};
+        return reactorSim == null ? null : new long[]{reactorSim.fuelTank().fuel(), reactorSim.fuelTank().waste(), Double.doubleToRawLongBits(reactorSim.fuelTank().blutoniumShare())};
     }
 
     @Override
     public void restoreTransferSnapshot(Object snapshot) {
         var reactorSim = nullableController() == null ? null : controller().simulation();
         if (reactorSim != null && snapshot instanceof long[] stock) {
-            reactorSim.fuelTank().restoreStored(stock[0], stock[1]);
+            reactorSim.fuelTank().restoreStored(stock[0], stock[1], stock.length > 2 ? Double.longBitsToDouble(stock[2]) : 0);
         }
     }
 
@@ -222,7 +222,8 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
             long available = controller().refuel(Long.MAX_VALUE, true);
             int count = (int) Math.min(stack.getCount(), available / perItem);
             if (count > 0) {
-                long accepted = controller().refuel(count * perItem, simulate);
+                double share = biggerreactorsrework.registries.ReactorFuelRegistry.blutonium(stack) ? 1 : 0;
+                long accepted = controller().refuel(count * perItem, share, simulate);
                 stack.shrink((int) (accepted / perItem));
             }
         }

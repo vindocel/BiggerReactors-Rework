@@ -39,6 +39,13 @@ This rework is not affiliated with or endorsed by the original authors.
     side="BOTH"
 ${optional_dependencies}
 
+[[dependencies.${mod_id}]]
+    modId="steelframe"
+    type="required"
+    versionRange="[${steelframe_version},)"
+    ordering="AFTER"
+    side="BOTH"
+
 [[mixins]]
 config="biggerreactorsrework.client.mixins.json"
 

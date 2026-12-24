@@ -1,0 +1,6 @@
+{
+  "parent": "biggerreactorsrework:block/heat_exchanger/terminal/active",
+  "textures": {
+    "frame": "biggerreactorsrework:block/heat_exchanger/terminal/frame_joined_vertical"
+  }
+}

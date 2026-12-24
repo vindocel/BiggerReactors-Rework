@@ -38,6 +38,10 @@ public class ReactorState implements GuiSync.IGUIPacket {
      */
     public long fuelStored = 0;
     /**
+     * Added 2026-12-24: the blutonium part of {@link #fuelStored}.
+     */
+    public long blutoniumStored = 0;
+    /**
      * The max fuel capacity of the reactor.
      */
     public long fuelCapacity = 0;
@@ -124,6 +128,7 @@ public class ReactorState implements GuiSync.IGUIPacket {
 
         wasteStored = (Long) data.get("wasteStored");
         fuelStored = (Long) data.get("fuelStored");
+        blutoniumStored = data.get("blutoniumStored") instanceof Long value ? value : 0;
         fuelCapacity = (Long) data.get("fuelCapacity");
 
         coolantStored = (Long) data.get("coolantStored");
@@ -165,6 +170,7 @@ public class ReactorState implements GuiSync.IGUIPacket {
 
         data.put("wasteStored", wasteStored);
         data.put("fuelStored", fuelStored);
+        data.put("blutoniumStored", blutoniumStored);
         data.put("fuelCapacity", fuelCapacity);
 
         data.put("coolantStored", coolantStored);

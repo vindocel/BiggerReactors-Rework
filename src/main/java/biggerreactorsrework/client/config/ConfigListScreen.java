@@ -1,18 +1,16 @@
-//? if =26.1.2 || =26.3 {
 package biggerreactorsrework.client.config;
 
+//? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//?} else {
+/*import net.minecraft.client.gui.GuiGraphics;
+*///?}
 import net.minecraft.client.gui.components.Button;
-//?} else if =1.21.1 {
-/*package biggerreactorsrework.client.config;
-
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-*/
-//?}
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import steelframe.api.icon.Icons;
+import steelframe.api.paint.Canvas;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,10 +46,10 @@ final class ConfigListScreen extends Screen {
             input.setValue(entries.get(i));
             input.setResponder(value -> { entries.set(index, value); error = Component.empty(); });
             addRenderableWidget(input);
-            addRenderableWidget(ConfigStyle.button(Component.literal("×"), left + rowWidth - 20, y, 20, 20,
+            addRenderableWidget(ConfigControls.icon(Icons.CLOSE, Component.translatable("selectWorld.delete"), left + rowWidth - 20, y, 20,
                     button -> { entries.remove(index); rebuild = true; }));
         }
-        var add = addRenderableWidget(ConfigStyle.button(PackConfigScreen.text("add_entry"), left, height - 50,
+        var add = addRenderableWidget(ConfigControls.button(PackConfigScreen.text("add_entry"), left, height - 50,
                 rowWidth, 20, button -> { entries.add(""); scroll = Math.max(0, entries.size() - pageSize); rebuild = true; }));
         add.active = entries.size() < 1024;
         addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), button -> onClose())
@@ -67,24 +65,35 @@ final class ConfigListScreen extends Screen {
         }).bounds(left + (rowWidth + 4) / 2, height - 26, rowWidth / 2 - 2, 20).build());
     }
 
-//? if =26.1.2 || =26.3 {
+    //? if >=26.1 {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        if (rebuild) { rebuild = false; rebuildWidgets(); }
+        prepare();
         super.extractRenderState(g, mouseX, mouseY, partialTick);
-        ConfigPaint.text(g, font, title, (width - font.width(title)) / 2, 10, ConfigStyle.ACCENT, false);
-//?} else if =1.21.1 {
-/*    @Override
+        drawTexts(ConfigControls.canvas(g));
+    }
+    //?} else {
+    /*@Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        if (rebuild) { rebuild = false; rebuildWidgets(); }
+        prepare();
         super.render(g, mouseX, mouseY, partialTick);
-        ConfigPaint.text(g, font, title, (width - font.width(title)) / 2, 10, ConfigStyle.ACCENT, false);
-*/
-//?}
+        drawTexts(ConfigControls.canvas(g));
+    }
+    *///?}
+
+    private void prepare() {
+        if (rebuild) {
+            rebuild = false;
+            rebuildWidgets();
+        }
+    }
+
+    private void drawTexts(Canvas c) {
+        c.text(title, (width - font.width(title)) / 2, 10, ConfigControls.ACCENT);
         Component hint = error.getString().isEmpty() ? hint() : error;
         int y = 27;
         for (var line : font.split(hint, width - 24)) {
-            ConfigPaint.text(g, font, line, 12, y, error.getString().isEmpty() ? ConfigStyle.TEXT : 0xFFFF7777, false);
+            c.text(line, 12, y, error.getString().isEmpty() ? ConfigControls.TEXT : ConfigControls.ERROR);
             y += 10;
         }
     }

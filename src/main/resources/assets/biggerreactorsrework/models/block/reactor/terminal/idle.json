@@ -1,6 +1,7 @@
 {
-  "parent": "block/cube_all",
+  "parent": "biggerreactorsrework:block/reactor/terminal/off",
   "textures": {
-    "all": "biggerreactorsrework:block/reactor/terminal/idle"
+    "frame": "biggerreactorsrework:block/reactor/terminal/frame_joined",
+    "screen": "biggerreactorsrework:block/reactor/terminal/idle_solid"
   }
 }

@@ -13,6 +13,10 @@ All Minecraft targets are configured in `settings.gradle.kts`; their toolchains 
 
 Examples describe the syntax, not a request to republish an existing version. Use a new channel/version as appropriate. Alpha and beta numbers are positive integers. Repeated or unknown Minecraft targets, mismatched base versions and inconsistent GitHub prerelease flags are rejected. Stable releases must belong to `master`; alphas and betas must belong to `production`.
 
+## Steelframe Lib
+
+Steelframe Lib is a required dependency on both sides. Its version is `steelframe_version` in the root `gradle.properties`; every build resolves `steelframe-<minecraft>-<version>.jar` from the library's GitHub release, without credentials, and never bundles it. Each `neoforge.mods.toml` declares it as required from that version up, the packaged-server check installs the same jar beside the mod, and both store uploads list Steelframe Lib as a required relation. To build against an unreleased library jar, pass `-Psteelframe_local=<folder>` with the file named `steelframe-<minecraft>-<version>.jar`. Publish the Steelframe Lib release before a BiggerReactors-Rework release that needs it.
+
 ## Guide version
 
 The root `gradle.properties` also holds `guide_version`, shared by every Minecraft target, in `MAJOR.MINOR.PATCH` form with no prerelease suffix. It changes only when the in-game guide's information is added, changed or updated, not with every mod version. Each guide change raises it by one step, counting in decimal with each part from 0 to 9: 0.1.8 becomes 0.1.9, 0.1.9 becomes 0.2.0 and 0.9.9 becomes 1.0.0. If nothing in the guide changed, the guide version stays the same. Each jar exposes it as `guideVersion` under `[modproperties.biggerreactorsrework]` in `META-INF/neoforge.mods.toml`, and the guide cover shows it.

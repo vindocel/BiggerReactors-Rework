@@ -1,8 +1,532 @@
 {
-  "parent": "block/orientable",
+  "parent": "block/block",
   "textures": {
-    "top": "biggerreactorsrework:block/reactor/casing/disassembled",
-    "front": "biggerreactorsrework:block/industrial_processor",
-    "side": "biggerreactorsrework:block/reactor/casing/disassembled"
-  }
+    "particle": "biggerreactorsrework:block/reactor/casing/disassembled",
+    "machine": "biggerreactorsrework:block/industrial_processor/industrial_processor",
+    "screen": "biggerreactorsrework:block/industrial_processor/terminal/off"
+  },
+  "elements": [
+    {
+      "name": "panel_base_front", "from": [0, 0, 0], "to": [16, 2, 3],
+      "faces": {
+        "north": { "uv": [0, 6.5, 4, 7], "texture": "#machine", "cullface": "north" },
+        "east": { "uv": [11.5, 7, 12.25, 7.5], "texture": "#machine", "cullface": "east" },
+        "west": { "uv": [11.5, 7, 12.25, 7.5], "texture": "#machine", "cullface": "west" },
+        "up": { "uv": [6.5, 4, 10.5, 4.75], "texture": "#machine" },
+        "down": { "uv": [6.5, 4, 10.5, 4.75], "texture": "#machine", "cullface": "down" }
+      }
+    },
+    {
+      "name": "panel_top_front", "from": [0, 14, 1], "to": [16, 16, 3],
+      "faces": {
+        "north": { "uv": [0, 6.5, 4, 7], "texture": "#machine" },
+        "east": { "uv": [13.75, 7, 14.25, 7.5], "texture": "#machine", "cullface": "east" },
+        "west": { "uv": [13.75, 7, 14.25, 7.5], "texture": "#machine", "cullface": "west" },
+        "up": { "uv": [0, 6.5, 4, 7], "texture": "#machine", "cullface": "up" },
+        "down": { "uv": [0, 6.5, 4, 7], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "base_base", "from": [0, 0, 3], "to": [16, 2, 13],
+      "faces": {
+        "east": { "uv": [4, 6.5, 6.5, 7], "texture": "#machine", "cullface": "east" },
+        "west": { "uv": [6.5, 6.5, 9, 7], "texture": "#machine", "cullface": "west" },
+        "up": { "uv": [6.25, 0, 10.25, 2.5], "texture": "#machine" },
+        "down": { "uv": [6.25, 0, 10.25, 2.5], "texture": "#machine", "cullface": "down" }
+      }
+    },
+    {
+      "name": "top_top", "from": [0, 14, 3], "to": [16, 16, 13],
+      "faces": {
+        "east": { "uv": [9, 6.5, 11.5, 7], "texture": "#machine", "cullface": "east" },
+        "west": { "uv": [11.5, 6.5, 14, 7], "texture": "#machine", "cullface": "west" },
+        "up": { "uv": [10.25, 0, 14.25, 2.5], "texture": "#machine", "cullface": "up" },
+        "down": { "uv": [6.25, 0, 10.25, 2.5], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_groove_w", "from": [4, 0, 13], "to": [5, 16, 15],
+      "faces": {
+        "south": { "uv": [2.25, 0, 2.5, 4], "texture": "#machine" },
+        "up": { "uv": [14.25, 7, 14.5, 7.5], "texture": "#machine", "cullface": "up" },
+        "down": { "uv": [14.25, 7, 14.5, 7.5], "texture": "#machine", "cullface": "down" }
+      }
+    },
+    {
+      "name": "back_motor_groove_low_w", "from": [0.5, 5, 13], "to": [4, 5.5, 15],
+      "faces": {
+        "south": { "uv": [15, 7.5, 15.875, 7.625], "texture": "#machine" },
+        "west": { "uv": [1.5, 7.75, 2, 7.875], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_groove_high_w", "from": [0.5, 10.5, 13], "to": [4, 11, 15],
+      "faces": {
+        "south": { "uv": [15, 7.5, 15.875, 7.625], "texture": "#machine" },
+        "west": { "uv": [1.5, 7.75, 2, 7.875], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_low_w_bottom", "from": [0, 0, 13], "to": [4, 2, 16],
+      "faces": {
+        "east": { "uv": [12.25, 7.02, 13, 7.5], "texture": "#machine" },
+        "south": { "uv": [7.5, 7, 8.5, 7.48], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [12.25, 7.02, 13, 7.5], "texture": "#machine", "cullface": "west" },
+        "up": { "uv": [12, 4, 13, 4.75], "texture": "#machine" },
+        "down": { "uv": [13, 4, 14, 4.75], "texture": "#machine", "cullface": "down" }
+      }
+    },
+    {
+      "name": "back_motor_low_w_top", "from": [0, 3, 13], "to": [4, 5, 16],
+      "faces": {
+        "east": { "uv": [13, 7.02, 13.75, 7.5], "texture": "#machine" },
+        "south": { "uv": [8.5, 7, 9.5, 7.48], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [13, 7.02, 13.75, 7.5], "texture": "#machine", "cullface": "west" },
+        "up": { "uv": [13, 4, 14, 4.75], "texture": "#machine" },
+        "down": { "uv": [12, 4, 13, 4.75], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_low_w_link", "from": [0, 2, 13], "to": [2, 3, 16],
+      "faces": {
+        "east": { "uv": [0, 7.75, 0.75, 8], "texture": "#machine" },
+        "south": { "uv": [2, 7.75, 2.5, 8], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [0.75, 7.75, 1.5, 8], "texture": "#machine", "cullface": "west" }
+      }
+    },
+    {
+      "name": "back_motor_low_w_core", "from": [2, 2, 13], "to": [4, 3, 15.5],
+      "faces": {
+        "east": { "uv": [0.75, 7.75, 1.375, 8], "texture": "#machine" },
+        "south": { "uv": [2.5, 7.75, 3, 8], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_mid_w_bottom", "from": [0, 5.5, 13], "to": [4, 7.5, 16],
+      "faces": {
+        "east": { "uv": [12.25, 7.02, 13, 7.5], "texture": "#machine" },
+        "south": { "uv": [7.5, 7, 8.5, 7.48], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [12.25, 7.02, 13, 7.5], "texture": "#machine", "cullface": "west" },
+        "up": { "uv": [12, 4, 13, 4.75], "texture": "#machine" },
+        "down": { "uv": [13, 4, 14, 4.75], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_mid_w_top", "from": [0, 8.5, 13], "to": [4, 10.5, 16],
+      "faces": {
+        "east": { "uv": [13, 7.02, 13.75, 7.5], "texture": "#machine" },
+        "south": { "uv": [8.5, 7, 9.5, 7.48], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [13, 7.02, 13.75, 7.5], "texture": "#machine", "cullface": "west" },
+        "up": { "uv": [13, 4, 14, 4.75], "texture": "#machine" },
+        "down": { "uv": [12, 4, 13, 4.75], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_mid_w_link", "from": [0, 7.5, 13], "to": [2, 8.5, 16],
+      "faces": {
+        "east": { "uv": [0, 7.75, 0.75, 8], "texture": "#machine" },
+        "south": { "uv": [2, 7.75, 2.5, 8], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [0.75, 7.75, 1.5, 8], "texture": "#machine", "cullface": "west" }
+      }
+    },
+    {
+      "name": "back_motor_mid_w_core", "from": [2, 7.5, 13], "to": [4, 8.5, 15.5],
+      "faces": {
+        "east": { "uv": [0.75, 7.75, 1.375, 8], "texture": "#machine" },
+        "south": { "uv": [2.5, 7.75, 3, 8], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_high_w_bottom", "from": [0, 11, 13], "to": [4, 13, 16],
+      "faces": {
+        "east": { "uv": [12.25, 7.02, 13, 7.5], "texture": "#machine" },
+        "south": { "uv": [7.5, 7, 8.5, 7.48], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [12.25, 7.02, 13, 7.5], "texture": "#machine", "cullface": "west" },
+        "up": { "uv": [12, 4, 13, 4.75], "texture": "#machine" },
+        "down": { "uv": [13, 4, 14, 4.75], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_high_w_top", "from": [0, 14, 13], "to": [4, 16, 16],
+      "faces": {
+        "east": { "uv": [13, 7.02, 13.75, 7.5], "texture": "#machine" },
+        "south": { "uv": [8.5, 7, 9.5, 7.48], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [13, 7.02, 13.75, 7.5], "texture": "#machine", "cullface": "west" },
+        "up": { "uv": [13, 4, 14, 4.75], "texture": "#machine", "cullface": "up" },
+        "down": { "uv": [12, 4, 13, 4.75], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_high_w_link", "from": [0, 13, 13], "to": [2, 14, 16],
+      "faces": {
+        "east": { "uv": [0, 7.75, 0.75, 8], "texture": "#machine" },
+        "south": { "uv": [2, 7.75, 2.5, 8], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [0.75, 7.75, 1.5, 8], "texture": "#machine", "cullface": "west" }
+      }
+    },
+    {
+      "name": "back_motor_high_w_core", "from": [2, 13, 13], "to": [4, 14, 15.5],
+      "faces": {
+        "east": { "uv": [0.75, 7.75, 1.375, 8], "texture": "#machine" },
+        "south": { "uv": [2.5, 7.75, 3, 8], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_groove_e", "from": [11, 0, 13], "to": [12, 16, 15],
+      "faces": {
+        "south": { "uv": [2.25, 0, 2.5, 4], "texture": "#machine" },
+        "up": { "uv": [14.25, 7, 14.5, 7.5], "texture": "#machine", "cullface": "up" },
+        "down": { "uv": [14.25, 7, 14.5, 7.5], "texture": "#machine", "cullface": "down" }
+      }
+    },
+    {
+      "name": "back_motor_groove_low_e", "from": [12, 5, 13], "to": [15.5, 5.5, 15],
+      "faces": {
+        "east": { "uv": [1.5, 7.75, 2, 7.875], "texture": "#machine" },
+        "south": { "uv": [15, 7.5, 15.875, 7.625], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_groove_high_e", "from": [12, 10.5, 13], "to": [15.5, 11, 15],
+      "faces": {
+        "east": { "uv": [1.5, 7.75, 2, 7.875], "texture": "#machine" },
+        "south": { "uv": [15, 7.5, 15.875, 7.625], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_low_e_bottom", "from": [12, 0, 13], "to": [16, 2, 16],
+      "faces": {
+        "east": { "uv": [12.25, 7.02, 13, 7.5], "texture": "#machine", "cullface": "east" },
+        "south": { "uv": [9.5, 7.02, 10.5, 7.5], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [12.25, 7.02, 13, 7.5], "texture": "#machine" },
+        "up": { "uv": [12, 4, 13, 4.75], "texture": "#machine" },
+        "down": { "uv": [14, 4, 15, 4.75], "texture": "#machine", "cullface": "down" }
+      }
+    },
+    {
+      "name": "back_motor_low_e_top", "from": [12, 3, 13], "to": [16, 5, 16],
+      "faces": {
+        "east": { "uv": [13, 7.02, 13.75, 7.5], "texture": "#machine", "cullface": "east" },
+        "south": { "uv": [10.5, 7.02, 11.5, 7.5], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [13, 7.02, 13.75, 7.5], "texture": "#machine" },
+        "up": { "uv": [14, 4, 15, 4.75], "texture": "#machine" },
+        "down": { "uv": [12, 4, 13, 4.75], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_low_e_link", "from": [14, 2, 13], "to": [16, 3, 16],
+      "faces": {
+        "east": { "uv": [0.75, 7.75, 1.5, 8], "texture": "#machine", "cullface": "east" },
+        "south": { "uv": [3, 7.77, 3.5, 8], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [0, 7.75, 0.75, 8], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_low_e_core", "from": [12, 2, 13], "to": [14, 3, 15.5],
+      "faces": {
+        "south": { "uv": [3.5, 7.77, 4, 8], "texture": "#machine" },
+        "west": { "uv": [0.75, 7.75, 1.375, 8], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_mid_e_bottom", "from": [12, 5.5, 13], "to": [16, 7.5, 16],
+      "faces": {
+        "east": { "uv": [12.25, 7.02, 13, 7.5], "texture": "#machine", "cullface": "east" },
+        "south": { "uv": [9.5, 7.02, 10.5, 7.5], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [12.25, 7.02, 13, 7.5], "texture": "#machine" },
+        "up": { "uv": [12, 4, 13, 4.75], "texture": "#machine" },
+        "down": { "uv": [14, 4, 15, 4.75], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_mid_e_top", "from": [12, 8.5, 13], "to": [16, 10.5, 16],
+      "faces": {
+        "east": { "uv": [13, 7.02, 13.75, 7.5], "texture": "#machine", "cullface": "east" },
+        "south": { "uv": [10.5, 7.02, 11.5, 7.5], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [13, 7.02, 13.75, 7.5], "texture": "#machine" },
+        "up": { "uv": [14, 4, 15, 4.75], "texture": "#machine" },
+        "down": { "uv": [12, 4, 13, 4.75], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_mid_e_link", "from": [14, 7.5, 13], "to": [16, 8.5, 16],
+      "faces": {
+        "east": { "uv": [0.75, 7.75, 1.5, 8], "texture": "#machine", "cullface": "east" },
+        "south": { "uv": [3, 7.77, 3.5, 8], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [0, 7.75, 0.75, 8], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_mid_e_core", "from": [12, 7.5, 13], "to": [14, 8.5, 15.5],
+      "faces": {
+        "south": { "uv": [3.5, 7.77, 4, 8], "texture": "#machine" },
+        "west": { "uv": [0.75, 7.75, 1.375, 8], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_high_e_bottom", "from": [12, 11, 13], "to": [16, 13, 16],
+      "faces": {
+        "east": { "uv": [12.25, 7.02, 13, 7.5], "texture": "#machine", "cullface": "east" },
+        "south": { "uv": [9.5, 7.02, 10.5, 7.5], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [12.25, 7.02, 13, 7.5], "texture": "#machine" },
+        "up": { "uv": [12, 4, 13, 4.75], "texture": "#machine" },
+        "down": { "uv": [14, 4, 15, 4.75], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_high_e_top", "from": [12, 14, 13], "to": [16, 16, 16],
+      "faces": {
+        "east": { "uv": [13, 7.02, 13.75, 7.5], "texture": "#machine", "cullface": "east" },
+        "south": { "uv": [10.5, 7.02, 11.5, 7.5], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [13, 7.02, 13.75, 7.5], "texture": "#machine" },
+        "up": { "uv": [14, 4, 15, 4.75], "texture": "#machine", "cullface": "up" },
+        "down": { "uv": [12, 4, 13, 4.75], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_high_e_link", "from": [14, 13, 13], "to": [16, 14, 16],
+      "faces": {
+        "east": { "uv": [0.75, 7.75, 1.5, 8], "texture": "#machine", "cullface": "east" },
+        "south": { "uv": [3, 7.77, 3.5, 8], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [0, 7.75, 0.75, 8], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_motor_high_e_core", "from": [12, 13, 13], "to": [14, 14, 15.5],
+      "faces": {
+        "south": { "uv": [3.5, 7.77, 4, 8], "texture": "#machine" },
+        "west": { "uv": [0.75, 7.75, 1.375, 8], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "back_vent", "from": [5, 0, 13], "to": [11, 16, 16],
+      "faces": {
+        "east": { "uv": [1.5, 0, 2.25, 4], "texture": "#machine" },
+        "south": { "uv": [0, 0, 1.5, 4], "texture": "#machine", "cullface": "south" },
+        "west": { "uv": [1.5, 0, 2.25, 4], "texture": "#machine" },
+        "up": { "uv": [10.5, 4, 12, 4.75], "texture": "#machine", "cullface": "up" },
+        "down": { "uv": [10.5, 4, 12, 4.75], "texture": "#machine", "cullface": "down" }
+      }
+    },
+    {
+      "name": "input_tank_pillar_front", "from": [13, 2, 1], "to": [16, 14, 3],
+      "faces": {
+        "north": { "uv": [5, 0, 5.75, 3], "texture": "#machine" },
+        "east": { "uv": [5.75, 0, 6.25, 3], "texture": "#machine", "cullface": "east" },
+        "west": { "uv": [5.75, 0, 6.25, 3], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "input_tank_frame_bottom", "from": [13, 2, 3], "to": [16, 3, 13],
+      "faces": {
+        "east": { "uv": [0, 7.5, 2.5, 7.75], "texture": "#machine", "cullface": "east" },
+        "up": { "uv": [4, 4, 4.75, 6.5], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "input_tank_frame_top", "from": [13, 13, 3], "to": [16, 14, 13],
+      "faces": {
+        "east": { "uv": [2.5, 7.5, 5, 7.75], "texture": "#machine", "cullface": "east" },
+        "down": { "uv": [4, 4, 4.75, 6.5], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "input_tank_post_front", "from": [13, 3, 3], "to": [16, 13, 4],
+      "faces": {
+        "east": { "uv": [4.75, 4, 5, 6.5], "texture": "#machine", "cullface": "east" },
+        "south": { "uv": [4, 4, 4.75, 6.5], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "input_tank_post_back", "from": [13, 3, 12], "to": [16, 13, 13],
+      "faces": {
+        "north": { "uv": [4, 4, 4.75, 6.5], "texture": "#machine" },
+        "east": { "uv": [5, 4, 5.25, 6.5], "texture": "#machine", "cullface": "east" },
+        "south": { "uv": [4, 4, 4.75, 6.5], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "input_tank_tank_wall", "from": [12.75, 3, 4], "to": [13, 13, 12],
+      "faces": {
+        "east": { "uv": [0, 4, 2, 6.5], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "product_tank_pillar_front", "from": [0, 2, 1], "to": [3, 14, 3],
+      "faces": {
+        "north": { "uv": [5, 0, 5.75, 3], "texture": "#machine" },
+        "east": { "uv": [5.75, 0, 6.25, 3], "texture": "#machine" },
+        "west": { "uv": [5.75, 0, 6.25, 3], "texture": "#machine", "cullface": "west" }
+      }
+    },
+    {
+      "name": "product_tank_frame_bottom", "from": [0, 2, 3], "to": [3, 3, 13],
+      "faces": {
+        "west": { "uv": [5, 7.5, 7.5, 7.75], "texture": "#machine", "cullface": "west" },
+        "up": { "uv": [4, 4, 4.75, 6.5], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "product_tank_frame_top", "from": [0, 13, 3], "to": [3, 14, 13],
+      "faces": {
+        "west": { "uv": [7.5, 7.5, 10, 7.75], "texture": "#machine", "cullface": "west" },
+        "down": { "uv": [4, 4, 4.75, 6.5], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "product_tank_post_front", "from": [0, 3, 3], "to": [3, 13, 4],
+      "faces": {
+        "south": { "uv": [4, 4, 4.75, 6.5], "texture": "#machine" },
+        "west": { "uv": [5.25, 4, 5.5, 6.5], "texture": "#machine", "cullface": "west" }
+      }
+    },
+    {
+      "name": "product_tank_post_back", "from": [0, 3, 12], "to": [3, 13, 13],
+      "faces": {
+        "north": { "uv": [4, 4, 4.75, 6.5], "texture": "#machine" },
+        "south": { "uv": [4, 4, 4.75, 6.5], "texture": "#machine" },
+        "west": { "uv": [5.5, 4, 5.75, 6.5], "texture": "#machine", "cullface": "west" }
+      }
+    },
+    {
+      "name": "product_tank_tank_wall", "from": [3, 3, 4], "to": [3.25, 13, 12],
+      "faces": {
+        "west": { "uv": [0, 4, 2, 6.5], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "front_core", "from": [3, 2, 3], "to": [13, 14, 13],
+      "faces": {
+        "north": { "uv": [2.5, 0, 5, 3], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "front_frame_top", "from": [3, 13, 1], "to": [13, 14, 3],
+      "faces": {
+        "north": { "uv": [10, 7.5, 12.5, 7.75], "texture": "#machine" },
+        "down": { "uv": [0, 7, 2.5, 7.5], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "front_frame_bottom", "from": [3, 2, 1], "to": [13, 3, 3],
+      "faces": {
+        "north": { "uv": [10, 7.5, 12.5, 7.75], "texture": "#machine" },
+        "up": { "uv": [0, 7, 2.5, 7.5], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "front_bezel_left", "from": [3, 5, 1.25], "to": [3.5, 12.5, 3],
+      "faces": {
+        "north": { "uv": [6.25, 4, 6.375, 5.875], "texture": "#machine" },
+        "east": { "uv": [5.75, 4, 6.1875, 5.875], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "front_bezel_right", "from": [12.5, 5, 1.25], "to": [13, 12.5, 3],
+      "faces": {
+        "north": { "uv": [6.25, 4, 6.375, 5.875], "texture": "#machine" },
+        "west": { "uv": [5.75, 4, 6.1875, 5.875], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "front_bezel_top", "from": [3, 12.5, 1.25], "to": [13, 13, 3],
+      "faces": {
+        "north": { "uv": [12.5, 7.5, 15, 7.625], "texture": "#machine" },
+        "down": { "uv": [2.5, 7, 5, 7.4375], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "front_control_strip", "from": [3, 3, 1], "to": [13, 5, 3],
+      "faces": {
+        "north": { "uv": [5, 7, 7.5, 7.5], "texture": "#machine" },
+        "up": { "uv": [2.5, 7, 5, 7.48], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "front_button_0", "from": [8.25, 3.5, 0.5], "to": [9.25, 4.5, 1],
+      "faces": {
+        "north": { "uv": [4.25, 7.75, 4.5, 8], "texture": "#machine" },
+        "east": { "uv": [4.25, 7.75, 4.375, 8], "texture": "#machine" },
+        "west": { "uv": [4.25, 7.75, 4.375, 8], "texture": "#machine" },
+        "up": { "uv": [4.25, 7.75, 4.5, 7.875], "texture": "#machine" },
+        "down": { "uv": [4.25, 7.75, 4.5, 7.875], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "front_button_1", "from": [9.75, 3.5, 0.5], "to": [10.75, 4.5, 1],
+      "faces": {
+        "north": { "uv": [4.25, 7.75, 4.5, 8], "texture": "#machine" },
+        "east": { "uv": [4.25, 7.75, 4.375, 8], "texture": "#machine" },
+        "west": { "uv": [4.25, 7.75, 4.375, 8], "texture": "#machine" },
+        "up": { "uv": [4.25, 7.75, 4.5, 7.875], "texture": "#machine" },
+        "down": { "uv": [4.25, 7.75, 4.5, 7.875], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "front_button_2", "from": [11.25, 3.5, 0.5], "to": [12.25, 4.5, 1],
+      "faces": {
+        "north": { "uv": [4.25, 7.75, 4.5, 8], "texture": "#machine" },
+        "east": { "uv": [4.25, 7.75, 4.375, 8], "texture": "#machine" },
+        "west": { "uv": [4.25, 7.75, 4.375, 8], "texture": "#machine" },
+        "up": { "uv": [4.25, 7.75, 4.5, 7.875], "texture": "#machine" },
+        "down": { "uv": [4.25, 7.75, 4.5, 7.875], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "front_bolt_0_2.25", "from": [3.25, 2.25, 0.75], "to": [3.75, 2.75, 1],
+      "faces": {
+        "north": { "uv": [4.52, 7.75, 4.625, 7.875], "texture": "#machine" },
+        "east": { "uv": [4.52, 7.75, 4.5625, 7.875], "texture": "#machine" },
+        "west": { "uv": [4.52, 7.75, 4.5625, 7.875], "texture": "#machine" },
+        "up": { "uv": [4.52, 7.75, 4.625, 7.8125], "texture": "#machine" },
+        "down": { "uv": [4.52, 7.75, 4.625, 7.8125], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "front_bolt_0_13.25", "from": [3.25, 13.25, 0.75], "to": [3.75, 13.75, 1],
+      "faces": {
+        "north": { "uv": [4.52, 7.75, 4.625, 7.875], "texture": "#machine" },
+        "east": { "uv": [4.52, 7.75, 4.5625, 7.875], "texture": "#machine" },
+        "west": { "uv": [4.52, 7.75, 4.5625, 7.875], "texture": "#machine" },
+        "up": { "uv": [4.52, 7.75, 4.625, 7.8125], "texture": "#machine" },
+        "down": { "uv": [4.52, 7.75, 4.625, 7.8125], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "front_bolt_1_2.25", "from": [12.25, 2.25, 0.75], "to": [12.75, 2.75, 1],
+      "faces": {
+        "north": { "uv": [4.52, 7.75, 4.625, 7.875], "texture": "#machine" },
+        "east": { "uv": [4.52, 7.75, 4.5625, 7.875], "texture": "#machine" },
+        "west": { "uv": [4.52, 7.75, 4.5625, 7.875], "texture": "#machine" },
+        "up": { "uv": [4.52, 7.75, 4.625, 7.8125], "texture": "#machine" },
+        "down": { "uv": [4.52, 7.75, 4.625, 7.8125], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "front_bolt_1_13.25", "from": [12.25, 13.25, 0.75], "to": [12.75, 13.75, 1],
+      "faces": {
+        "north": { "uv": [4.52, 7.75, 4.625, 7.875], "texture": "#machine" },
+        "east": { "uv": [4.52, 7.75, 4.5625, 7.875], "texture": "#machine" },
+        "west": { "uv": [4.52, 7.75, 4.5625, 7.875], "texture": "#machine" },
+        "up": { "uv": [4.52, 7.75, 4.625, 7.8125], "texture": "#machine" },
+        "down": { "uv": [4.52, 7.75, 4.625, 7.8125], "texture": "#machine" }
+      }
+    },
+    {
+      "name": "screen_off", "from": [3.5, 5, 1.75], "to": [12.5, 12.5, 2],
+      "faces": {
+        "north": { "uv": [0, 0, 9, 7.5], "texture": "#screen" }
+      }
+    },
+    {
+      "name": "led_off", "from": [4.1, 3.6, 0.6], "to": [4.9, 4.4, 1],
+      "faces": {
+        "north": { "uv": [0, 8, 0.5, 8.5], "texture": "#screen" },
+        "east": { "uv": [0, 8, 0.5, 8.5], "texture": "#screen" },
+        "west": { "uv": [0, 8, 0.5, 8.5], "texture": "#screen" },
+        "up": { "uv": [0, 8, 0.5, 8.5], "texture": "#screen" },
+        "down": { "uv": [0, 8, 0.5, 8.5], "texture": "#screen" }
+      }
+    }
+  ]
 }

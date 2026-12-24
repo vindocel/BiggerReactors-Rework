@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 //? if =26.1.2 || =26.3 {
@@ -57,6 +58,8 @@ import biggerreactorsrework.BiggerReactors;
 //?}
 import biggerreactorsrework.Config;
 import biggerreactorsrework.api.WorkHandler;
+import biggerreactorsrework.audio.MachineAudio;
+import biggerreactorsrework.audio.MachineAudioState;
 import biggerreactorsrework.machine.blocks.IndustrialProcessor;
 import biggerreactorsrework.machine.containers.IndustrialProcessorContainer;
 import biggerreactorsrework.machine.side.RelativeFace;
@@ -65,6 +68,8 @@ import biggerreactorsrework.machine.side.SideRoute;
 import biggerreactorsrework.machine.side.SideRules;
 import biggerreactorsrework.machine.side.Transmission;
 import biggerreactorsrework.machine.state.IndustrialProcessorState;
+import biggerreactorsrework.machine.state.ProcessorDisplay;
+import biggerreactorsrework.machine.state.SmoothedLevel;
 import biggerreactorsrework.machine.tiles.impl.IndustrialProcessorItemHandler;
 import biggerreactorsrework.items.ingots.BlutoniumIngot;
 import biggerreactorsrework.core.client.gui.api.IHasUpdatableState;
@@ -78,8 +83,8 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 /**
- * Turns 2 cyanite ingots into 1 blutonium ingot, using water and energy while it works.
- * Each face is configured per material (items, water, energy) and can pull and push items and water by itself.
+ * Runs one processing recipe at a time, turning an input item and a liquid into an item or a liquid, using energy.
+ * Each face is configured per material (items, liquids, energy) and can pull and push items and liquids by itself.
  */
 // Modified 2026-10-27: industrial processing with independent item/fluid products and legacy saves.
 public class IndustrialProcessorTile extends BlockEntity implements MenuProvider, IHasUpdatableState<IndustrialProcessorState>, biggerreactorsrework.core.transfer.TransferSnapshots {
@@ -89,8 +94,8 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
 /*import javax.annotation.Nullable;
 
 /^*
- * Turns 2 cyanite ingots into 1 blutonium ingot, using water and energy while it works.
- * Each face is configured per material (items, water, energy) and can pull and push items and water by itself.
+ * Runs one processing recipe at a time, turning an input item and a liquid into an item or a liquid, using energy.
+ * Each face is configured per material (items, liquids, energy) and can pull and push items and liquids by itself.
  ^/
 // Modified 2026-10-27: industrial processing with independent item/fluid products and legacy saves.
 public class IndustrialProcessorTile extends BlockEntity implements MenuProvider, IHasUpdatableState<IndustrialProcessorState> {
@@ -98,7 +103,7 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
     @RegisterTile("industrial_processor")
 */
 //?}
-    public static final BlockEntityType.BlockEntitySupplier<IndustrialProcessorTile> SUPPLIER = new RegisterTile.Producer<>(IndustrialProcessorTile::new);
+    public static final RegisterTile.Producer<IndustrialProcessorTile> SUPPLIER = new RegisterTile.Producer<>(IndustrialProcessorTile::new);
 
 //? if =26.1.2 || =26.3 {
     @RegisterCapability
@@ -155,14 +160,14 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
 //? if =26.1.2 || =26.3 {
     };
     /**
-     * View of the water tank for water input sides: it only fills.
+     * View of the input tank for liquid input sides: it only fills.
      */
     private final FluidTanks waterInput = new FluidTanks() {
         @Override
 //?} else if =1.21.1 {
 /*    };
     /^*
-     * View of the water tank for water input sides: it only fills.
+     * View of the input tank for liquid input sides: it only fills.
      ^/
     private final IFluidHandler waterInput = new IFluidHandler() {
         @Override
@@ -211,8 +216,8 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
 //? if =26.1.2 || =26.3 {
     private final SideConfiguration sides = new SideConfiguration(SideRules.INDUSTRIAL_PROCESSOR);
     /**
-     * Automation: pull cyanite from item input sides, push blutonium through item output sides, pull water from water
-     * input sides.
+     * Automation: pull items from item input sides, push products through item output sides, pull liquid from
+     * liquid input sides.
      */
     private final SimpleTank outputTank = new SimpleTank(Config.CONFIG.IndustrialProcessor.WaterTankCapacity) {
         @Override protected void onContentsChanged() { IndustrialProcessorTile.this.setChanged(); }
@@ -224,8 +229,8 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
 //?} else if =1.21.1 {
 /*    private final SideConfiguration sides = new SideConfiguration(SideRules.INDUSTRIAL_PROCESSOR);
     /^*
-     * Automation: pull cyanite from item input sides, push blutonium through item output sides, pull water from water
-     * input sides.
+     * Automation: pull items from item input sides, push products through item output sides, pull liquid from
+     * liquid input sides.
      ^/
     private final FluidTank outputTank = new FluidTank(Config.CONFIG.IndustrialProcessor.WaterTankCapacity) {
         @Override protected void onContentsChanged() { IndustrialProcessorTile.this.setChanged(); }
@@ -242,6 +247,26 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
             public int fill(FluidStack stack,FluidAction action){return input?fluidTank.fill(stack,action):0;}
             public FluidStack drain(FluidStack stack,FluidAction action){return output?outputTank.drain(stack,action):FluidStack.EMPTY;}
             public FluidStack drain(int amount,FluidAction action){return output?outputTank.drain(amount,action):FluidStack.EMPTY;}
+        };
+    }
+    // Added 2026-12-23: the side walls work like tanks for a container in hand; pipes keep the side routes.
+//? if =26.1.2 || =26.3 {
+    private final FluidTanks inputWall = tankWall(fluidTank, true), outputWall = tankWall(outputTank, false);
+    private FluidTanks tankWall(SimpleTank tank, boolean fills) {
+        return new FluidTanks() {
+//?} else if =1.21.1 {
+/*    private final IFluidHandler inputWall = tankWall(fluidTank, true), outputWall = tankWall(outputTank, false);
+    private IFluidHandler tankWall(FluidTank tank, boolean fills) {
+        return new IFluidHandler() {
+*/
+//?}
+            public int getTanks(){return 1;}
+            public FluidStack getFluidInTank(int index){return tank.getFluid().copy();}
+            public int getTankCapacity(int index){return tank.getCapacity();}
+            public boolean isFluidValid(int index,FluidStack stack){return fills && tank.isFluidValid(stack);}
+            public int fill(FluidStack stack,FluidAction action){return fills?tank.fill(stack,action):0;}
+            public FluidStack drain(FluidStack stack,FluidAction action){return tank.drain(stack,action);}
+            public FluidStack drain(int amount,FluidAction action){return tank.drain(amount,action);}
         };
     }
     private boolean autoInput = false;
@@ -358,7 +383,7 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
     }
 
     /**
-     * Water input on the configured faces; the {@code null} side sees the tank.
+     * Liquid input on the configured faces; the {@code null} side sees the tank.
      */
 //? if =26.1.2 || =26.3 {
     @Nullable
@@ -498,7 +523,7 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
 //?}
 
     /**
-     * Pulls cyanite from the blocks on the item input sides.
+     * Pulls input items from the blocks on the item input sides.
      */
     private void autoInputCycle() {
         for (RelativeFace face : RelativeFace.VALUES) {
@@ -532,7 +557,7 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
     }
 
     /**
-     * Pushes blutonium into the blocks on the item output sides.
+     * Pushes item products into the blocks on the item output sides.
      */
     private void pushItemOutput() {
         for (RelativeFace face : RelativeFace.VALUES) {
@@ -643,12 +668,13 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
     }
 
     /**
-     * Handle right-clicks holding the debug tool or a water bucket.
+     * Handle right-clicks holding the debug tool or a fluid container: the side walls fill and empty their own tank,
+     * the other faces take a water bucket into the input tank.
      *
      * @return {@link InteractionResult#PASS_TO_DEFAULT_BLOCK_INTERACTION} for other items, so the screen opens.
      */
     @Nonnull
-    public InteractionResult onItemUse(ItemStack stack, Level level, Player player, InteractionHand hand) {
+    public InteractionResult onItemUse(ItemStack stack, Level level, Player player, InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
         // Print tile data.
         if (stack.is(DebugTool.INSTANCE)) {
             if (!level.isClientSide()) {
@@ -657,12 +683,13 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
 /*    }
 
     /^*
-     * Handle right-clicks holding the debug tool or a water bucket.
+     * Handle right-clicks holding the debug tool or a fluid container: the side walls fill and empty their own tank,
+     * the other faces take a water bucket into the input tank.
      *
      * @return {@link ItemInteractionResult#PASS_TO_DEFAULT_BLOCK_INTERACTION} for other items, so the screen opens.
      ^/
     @Nonnull
-    public ItemInteractionResult onItemUse(ItemStack stack, Level level, Player player, InteractionHand hand) {
+    public ItemInteractionResult onItemUse(ItemStack stack, Level level, Player player, InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
         // Print tile data.
         if (stack.is(DebugTool.INSTANCE)) {
             if (!level.isClientSide) {
@@ -682,14 +709,25 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
 */
 //?}
 
-        // Do water bucket check.
+        RelativeFace face = RelativeFace.of(this.facing(), hit.getDirection());
 //? if =26.1.2 || =26.3 {
+        if (face == RelativeFace.LEFT || face == RelativeFace.RIGHT) {
+            var wall = biggerreactorsrework.core.transfer.Transfer.exposeFluids(face == RelativeFace.LEFT ? inputWall : outputWall, this);
+            var used = biggerreactorsrework.core.fluids.FluidPortInteraction.use(level, this.worldPosition, player, hand, hit, wall);
+            if (used != InteractionResult.PASS) return used;
+        }
         if (stack.is(Items.WATER_BUCKET)) {
             if (!level.isClientSide() && this.fluidTank.getSpace() >= 1000) {
                 this.fluidTank.fill(new FluidStack(Fluids.WATER, 1000), FluidTanks.FluidAction.EXECUTE);
                 if (!player.hasInfiniteMaterials()) {
 //?} else if =1.21.1 {
-/*        if (stack.is(Items.WATER_BUCKET)) {
+/*        if (face == RelativeFace.LEFT || face == RelativeFace.RIGHT) {
+            var used = biggerreactorsrework.core.fluids.FluidPortInteraction.use(level, this.worldPosition, player, hand, hit,
+                    face == RelativeFace.LEFT ? inputWall : outputWall);
+            if (used == net.minecraft.world.InteractionResult.SUCCESS) return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            if (used == net.minecraft.world.InteractionResult.CONSUME) return ItemInteractionResult.CONSUME;
+        }
+        if (stack.is(Items.WATER_BUCKET)) {
             if (!level.isClientSide && this.fluidTank.getSpace() >= 1000) {
                 this.fluidTank.fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE);
                 if (!player.hasInfiniteMaterials()) {
@@ -1075,6 +1113,7 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
 //?}
                 if (reprocessedCyanite) advancements.report(level, new net.minecraft.world.phys.AABB(getBlockPos()), "cyanite_reprocessed");
                 workHandler.clear();
+                workCompleted = true;
                 itemPresentLastTick = itemHandler.getStackInSlot(IndustrialProcessorItemHandler.INPUT_SLOT_INDEX).copy();
             }
         }
@@ -1103,7 +1142,112 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
 
         // Update the current machine state.
         this.updateState();
+        this.updateDisplay(isActive);
     }
+
+    // Added 2026-12-23: the block shows its stocks and condition to every client that sees it.
+    private static final int DISPLAY_INTERVAL = 5;
+    private ProcessorDisplay display = ProcessorDisplay.EMPTY;
+    private int displayCooldown;
+    private boolean workCompleted;
+    /** Client only: levels eased by the renderer. */
+    public final SmoothedLevel shownInput = new SmoothedLevel(), shownOutput = new SmoothedLevel();
+
+    public ProcessorDisplay display() {
+        return display;
+    }
+
+    public MachineAudioState machineAudio() {
+        return new MachineAudioState(MachineAudioState.PROCESSOR, worldPosition, worldPosition, display.status() == ProcessorDisplay.Status.WORKING, 0);
+    }
+
+    private void updateDisplay(boolean active) {
+        // The last item is done: show it at once, so the arrow never starts a process that does not exist.
+        boolean stopped = workCompleted && !active;
+        if (!active || workHandler.getProgress() > 0) workCompleted = false;
+        if (--displayCooldown > 0 && !stopped) return;
+        displayCooldown = DISPLAY_INTERVAL;
+        var next = createDisplay(active);
+        if (next.equals(display)) return;
+        display = next;
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
+    }
+
+    private ProcessorDisplay createDisplay(boolean active) {
+        ItemStack input = itemHandler.getStackInSlot(IndustrialProcessorItemHandler.INPUT_SLOT_INDEX);
+        ItemStack output = itemHandler.getStackInSlot(IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX);
+        var status = active ? ProcessorDisplay.Status.WORKING
+                : energyStorage.getEnergyStored() <= 0 ? ProcessorDisplay.Status.OFF : ProcessorDisplay.Status.of(processorState.condition);
+        var selected = selectRecipe(input);
+        var recipe = selected != null ? selected.value() : matchingRecipes(input).map(RecipeHolder::value).findFirst().orElse(null);
+
+        boolean fluidProduct = recipe != null ? recipe.producesFluid() : !outputTank.isEmpty();
+        String product;
+        int productLevel;
+        if (fluidProduct) {
+            product = id(outputTank.isEmpty() ? recipe.fluidResult() : outputTank.getFluid());
+            productLevel = ProcessorDisplay.level(outputTank.getFluidAmount(), outputTank.getCapacity());
+        } else {
+            product = id(output.isEmpty() && recipe != null ? recipe.result() : output);
+            productLevel = ProcessorDisplay.level(output.getCount(), output.getMaxStackSize());
+        }
+        int duration = status == ProcessorDisplay.Status.WORKING ? workHandler.getGoal() : 0;
+        return new ProcessorDisplay(status,
+                id(fluidTank.getFluid()), ProcessorDisplay.level(fluidTank.getFluidAmount(), fluidTank.getCapacity()),
+                id(outputTank.getFluid()), ProcessorDisplay.level(outputTank.getFluidAmount(), outputTank.getCapacity()),
+                id(input), ProcessorDisplay.level(input.getCount(), input.getMaxStackSize()), product, productLevel,
+                status == ProcessorDisplay.Status.NO_FLUID && recipe != null ? BuiltInRegistries.FLUID.getKey(recipe.fluid()).toString() : "",
+                duration, ProcessorDisplay.phase(level.getGameTime(), workHandler.getProgress(), duration));
+    }
+
+    private static String id(ItemStack stack) {
+        return stack.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+    }
+
+    private static String id(FluidStack stack) {
+        return stack.isEmpty() ? "" : BuiltInRegistries.FLUID.getKey(stack.getFluid()).toString();
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        var tag = super.getUpdateTag(registries);
+        tag.put("display", ProcessorDisplay.Tags.save(display));
+        return tag;
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    private void readDisplay(CompoundTag tag) {
+        display = ProcessorDisplay.Tags.load(tag);
+        if (level != null) MachineAudio.clientUpdate.accept(this);
+    }
+
+    // Only the display travels here: the open screen keeps its own synchronized state.
+//? if =26.1.2 || =26.3 {
+    @Override
+    public void handleUpdateTag(net.minecraft.world.level.storage.ValueInput input) {
+        readDisplay(biggerreactorsrework.core.transfer.TagValues.read(input).getCompoundOrEmpty("display"));
+    }
+
+    @Override
+    public void onDataPacket(net.minecraft.network.Connection connection, net.minecraft.world.level.storage.ValueInput input) {
+        handleUpdateTag(input);
+    }
+//?} else if =1.21.1 {
+/*    @Override
+    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+        readDisplay(tag.getCompound("display"));
+    }
+
+    @Override
+    public void onDataPacket(net.minecraft.network.Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
+        handleUpdateTag(packet.getTag(), registries);
+    }
+*/
+//?}
 
     public IndustrialProcessorItemHandler getItemHandler() {
         return this.itemHandler;

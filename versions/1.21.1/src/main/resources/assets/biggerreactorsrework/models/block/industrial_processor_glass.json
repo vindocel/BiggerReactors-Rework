@@ -1,0 +1,22 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "particle": "biggerreactorsrework:block/reactor/casing/disassembled",
+    "glass": "biggerreactorsrework:block/industrial_processor/glass"
+  },
+  "elements": [
+    {
+      "name": "input_tank_glass", "from": [15.25, 3, 4], "to": [15.5, 13, 12],
+      "faces": {
+        "east": { "uv": [0, 0, 8, 10], "texture": "#glass" }
+      }
+    },
+    {
+      "name": "product_tank_glass", "from": [0.5, 3, 4], "to": [0.75, 13, 12],
+      "faces": {
+        "west": { "uv": [0, 0, 8, 10], "texture": "#glass" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "biggerreactorsrework:block/reactor/casing/disassembled"
+  },
+  "children": {
+    "body": {
+      "parent": "biggerreactorsrework:block/industrial_processor"
+    },
+    "glass": {
+      "parent": "biggerreactorsrework:block/industrial_processor_glass"
+    }
+  }
+}

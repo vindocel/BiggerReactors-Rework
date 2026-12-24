@@ -127,4 +127,27 @@ public final class MachineLightingGameTests {
             .thenWaitUntil(()->h.assertTrue(h.getLevel().getBrightness(net.minecraft.world.level.LightLayer.BLOCK,pos)==0,"long batch left stale light: "+h.getLevel().getBrightness(net.minecraft.world.level.LightLayer.BLOCK,pos)))
             .thenSucceed();
     }
+
+    /** Added 2026-12-24: the terminal still lights the space in front and stops when disassembled; its own faces are checked in the client. */
+    @GameTest(template="empty_7x7x7",timeoutTicks=200)
+    public static void terminalLightsTheRoomButNotItsOwnFaces(GameTestHelper h) {
+        GuideStructures.exchanger().parts().forEach((pos, state) -> h.setBlock(pos.offset(1, 0, 1), state));
+        var terminal = new BlockPos(2, 1, 1);
+        var casing = new BlockPos(1, 1, 1);
+        h.startSequence().thenWaitUntil(() -> {
+            var level = h.getLevel();
+            var pos = h.absolutePos(terminal);
+            var state = level.getBlockState(pos);
+            h.assertTrue(state.getValue(ASSEMBLED), "exchanger not assembled");
+            var front = pos.north();
+            h.assertTrue(state.getLightEmission(level, pos) == 7, "terminal does not emit at its own position");
+            // Neighbouring tests may add light of their own, so only the terminal's share is checked.
+            h.assertTrue(level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, front) >= 6, "space in front has block light " + level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, front));
+        }).thenExecute(() -> h.setBlock(casing, Blocks.AIR))
+                .thenWaitUntil(() -> {
+                    var pos = h.absolutePos(terminal);
+                    h.assertTrue(h.getLevel().getBlockState(pos).getLightEmission(h.getLevel(), pos) == 0, "disassembled terminal still emits");
+                })
+                .thenSucceed();
+    }
 }

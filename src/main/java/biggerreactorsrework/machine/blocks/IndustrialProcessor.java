@@ -24,6 +24,7 @@ import net.minecraft.world.entity.player.Player;
 //?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -84,6 +85,8 @@ public class IndustrialProcessor extends Block implements EntityBlock {
 */
 //?}
                 .sound(SoundType.STONE)
+                // Modified 2026-12-23: the model has glass tanks and recessed parts.
+                .noOcclusion()
                 .destroyTime(1.0F)
 //? if =26.1.2 || =26.3 {
                 .explosionResistance(1.0F)
@@ -97,6 +100,11 @@ public class IndustrialProcessor extends Block implements EntityBlock {
 //?}
                 .setValue(FACING, Direction.NORTH)
                 .setValue(ENABLED, Boolean.FALSE));
+    }
+
+    @Override
+    public float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        return 1.0F;
     }
 
     @Nullable
@@ -157,7 +165,7 @@ public class IndustrialProcessor extends Block implements EntityBlock {
         if (level.getBlockEntity(pos) instanceof IndustrialProcessorTile tile) {
 */
 //?}
-            return tile.onItemUse(stack, level, player, hand);
+            return tile.onItemUse(stack, level, player, hand, hitResult);
 //? if =26.1.2 || =26.3 {
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;

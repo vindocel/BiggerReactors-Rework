@@ -1,0 +1,6 @@
+{
+  "parent": "biggerreactorsrework:block/turbine/terminal/active",
+  "textures": {
+    "frame": "biggerreactorsrework:block/turbine/terminal/frame_joined_vertical"
+  }
+}

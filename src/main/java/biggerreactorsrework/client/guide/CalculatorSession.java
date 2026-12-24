@@ -3,6 +3,7 @@ package biggerreactorsrework.client.guide;
 import biggerreactorsrework.calculator.CalculationResult;
 import biggerreactorsrework.client.calculator.CalculatorClient;
 import net.minecraft.client.gui.components.EditBox;
+import steelframe.api.guide.GuideStructure;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -31,7 +32,7 @@ final class CalculatorSession {
     static boolean layout;
     /** Machine index in the layout view; -1 for the whole plant. */
     static int machine = -1;
-    static final Map<String, GuideMultiblock.Spread> PREVIEWS = new HashMap<>();
+    static final Map<String, GuideStructure> PREVIEWS = new HashMap<>();
 
     private CalculatorSession() { }
 
@@ -68,5 +69,6 @@ final class CalculatorSession {
         layout = false;
         machine = -1;
         PREVIEWS.clear();
+        MachineStructures.forgetPlants();
     }
 }

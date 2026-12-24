@@ -133,15 +133,15 @@ final class CalculatorReport {
     }
 
     private static void body(List<Line> out, Component text) {
-        out.add(new Line(text, GuideElements.BODY, false));
+        out.add(new Line(text, GuideArt.BODY, false));
     }
 
     private static void heading(List<Line> out, Component text) {
-        out.add(new Line(text, GuideElements.HEADING, true));
+        out.add(new Line(text, GuideArt.HEADING, true));
     }
 
     private static void muted(List<Line> out, Component text) {
-        out.add(new Line(text, GuideElements.MUTED, false));
+        out.add(new Line(text, GuideArt.MUTED, false));
     }
 
     static void conditions(List<Line> out, Route route) {

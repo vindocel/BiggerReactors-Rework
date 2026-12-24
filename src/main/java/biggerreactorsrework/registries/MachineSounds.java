@@ -23,6 +23,7 @@ public final class MachineSounds {
     public static final Supplier<SoundEvent> TURBINE_LOW = sound("machine.turbine.low_loop");
     public static final Supplier<SoundEvent> TURBINE_MID = sound("machine.turbine.mid_loop");
     public static final Supplier<SoundEvent> TURBINE_HIGH = sound("machine.turbine.high_loop");
+    public static final Supplier<SoundEvent> INDUSTRIAL_PROCESSOR = sound("machine.industrial_processor.loop");
 //? if =26.1.2 || =26.3 {
     private static Supplier<SoundEvent> sound(String id) {
         return EVENTS.register(id, () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(BiggerReactors.modid, id)));

@@ -1,7 +1,9 @@
 package biggerreactorsrework.client.deps.jei;
 
+import biggerreactorsrework.client.deps.RecipeViewerData;
 import biggerreactorsrework.client.deps.RecipeViewerData.Cyanite;
 import biggerreactorsrework.client.deps.RecipeViewers;
+import biggerreactorsrework.client.screen.MachineArt;
 import biggerreactorsrework.machine.blocks.IndustrialProcessor;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -34,15 +36,15 @@ public class IndustrialProcessingCategory implements IRecipeCategory<IndustrialP
     // Modified 2026-10-27: retain JEI ingredient semantics while using the machine's gauge art.
     private static final mezz.jei.api.ingredients.IIngredientRenderer<net.neoforged.neoforge.fluids.FluidStack> TANK_RENDERER =
             new mezz.jei.api.ingredients.IIngredientRenderer<>() {
-                @Override public int getWidth() { return biggerreactorsrework.client.GaugeBar.WIDTH; }
+                @Override public int getWidth() { return MachineArt.GAUGE_WIDTH; }
 //? if =26.1.2 || =26.3 {
-                @Override public int getHeight() { return biggerreactorsrework.client.GaugeBar.HEIGHT; }
+                @Override public int getHeight() { return MachineArt.GAUGE_HEIGHT; }
                 @Override public void render(GuiGraphicsExtractor g, net.neoforged.neoforge.fluids.FluidStack fluid) {
-                    biggerreactorsrework.client.GaugeBar.drawFluid(g,0,0,fluid.getAmount(),Math.max(1,fluid.getAmount()),fluid);
+                    Cyanite.drawTank(RecipeViewerData.canvas(g, false), 0, 0, fluid);
 //?} else if =1.21.1 {
-/*                @Override public int getHeight() { return biggerreactorsrework.client.GaugeBar.HEIGHT; }
+/*                @Override public int getHeight() { return MachineArt.GAUGE_HEIGHT; }
                 @Override public void render(GuiGraphics g, net.neoforged.neoforge.fluids.FluidStack fluid) {
-                    biggerreactorsrework.client.GaugeBar.drawFluid(g,0,0,fluid.getAmount(),Math.max(1,fluid.getAmount()),fluid);
+                    Cyanite.drawTank(RecipeViewerData.canvas(g, false), 0, 0, fluid);
 */
 //?}
                 }
@@ -109,11 +111,11 @@ public class IndustrialProcessingCategory implements IRecipeCategory<IndustrialP
 //? if =26.1.2 || =26.3 {
     @Override
     public void draw(Recipe recipe, IRecipeSlotsView view, GuiGraphicsExtractor g, double mouseX, double mouseY) {
-        Cyanite.draw(g, recipe.value());
+        Cyanite.draw(RecipeViewerData.canvas(g, false), recipe.value());
 //?} else if =1.21.1 {
 /*    @Override
     public void draw(Recipe recipe, IRecipeSlotsView view, GuiGraphics g, double mouseX, double mouseY) {
-        Cyanite.draw(g, recipe.value());
+        Cyanite.draw(RecipeViewerData.canvas(g, false), recipe.value());
 */
 //?}
     }

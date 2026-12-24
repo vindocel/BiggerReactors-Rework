@@ -51,17 +51,27 @@ public class IndustrialProcessorContainer extends AbstractContainerMenu implemen
         if (this.tileEntity != null) {
             ItemSlots handler = tileEntity.getItemHandler();
             // Add input slot.
-            this.addSlot(new SlotsSlot(handler, IndustrialProcessorItemHandler.INPUT_SLOT_INDEX, 56, 56));
+            this.addSlot(new SlotsSlot(handler, IndustrialProcessorItemHandler.INPUT_SLOT_INDEX, 56, 52));
             // Add output slot.
-            this.addSlot(new SlotsSlot(handler, IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX, 116, 56));
+            this.addSlot(new SlotsSlot(handler, IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX, 116, 52) {
+                @Override
+                public boolean mayPlace(@Nonnull ItemStack stack) {
+                    return false;
+                }
+            });
         }
 //?} else if =1.21.1 {
 /*        if (this.tileEntity != null) {
             IItemHandler handler = tileEntity.getItemHandler();
             // Add input slot.
-            this.addSlot(new SlotItemHandler(handler, IndustrialProcessorItemHandler.INPUT_SLOT_INDEX, 56, 56));
+            this.addSlot(new SlotItemHandler(handler, IndustrialProcessorItemHandler.INPUT_SLOT_INDEX, 56, 52));
             // Add output slot.
-            this.addSlot(new SlotItemHandler(handler, IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX, 116, 56));
+            this.addSlot(new SlotItemHandler(handler, IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX, 116, 52) {
+                @Override
+                public boolean mayPlace(@Nonnull ItemStack stack) {
+                    return false;
+                }
+            });
         }
 */
 //?}
@@ -117,7 +127,8 @@ public class IndustrialProcessorContainer extends AbstractContainerMenu implemen
                 if (!this.moveItemStackTo(itemStackB, MACHINE_SLOTS, this.slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.moveItemStackTo(itemStackB, 0, MACHINE_SLOTS, false)) {
+            } else if (!this.moveItemStackTo(itemStackB, IndustrialProcessorItemHandler.INPUT_SLOT_INDEX,
+                    IndustrialProcessorItemHandler.INPUT_SLOT_INDEX + 1, false)) {
                 return ItemStack.EMPTY;
             }
 
@@ -135,7 +146,7 @@ public class IndustrialProcessorContainer extends AbstractContainerMenu implemen
      * Draw and initialize the player's inventory.
      */
     private void populatePlayerInventory() {
-        int guiOffset = 108;
+        int guiOffset = 104;
 
         // Add player inventory;
         for (int rowIndex = 0; rowIndex < 3; rowIndex++) {

@@ -1,385 +1,94 @@
 package biggerreactorsrework.multiblocks.heatexchanger.client;
 
-import biggerreactorsrework.client.GuiTheme;
-
-//? if =26.1.2 || =26.3 {
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-//?} else if =1.21.1 {
-/*import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
-*/
-//?}
-import net.minecraft.core.registries.BuiltInRegistries;
-//? if =26.1.2 || =26.3 {
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.player.Inventory;
-//?} else if =1.21.1 {
-/*import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Inventory;
-*/
-//?}
-import net.minecraft.world.level.material.Fluid;
-//? if =26.1.2 || =26.3 {
-import net.minecraft.world.level.material.Fluids;
-//?} else if =1.21.1 {
-/*import net.minecraft.world.level.material.Fluids;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-*/
-//?}
-import biggerreactorsrework.client.CommonRender;
-import biggerreactorsrework.client.GaugeBar;
-import biggerreactorsrework.client.GuiArt;
-import biggerreactorsrework.client.GuiFrame;
-import biggerreactorsrework.client.GuiIcon;
+import biggerreactorsrework.client.CoolantVisuals;
+import biggerreactorsrework.client.screen.MachineArt;
+import biggerreactorsrework.client.screen.MachineIcons;
+import biggerreactorsrework.client.screen.MachineLook;
+import biggerreactorsrework.client.screen.MachineScreen;
+import biggerreactorsrework.core.client.gui.RenderHelper;
 import biggerreactorsrework.multiblocks.heatexchanger.containers.HeatExchangerTerminalContainer;
 import biggerreactorsrework.multiblocks.heatexchanger.state.HeatExchangerState;
-import biggerreactorsrework.core.client.gui.screens.ModScreen;
-import biggerreactorsrework.core.client.gui.RenderHelper;
-import biggerreactorsrework.core.client.gui.elements.RenderedElement;
-import biggerreactorsrework.core.client.gui.elements.TooltipElement;
+import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import steelframe.api.icon.Icon;
+import steelframe.api.screen.Panel;
+import steelframe.api.screen.ScreenBuilder;
+import steelframe.api.theme.StatusColor;
 
-import javax.annotation.Nonnull;
-//? if =26.1.2 || =26.3 {
-import java.util.Objects;
+/** The two circuits side by side: hot coolant giving up its heat, and water taking it to become steam. */
+public final class HeatExchangerTerminalScreen extends MachineScreen<HeatExchangerTerminalContainer> {
+    private static final int GAUGE_Y = 36, SYMBOL_Y = 17;
 
-public class HeatExchangerTerminalScreen extends ModScreen<HeatExchangerTerminalContainer> {
-//?} else if =1.21.1 {
-/*import java.util.Objects;
-
-@OnlyIn(Dist.CLIENT)
-public class HeatExchangerTerminalScreen extends ModScreen<HeatExchangerTerminalContainer> {
-*/
-//?}
-
-
-    private HeatExchangerState heatExchangerState;
-
-    private Fluid condenserIntakeFluid = Fluids.EMPTY;
-    private Fluid condenserExhaustFluid = Fluids.EMPTY;
-    private Fluid evaporatorIntakeFluid = Fluids.EMPTY;
-    private Fluid evaporatorExhaustFluid = Fluids.EMPTY;
-
-    public HeatExchangerTerminalScreen(HeatExchangerTerminalContainer container, Inventory playerInventory, Component title) {
-        super(container, playerInventory, Component.translatable("screen.biggerreactorsrework.heat_exchanger_terminal"), 168, 164);
-
-        // Initialize heat exchanger state.
-//? if =26.1.2 || =26.3 {
-        this.heatExchangerState = (HeatExchangerState) this.getMenu().getGuiPacket();
-        this.condenserIntakeFluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(this.heatExchangerState.condenserIntakeFluid));
-        this.condenserExhaustFluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(this.heatExchangerState.condenserExhaustFluid));
-        this.evaporatorIntakeFluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(this.heatExchangerState.evaporatorIntakeFluid));
-        this.evaporatorExhaustFluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(this.heatExchangerState.evaporatorExhaustFluid));
-    }
-//?} else if =1.21.1 {
-/*        this.heatExchangerState = (HeatExchangerState) this.getMenu().getGuiPacket();
-        this.condenserIntakeFluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(this.heatExchangerState.condenserIntakeFluid));
-        this.condenserExhaustFluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(this.heatExchangerState.condenserExhaustFluid));
-        this.evaporatorIntakeFluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(this.heatExchangerState.evaporatorIntakeFluid));
-        this.evaporatorExhaustFluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(this.heatExchangerState.evaporatorExhaustFluid));
-    }
-*/
-//?}
-
-    /**
-     * Initialize the screen.
-     */
-    @Override
-    public void init() {
-        super.init();
-
-        // Set title to be drawn in the center.
-        this.titleLabelX = (this.imageWidth - this.font.width(this.getTitle())) / 2;
-
-        // Initialize tooltips:
-        this.initTooltips();
-
-        var balance=new biggerreactorsrework.client.Biselector<HeatExchangerTerminalContainer>(this,8,145,
-            Component.translatable("thermal.biggerreactorsrework.balanced_outputs"),()->heatExchangerState.balancedOutputs?1:0,biggerreactorsrework.client.SelectorColors.CYAN);
-        balance.onMouseReleased=(mx,my,button)->{getMenu().executeRequest("balancedOutputs",!heatExchangerState.balancedOutputs);return true;};
-        addScreenElement(balance);
-
-        // Initialize gauges:
-        this.initGauges();
-    }
-
-    /**
-     * Initialize tooltips.
-     **/
-    private void initTooltips() {
-        // (Bottom) Condenser temperature tooltip:
-        this.addScreenElement(new TooltipElement<>(this, 10, 103, 16, 16, Component.translatable("screen.biggerreactorsrework.heat_exchanger_terminal.temperature.condenser.tooltip")));
-
-        // (Bottom) Evaporator temperature tooltip:
-        this.addScreenElement(new TooltipElement<>(this, 10, 122, 16, 16, Component.translatable("screen.biggerreactorsrework.heat_exchanger_terminal.temperature.evaporator.tooltip")));
-
-        // (Bottom) Condenser flow rate tooltip:
-        this.addScreenElement(new TooltipElement<>(this, 87, 103, 16, 16, Component.translatable("screen.biggerreactorsrework.heat_exchanger_terminal.flow_rate.condenser.tooltip")));
-
-        // (Bottom) Evaporator flow rate tooltip:
-        this.addScreenElement(new TooltipElement<>(this, 87, 122, 16, 16, Component.translatable("screen.biggerreactorsrework.heat_exchanger_terminal.flow_rate.evaporator.tooltip")));
-
-        // (Bottom) Condenser intake gauge tooltip:
-        this.addScreenElement(new TooltipElement<>(this, 11, 17, 16, 16, Component.translatable("screen.biggerreactorsrework.heat_exchanger_terminal.intake_gauge.condenser.tooltip")));
-
-        // (Top) Evaporator intake gauge tooltip:
-        this.addScreenElement(new TooltipElement<>(this, 37, 17, 16, 16, Component.translatable("screen.biggerreactorsrework.heat_exchanger_terminal.intake_gauge.evaporator.tooltip")));
-
-        // (Top) Condenser temperature gauge tooltip:
-        this.addScreenElement(new TooltipElement<>(this, 63, 17, 16, 16, Component.translatable("screen.biggerreactorsrework.heat_exchanger_terminal.temperature.condenser.tooltip")));
-
-        // (Top) Evaporator temperature gauge tooltip:
-        this.addScreenElement(new TooltipElement<>(this, 89, 17, 16, 16, Component.translatable("screen.biggerreactorsrework.heat_exchanger_terminal.temperature.evaporator.tooltip")));
-
-        // (Top) Condenser exhaust gauge tooltip:
-        this.addScreenElement(new TooltipElement<>(this, 115, 17, 16, 16, Component.translatable("screen.biggerreactorsrework.heat_exchanger_terminal.exhaust_gauge.condenser.tooltip")));
-
-        // (Top) Evaporator exhaust gauge tooltip:
-        this.addScreenElement(new TooltipElement<>(this, 141, 17, 16, 16, Component.translatable("screen.biggerreactorsrework.heat_exchanger_terminal.exhaust_gauge.evaporator.tooltip")));
-    }
-
-    /**
-     * Initialize gauges.
-     */
-    private void initGauges() {
-        // (Top) Condenser intake tank:
-//? if =26.1.2 || =26.3 {
-        RenderedElement<HeatExchangerTerminalContainer> condenserIntakeTank = new RenderedElement<>(this, 10, 36, 18, 64, 0, 144, Component.empty());
-        condenserIntakeTank.onRender = (@Nonnull GuiGraphicsExtractor graphics, int mX, int mY) -> CommonRender.renderFluidGauge(graphics,
-                condenserIntakeTank, heatExchangerState.condenserIntakeFluidAmount, heatExchangerState.condenserTankSize, biggerreactorsrework.client.CoolantVisuals.stack(heatExchangerState.condenserIntakeFluid,heatExchangerState.condenserIntakeOrigin));
-//?} else if =1.21.1 {
-/*        RenderedElement<HeatExchangerTerminalContainer> condenserIntakeTank = new RenderedElement<>(this, 10, 36, 18, 64, 0, 144, Component.empty());
-        condenserIntakeTank.onRender = (@Nonnull GuiGraphics graphics, int mX, int mY) -> CommonRender.renderFluidGauge(graphics,
-                condenserIntakeTank, heatExchangerState.condenserIntakeFluidAmount, heatExchangerState.condenserTankSize, biggerreactorsrework.client.CoolantVisuals.stack(heatExchangerState.condenserIntakeFluid,heatExchangerState.condenserIntakeOrigin));
-*/
-//?}
-        this.addScreenElement(condenserIntakeTank);
-
-        // (Top) Evaporator intake tank:
-//? if =26.1.2 || =26.3 {
-        RenderedElement<HeatExchangerTerminalContainer> evaporatorIntakeTank = new RenderedElement<>(this, 36, 36, 18, 64, 0, 144, Component.empty());
-        evaporatorIntakeTank.onRender = (@Nonnull GuiGraphicsExtractor graphics, int mX, int mY) -> CommonRender.renderFluidGauge(graphics,
-                evaporatorIntakeTank, heatExchangerState.evaporatorIntakeFluidAmount, heatExchangerState.evaporatorTankSize, this.evaporatorIntakeFluid);
-//?} else if =1.21.1 {
-/*        RenderedElement<HeatExchangerTerminalContainer> evaporatorIntakeTank = new RenderedElement<>(this, 36, 36, 18, 64, 0, 144, Component.empty());
-        evaporatorIntakeTank.onRender = (@Nonnull GuiGraphics graphics, int mX, int mY) -> CommonRender.renderFluidGauge(graphics,
-                evaporatorIntakeTank, heatExchangerState.evaporatorIntakeFluidAmount, heatExchangerState.evaporatorTankSize, this.evaporatorIntakeFluid);
-*/
-//?}
-        this.addScreenElement(evaporatorIntakeTank);
-
-        // (Top) Condenser heat gauge:
-//? if =26.1.2 || =26.3 {
-        RenderedElement<HeatExchangerTerminalContainer> condenserHeatGauge = new RenderedElement<>(this, 62, 36, 18, 64, 0, 144, Component.empty());
-        condenserHeatGauge.onRender = (@Nonnull GuiGraphicsExtractor graphics, int mX, int mY) -> HeatExchangerTerminalScreen.renderHeatGauge(graphics, condenserHeatGauge, heatExchangerState.thermalInput, heatExchangerState.thermalScale);
-        this.addScreenElement(condenserHeatGauge);
-//?} else if =1.21.1 {
-/*        RenderedElement<HeatExchangerTerminalContainer> condenserHeatGauge = new RenderedElement<>(this, 62, 36, 18, 64, 0, 144, Component.empty());
-        condenserHeatGauge.onRender = (@Nonnull GuiGraphics graphics, int mX, int mY) -> HeatExchangerTerminalScreen.renderHeatGauge(graphics, condenserHeatGauge, heatExchangerState.thermalInput, heatExchangerState.thermalScale);
-        this.addScreenElement(condenserHeatGauge);
-*/
-//?}
-
-        // (Top) Evaporator heat gauge:
-//? if =26.1.2 || =26.3 {
-        RenderedElement<HeatExchangerTerminalContainer> evaporatorHeatGauge = new RenderedElement<>(this, 88, 36, 18, 64, 0, 144, Component.empty());
-        evaporatorHeatGauge.onRender = (@Nonnull GuiGraphicsExtractor graphics, int mX, int mY) -> HeatExchangerTerminalScreen.renderHeatGauge(graphics, evaporatorHeatGauge, heatExchangerState.thermalUseful, heatExchangerState.thermalScale);
-        this.addScreenElement(evaporatorHeatGauge);
-//?} else if =1.21.1 {
-/*        RenderedElement<HeatExchangerTerminalContainer> evaporatorHeatGauge = new RenderedElement<>(this, 88, 36, 18, 64, 0, 144, Component.empty());
-        evaporatorHeatGauge.onRender = (@Nonnull GuiGraphics graphics, int mX, int mY) -> HeatExchangerTerminalScreen.renderHeatGauge(graphics, evaporatorHeatGauge, heatExchangerState.thermalUseful, heatExchangerState.thermalScale);
-        this.addScreenElement(evaporatorHeatGauge);
-*/
-//?}
-
-        // (Top) Condenser exhaust tank:
-//? if =26.1.2 || =26.3 {
-        RenderedElement<HeatExchangerTerminalContainer> condenserExhaustTank = new RenderedElement<>(this, 114, 36, 18, 64, 0, 144, Component.empty());
-        condenserExhaustTank.onRender = (@Nonnull GuiGraphicsExtractor graphics, int mX, int mY) -> CommonRender.renderFluidGauge(graphics,
-                condenserExhaustTank, heatExchangerState.condenserExhaustFluidAmount, heatExchangerState.condenserTankSize, this.condenserExhaustFluid);
-//?} else if =1.21.1 {
-/*        RenderedElement<HeatExchangerTerminalContainer> condenserExhaustTank = new RenderedElement<>(this, 114, 36, 18, 64, 0, 144, Component.empty());
-        condenserExhaustTank.onRender = (@Nonnull GuiGraphics graphics, int mX, int mY) -> CommonRender.renderFluidGauge(graphics,
-                condenserExhaustTank, heatExchangerState.condenserExhaustFluidAmount, heatExchangerState.condenserTankSize, this.condenserExhaustFluid);
-*/
-//?}
-        this.addScreenElement(condenserExhaustTank);
-
-        // (Top) Evaporator exhaust tank:
-//? if =26.1.2 || =26.3 {
-        RenderedElement<HeatExchangerTerminalContainer> evaporatorExhaustTank = new RenderedElement<>(this, 140, 36, 18, 64, 0, 144, Component.empty());
-        evaporatorExhaustTank.onRender = (@Nonnull GuiGraphicsExtractor graphics, int mX, int mY) -> CommonRender.renderFluidGauge(graphics,
-                evaporatorExhaustTank, heatExchangerState.evaporatorExhaustFluidAmount, heatExchangerState.evaporatorTankSize, biggerreactorsrework.client.CoolantVisuals.stack(heatExchangerState.evaporatorExhaustFluid,heatExchangerState.evaporatorExhaustOrigin));
-//?} else if =1.21.1 {
-/*        RenderedElement<HeatExchangerTerminalContainer> evaporatorExhaustTank = new RenderedElement<>(this, 140, 36, 18, 64, 0, 144, Component.empty());
-        evaporatorExhaustTank.onRender = (@Nonnull GuiGraphics graphics, int mX, int mY) -> CommonRender.renderFluidGauge(graphics,
-                evaporatorExhaustTank, heatExchangerState.evaporatorExhaustFluidAmount, heatExchangerState.evaporatorTankSize, biggerreactorsrework.client.CoolantVisuals.stack(heatExchangerState.evaporatorExhaustFluid,heatExchangerState.evaporatorExhaustOrigin));
-*/
-//?}
-        this.addScreenElement(evaporatorExhaustTank);
-    }
-
-    /**
-     * Tick/update this screen.
-     */
-    @Override
-    public void containerTick() {
-        // Check if condenser intake fluid changed.
-//? if =26.1.2 || =26.3 {
-        if (!heatExchangerState.condenserIntakeFluid.equals(Objects.requireNonNull(BuiltInRegistries.FLUID.getKey(condenserIntakeFluid)).toString())) {
-            condenserIntakeFluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(heatExchangerState.condenserIntakeFluid));
-        }
-//?} else if =1.21.1 {
-/*        if (!heatExchangerState.condenserIntakeFluid.equals(Objects.requireNonNull(BuiltInRegistries.FLUID.getKey(condenserIntakeFluid)).toString())) {
-            condenserIntakeFluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(heatExchangerState.condenserIntakeFluid));
-        }
-*/
-//?}
-
-        // Check if evaporator intake fluid changed.
-//? if =26.1.2 || =26.3 {
-        if (!heatExchangerState.evaporatorIntakeFluid.equals(Objects.requireNonNull(BuiltInRegistries.FLUID.getKey(evaporatorIntakeFluid)).toString())) {
-            evaporatorIntakeFluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(heatExchangerState.evaporatorIntakeFluid));
-        }
-//?} else if =1.21.1 {
-/*        if (!heatExchangerState.evaporatorIntakeFluid.equals(Objects.requireNonNull(BuiltInRegistries.FLUID.getKey(evaporatorIntakeFluid)).toString())) {
-            evaporatorIntakeFluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(heatExchangerState.evaporatorIntakeFluid));
-        }
-*/
-//?}
-
-        // Check if condenser exhaust fluid changed.
-//? if =26.1.2 || =26.3 {
-        if (!heatExchangerState.condenserExhaustFluid.equals(Objects.requireNonNull(BuiltInRegistries.FLUID.getKey(condenserExhaustFluid)).toString())) {
-            condenserExhaustFluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(heatExchangerState.condenserExhaustFluid));
-        }
-//?} else if =1.21.1 {
-/*        if (!heatExchangerState.condenserExhaustFluid.equals(Objects.requireNonNull(BuiltInRegistries.FLUID.getKey(condenserExhaustFluid)).toString())) {
-            condenserExhaustFluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(heatExchangerState.condenserExhaustFluid));
-        }
-*/
-//?}
-
-        // Check if evaporator exhaust fluid changed.
-//? if =26.1.2 || =26.3 {
-        if (!heatExchangerState.evaporatorExhaustFluid.equals(Objects.requireNonNull(BuiltInRegistries.FLUID.getKey(evaporatorExhaustFluid)).toString())) {
-            evaporatorExhaustFluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(heatExchangerState.evaporatorExhaustFluid));
-        }
-    }
-
-    /**
-     * Render a heat exchanger heat gauge.
-     *
-     * @param graphics    The current pose stack.
-     * @param symbol       The symbol to draw as.
-     * @param heatStored   The heat value to draw.
-     * @param heatCapacity The max heat capacity this gauge can display.
-     */
-    public static void renderHeatGauge(@Nonnull GuiGraphicsExtractor graphics, @Nonnull RenderedElement<HeatExchangerTerminalContainer> symbol, double heatStored, double heatCapacity) {
-        GaugeBar.drawHeat(graphics, symbol.x, symbol.y, heatStored, heatCapacity);
-//?} else if =1.21.1 {
-/*        if (!heatExchangerState.evaporatorExhaustFluid.equals(Objects.requireNonNull(BuiltInRegistries.FLUID.getKey(evaporatorExhaustFluid)).toString())) {
-            evaporatorExhaustFluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(heatExchangerState.evaporatorExhaustFluid));
-        }
-    }
-
-    /^*
-     * Render a heat exchanger heat gauge.
-     *
-     * @param graphics    The current pose stack.
-     * @param symbol       The symbol to draw as.
-     * @param heatStored   The heat value to draw.
-     * @param heatCapacity The max heat capacity this gauge can display.
-     ^/
-    public static void renderHeatGauge(@Nonnull GuiGraphics graphics, @Nonnull RenderedElement<HeatExchangerTerminalContainer> symbol, double heatStored, double heatCapacity) {
-        GaugeBar.drawHeat(graphics, symbol.x, symbol.y, heatStored, heatCapacity);
-*/
-//?}
-        // Update tooltip.
-        symbol.tooltip = Component.literal(String.format("%.1f/%.1f kJ/t", heatStored, heatCapacity));
-    }
-
-    /**
-     * Draw the status text for this screen.
-     *
-     * @param graphics    The current pose stack.
-     * @param mouseX       The x position of the mouse.
-     * @param mouseY       The y position of the mouse.
-     * @param partialTicks Partial ticks.
-     */
-//? if =26.1.2 || =26.3 {
-    @Override
-    public void extractRenderState(@Nonnull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-
-        GuiArt.scrollingText(graphics,getFont(),Component.translatable("thermal.biggerreactorsrework.balanced_outputs").getString(),getLeftPos()+42,getTopPos()+149,116,GuiTheme.textColor());
-
-        // Render text for condenser channel temperature:
-        GuiArt.scrollingText(graphics, this.getFont(), RenderHelper.formatValue(heatExchangerState.thermalInput,1,"kJ/t",true), this.getLeftPos() + 28, this.getTopPos() + 107, 52, GuiTheme.textColor());
-
-        // Render text for evaporator channel temperature:
-        GuiArt.scrollingText(graphics, this.getFont(), RenderHelper.formatValue(heatExchangerState.thermalUseful,1,"kJ/t",true), this.getLeftPos() + 28, this.getTopPos() + 127, 52, GuiTheme.textColor());
-
-        // Render text for condenser channel flow rate:
-        GuiArt.scrollingText(graphics, this.getFont(), RenderHelper.formatValue((this.heatExchangerState.condenserChannelFlowRate / 1000.0), 1, "B/t", true), this.getLeftPos() + 105, this.getTopPos() + 107, 53, GuiTheme.textColor());
-
-        // Render text for evaporator channel flow rate:
-        GuiArt.scrollingText(graphics, this.getFont(), RenderHelper.formatValue((this.heatExchangerState.evaporatorChannelFlowRate / 1000.0), 1, "B/t", true), this.getLeftPos() + 105, this.getTopPos() + 127, 53, GuiTheme.textColor());
-    }
-//?} else if =1.21.1 {
-/*    @Override
-    public void render(@Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        super.render(graphics, mouseX, mouseY, partialTicks);
-
-        GuiArt.scrollingText(graphics,getFont(),Component.translatable("thermal.biggerreactorsrework.balanced_outputs").getString(),getGuiLeft()+42,getGuiTop()+149,116,GuiTheme.textColor());
-
-        // Render text for condenser channel temperature:
-        GuiArt.scrollingText(graphics, this.getFont(), RenderHelper.formatValue(heatExchangerState.thermalInput,1,"kJ/t",true), this.getGuiLeft() + 28, this.getGuiTop() + 107, 52, GuiTheme.textColor());
-
-        // Render text for evaporator channel temperature:
-        GuiArt.scrollingText(graphics, this.getFont(), RenderHelper.formatValue(heatExchangerState.thermalUseful,1,"kJ/t",true), this.getGuiLeft() + 28, this.getGuiTop() + 127, 52, GuiTheme.textColor());
-
-        // Render text for condenser channel flow rate:
-        GuiArt.scrollingText(graphics, this.getFont(), RenderHelper.formatValue((this.heatExchangerState.condenserChannelFlowRate / 1000.0), 1, "B/t", true), this.getGuiLeft() + 105, this.getGuiTop() + 107, 53, GuiTheme.textColor());
-
-        // Render text for evaporator channel flow rate:
-        GuiArt.scrollingText(graphics, this.getFont(), RenderHelper.formatValue((this.heatExchangerState.evaporatorChannelFlowRate / 1000.0), 1, "B/t", true), this.getGuiLeft() + 105, this.getGuiTop() + 127, 53, GuiTheme.textColor());
-    }
-*/
-//?}
-
-    /**
-     * Draw the panel and its fixed details.
-     */
-//? if =26.1.2 || =26.3 {
-    @Override
-    protected void drawBackground(@Nonnull GuiGraphicsExtractor graphics, int x, int y) {
-        GuiArt.panel(graphics, x, y, 168, 164, this.frame());
-//?} else if =1.21.1 {
-/*    @Override
-    protected void drawBackground(@Nonnull GuiGraphics graphics, int x, int y) {
-        GuiArt.panel(graphics, x, y, 168, 164, this.frame());
-*/
-//?}
-        GuiArt.fill(graphics, x + 10, y + 120, x + 80, y + 121, GuiArt.SEPARATOR);
-        GuiArt.fill(graphics, x + 86, y + 120, x + 158, y + 121, GuiArt.SEPARATOR);
-        GuiIcon.CONDENSER_INTAKE.draw(graphics, x + 11, y + 17);
-        GuiIcon.EVAPORATOR_INTAKE.draw(graphics, x + 37, y + 17);
-        GuiIcon.CONDENSER_TEMPERATURE.draw(graphics, x + 63, y + 17);
-        GuiIcon.EVAPORATOR_TEMPERATURE.draw(graphics, x + 89, y + 17);
-        GuiIcon.CONDENSER_EXHAUST.draw(graphics, x + 115, y + 17);
-        GuiIcon.EVAPORATOR_EXHAUST.draw(graphics, x + 141, y + 17);
-        GuiIcon.CONDENSER_TEMPERATURE.draw(graphics, x + 10, y + 103);
-        GuiIcon.EVAPORATOR_TEMPERATURE.draw(graphics, x + 10, y + 122);
-        GuiIcon.CONDENSER_FLOW_RATE.draw(graphics, x + 87, y + 103);
-        GuiIcon.EVAPORATOR_FLOW_RATE.draw(graphics, x + 87, y + 122);
+    public HeatExchangerTerminalScreen(HeatExchangerTerminalContainer menu, Inventory inventory, Component unused) {
+        super(menu, inventory, Component.translatable("screen.biggerreactorsrework.heat_exchanger_terminal"), 168, 164);
     }
 
     @Override
-    protected GuiFrame frame() {
-        return GuiFrame.HEAT_EXCHANGER;
+    protected MachineLook look() {
+        return MachineLook.HEAT_EXCHANGER;
     }
-    @Override public boolean hasAppearanceSettings() { return true; }
+
+    @Override
+    protected void buildMachine(ScreenBuilder screen) {
+        screen.home(this::home).tab(settingsTab()).tab(statisticsTab());
+    }
+
+    private HeatExchangerState state() {
+        return (HeatExchangerState) guiState();
+    }
+
+    private static String key(String name) {
+        return "screen.biggerreactorsrework.heat_exchanger_terminal." + name + ".tooltip";
+    }
+
+    private void home(Panel panel) {
+        centeredTitle(panel);
+        panel.paint(c -> {
+            MachineArt.separator(c, 10, 80, 120);
+            MachineArt.separator(c, 86, 158, 120);
+        });
+        symbol(panel, 11, SYMBOL_Y, MachineIcons.CONDENSER_INTAKE, 0, 0, key("intake_gauge.condenser"));
+        symbol(panel, 37, SYMBOL_Y, MachineIcons.EVAPORATOR_INTAKE, 0, 0, key("intake_gauge.evaporator"));
+        symbol(panel, 63, SYMBOL_Y, MachineIcons.CONDENSER_TEMPERATURE, 0, 0, key("temperature.condenser"));
+        symbol(panel, 89, SYMBOL_Y, MachineIcons.EVAPORATOR_TEMPERATURE, 0, 0, key("temperature.evaporator"));
+        symbol(panel, 115, SYMBOL_Y, MachineIcons.CONDENSER_EXHAUST, 0, 0, key("exhaust_gauge.condenser"));
+        symbol(panel, 141, SYMBOL_Y, MachineIcons.EVAPORATOR_EXHAUST, 0, 0, key("exhaust_gauge.evaporator"));
+
+        tank(panel, 10, GAUGE_Y, () -> state().condenserIntakeFluidAmount, () -> state().condenserTankSize,
+                () -> CoolantVisuals.stack(state().condenserIntakeFluid, state().condenserIntakeOrigin));
+        tank(panel, 36, GAUGE_Y, () -> state().evaporatorIntakeFluidAmount, () -> state().evaporatorTankSize,
+                () -> CoolantVisuals.stack(state().evaporatorIntakeFluid, ""));
+        heat(panel, 62, () -> state().thermalInput);
+        heat(panel, 88, () -> state().thermalUseful);
+        tank(panel, 114, GAUGE_Y, () -> state().condenserExhaustFluidAmount, () -> state().condenserTankSize,
+                () -> CoolantVisuals.stack(state().condenserExhaustFluid, ""));
+        tank(panel, 140, GAUGE_Y, () -> state().evaporatorExhaustFluidAmount, () -> state().evaporatorTankSize,
+                () -> CoolantVisuals.stack(state().evaporatorExhaustFluid, state().evaporatorExhaustOrigin));
+
+        readout(panel, 10, 103, MachineIcons.CONDENSER_TEMPERATURE, "temperature.condenser", 28, 107, 52,
+                () -> RenderHelper.formatValue(state().thermalInput, 1, "kJ/t", true));
+        readout(panel, 10, 122, MachineIcons.EVAPORATOR_TEMPERATURE, "temperature.evaporator", 28, 127, 52,
+                () -> RenderHelper.formatValue(state().thermalUseful, 1, "kJ/t", true));
+        readout(panel, 87, 103, MachineIcons.CONDENSER_FLOW_RATE, "flow_rate.condenser", 105, 107, 53,
+                () -> RenderHelper.formatValue(state().condenserChannelFlowRate / 1000.0, 1, "B/t", true));
+        readout(panel, 87, 122, MachineIcons.EVAPORATOR_FLOW_RATE, "flow_rate.evaporator", 105, 127, 53,
+                () -> RenderHelper.formatValue(state().evaporatorChannelFlowRate / 1000.0, 1, "B/t", true));
+
+        Supplier<String> balanced = () -> translate("thermal.biggerreactorsrework.balanced_outputs");
+        toggleRow(panel, 145, StatusColor.CYAN, () -> state().balancedOutputs, on -> menu.executeRequest("balancedOutputs", on),
+                balanced, balanced, 116, () -> true);
+    }
+
+    private void heat(Panel panel, int x, DoubleSupplier value) {
+        gauge(panel, x, GAUGE_Y, (c, left, top) -> MachineArt.heat(c, left, top, value.getAsDouble(), state().thermalScale))
+                .tip(() -> String.format("%.1f/%.1f kJ/t", value.getAsDouble(), state().thermalScale));
+    }
+
+    private static void readout(Panel panel, int x, int y, Icon icon, String tooltip, int textX, int textY, int width,
+                                Supplier<String> value) {
+        symbol(panel, x, y, icon, 0, 0, key(tooltip));
+        text(panel, textX, textY, width, value);
+    }
 }

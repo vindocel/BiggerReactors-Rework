@@ -28,12 +28,15 @@ public class Config {
     
     @ConfigValue(configType = ConfigType.CLIENT, comment = "Always show moderator and coil tooltips regardless of advanced tooltip setting\nCan always be enabled with advanced tooltips", reloadable = ConfigValue.BoolOption.True)
     public final boolean AlwaysShowTooltips;
+    @ConfigValue(configType = ConfigType.CLIENT, comment = "Draw the machine screens with the classic Minecraft container look instead of the Steelframe look", reloadable = ConfigValue.BoolOption.True)
+    public final boolean ClassicInterface;
     @ConfigValue(configType = ConfigType.CLIENT, comment = "Enables integration with JEI, showing all moderator and coil properties")
     public final boolean EnableJEIIntegration;
     
     {
         mode = Mode.MODERN;
         AlwaysShowTooltips = true;
+        ClassicInterface = false;
         EnableJEIIntegration = true;
     }
     
@@ -205,18 +208,6 @@ public class Config {
         
         @ConfigValue
         public final ModeSpecific ModeSpecific = new ModeSpecific();
-        
-        public static final class GUI {
-            @ConfigValue
-            public final long HeatDisplayMax;
-            
-            {
-                HeatDisplayMax = 2000;
-            }
-        }
-        
-        @ConfigValue(configType = ConfigType.CLIENT)
-        public final GUI GUI = new GUI();
     }
     
     @ConfigValue
@@ -347,18 +338,6 @@ public class Config {
             AirFEPerKelvinMetreSquared = 0.5f;
             AmbientFEPerKelvinMetreSquared = 0.2f;
         }
-        
-        public static final class GUI {
-            @ConfigValue
-            public final long HeatDisplayMax;
-            
-            {
-                HeatDisplayMax = 2000;
-            }
-        }
-        
-        @ConfigValue(configType = ConfigType.CLIENT)
-        public final GUI gui = new GUI();
     }
     
     @ConfigValue

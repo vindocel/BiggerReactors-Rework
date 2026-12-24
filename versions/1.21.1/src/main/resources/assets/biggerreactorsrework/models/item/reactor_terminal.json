@@ -1,0 +1,11 @@
+{
+  "parent": "biggerreactorsrework:block/reactor/terminal/off",
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "biggerreactorsrework:item/creative_tab_icon"
+    }
+  ]
+}

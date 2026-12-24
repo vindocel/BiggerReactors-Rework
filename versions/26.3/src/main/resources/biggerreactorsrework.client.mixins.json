@@ -6,8 +6,6 @@
   "client": [
     "IrisCompositeUniformMixin",
     "ItemOverlaySamplerMixin",
-    "ScreenPaletteMixin",
-    "ScreenEventPaletteMixin",
     "DarkModeTextureMixin"
   ],
   "injectors": {

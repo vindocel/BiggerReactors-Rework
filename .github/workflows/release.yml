@@ -181,6 +181,8 @@ jobs:
           game-versions: ${{ matrix.minecraft }}
           game-version-filter: none
           java: ${{ matrix.java_version }}
+          dependencies: |
+            steelframe-lib(required){curseforge:1854421}{modrinth:XFvjc8tt}
           fail-mode: fail
 
       - name: Publish to Modrinth
@@ -198,4 +200,6 @@ jobs:
           game-versions: ${{ matrix.minecraft }}
           game-version-filter: none
           java: ${{ matrix.java_version }}
+          dependencies: |
+            steelframe-lib(required){curseforge:1854421}{modrinth:XFvjc8tt}
           fail-mode: fail

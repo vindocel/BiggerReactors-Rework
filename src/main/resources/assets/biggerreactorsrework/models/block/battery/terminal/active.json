@@ -1,6 +1,7 @@
 {
-  "parent": "block/cube_all",
+  "parent": "biggerreactorsrework:block/battery/terminal/off",
   "textures": {
-    "all": "biggerreactorsrework:block/battery/terminal/active"
+    "frame": "biggerreactorsrework:block/battery/terminal/frame_joined",
+    "screen": "biggerreactorsrework:block/battery/terminal/active"
   }
 }

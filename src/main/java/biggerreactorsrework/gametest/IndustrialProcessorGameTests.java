@@ -4,9 +4,13 @@ import biggerreactorsrework.BiggerReactors;
 //? if =26.1.2 || =26.3 {
 import biggerreactorsrework.machine.blocks.IndustrialProcessor;
 import biggerreactorsrework.machine.side.Transmission;
+import biggerreactorsrework.machine.state.ProcessorDisplay;
+import biggerreactorsrework.machine.state.ProcessorDisplay.Status;
 import biggerreactorsrework.machine.tiles.IndustrialProcessorTile;
 //?} else if =1.21.1 {
 /*import biggerreactorsrework.machine.blocks.IndustrialProcessor;
+import biggerreactorsrework.machine.state.ProcessorDisplay;
+import biggerreactorsrework.machine.state.ProcessorDisplay.Status;
 import biggerreactorsrework.machine.tiles.IndustrialProcessorTile;
 */
 //?}
@@ -265,4 +269,104 @@ public final class IndustrialProcessorGameTests {
 //?}
     }
 
+    // Added 2026-12-23: the world display follows the real stocks and the reason of a stop.
+    private static void settle(IndustrialProcessorTile tile) {
+        for (int i = 0; i < 10; i++) tile.tick();
+    }
+
+    @GameTest(template="empty_7x7x7")
+    public static void displayFollowsRecipeStocksAndStopReason(GameTestHelper h) {
+        h.setBlock(2,2,2,IndustrialProcessor.INSTANCE);
+//? if =26.1.2 || =26.3 {
+        var t=(IndustrialProcessorTile)GameTestSupport.be(h,new BlockPos(2,2,2));
+//?} else if =1.21.1 {
+/*        var t=(IndustrialProcessorTile)h.getBlockEntity(new BlockPos(2,2,2));
+*/
+//?}
+        settle(t);
+        h.assertTrue(t.display().status()==Status.OFF,"unpowered machine has a lit screen");
+        for(int i=0;i<10;i++)t.energyFor(null).receiveEnergy(500,false);
+        settle(t);
+        h.assertTrue(t.display().status()==Status.IDLE && !t.machineAudio().running(),"machine without items is not idle");
+        t.getItemHandler().setStackInSlot(0,new ItemStack(CyaniteIngot.INSTANCE));settle(t);
+        h.assertTrue(t.display().status()==Status.IDLE && t.display().item().equals("biggerreactorsrework:cyanite_ingot") && t.display().itemLevel()>0,
+                "one cyanite ingot must stay idle and visible in the gauge");
+        t.getItemHandler().setStackInSlot(0,new ItemStack(Items.OBSIDIAN,32));settle(t);
+        h.assertTrue(t.display().status()==Status.NO_FLUID && t.display().missing().equals("minecraft:water"),"missing water not shown");
+        t.fluidFor(null).fill(new FluidStack(Fluids.WATER,2500),FluidAction.EXECUTE);settle(t);
+        h.assertTrue(t.display().status()==Status.WORKING && t.display().product().equals("biggerreactorsrework:liquid_obsidian"),"running process not shown");
+        h.assertTrue(t.display().input().equals("minecraft:water") && t.display().inputLevel()>90 && t.display().inputLevel()<=100,"tank level is not the real amount");
+        h.assertTrue(t.machineAudio().running(),"running machine is silent");
+        boolean sameProgress=false;
+        for(int i=0;i<5;i++){
+            t.tick();
+            sameProgress|=t.display().duration()==t.processorState.workTimeTotal
+                    && Math.abs(t.display().progress(h.getLevel().getGameTime(),0)*t.display().duration()-t.processorState.workTime)<0.01f;
+        }
+        h.assertTrue(sameProgress,"screen arrow differs from the real progress");
+        t.getItemHandler().setStackInSlot(0,new ItemStack(Items.BLUE_ICE));settle(t);
+        h.assertTrue(t.display().status()==Status.NO_FLUID && t.display().missing().equals("biggerreactorsrework:liquid_obsidian"),"missing liquid obsidian not shown");
+        t.getItemHandler().setStackInSlot(1,new ItemStack(BlutoniumIngot.INSTANCE,64));
+        t.getItemHandler().setStackInSlot(0,new ItemStack(CyaniteIngot.INSTANCE,2));settle(t);
+        h.assertTrue(t.display().status()==Status.OUTPUT_FULL && t.display().productLevel()==ProcessorDisplay.FULL,"full output not shown");
+        var tag=t.getUpdateTag(h.getLevel().registryAccess());
+//? if =26.1.2 || =26.3 {
+        h.assertTrue(ProcessorDisplay.Tags.load(tag.getCompoundOrEmpty("display")).equals(t.display()),"client snapshot differs");
+//?} else if =1.21.1 {
+/*        h.assertTrue(ProcessorDisplay.Tags.load(tag.getCompound("display")).equals(t.display()),"client snapshot differs");
+*/
+//?}
+        h.succeed();
+    }
+
+    // Added 2026-12-23: the item output slot only hands items out.
+    private static int count(net.minecraft.world.entity.player.Inventory inventory, Item item) {
+        int total = 0;
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i).is(item)) total += inventory.getItem(i).getCount();
+        }
+        return total;
+    }
+
+    @GameTest(template="empty_7x7x7")
+    public static void outputSlotOnlyHandsItemsOut(GameTestHelper h) {
+        var t = machine(h);
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel());
+        var pos = h.absolutePos(new BlockPos(2, 2, 2));
+        player.setPos(pos.getX(), pos.getY(), pos.getZ());
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) inventory.setItem(i, ItemStack.EMPTY);
+        var menu = new biggerreactorsrework.machine.containers.IndustrialProcessorContainer(42, t.getBlockPos(), player);
+        int carried = -1;
+        for (int i = 0; i < menu.slots.size(); i++) {
+            var slot = menu.slots.get(i);
+            if (slot.container == inventory && slot.getContainerSlot() == 0) carried = i;
+        }
+        h.assertTrue(carried >= 2, "player hotbar slot not found in the menu");
+        var items = t.getItemHandler();
+        var output = menu.slots.get(1);
+
+        items.setStackInSlot(0, new ItemStack(Items.BLUE_ICE, 64));
+        inventory.setItem(0, new ItemStack(Items.BLUE_ICE, 64));
+        menu.quickMoveStack(player, carried);
+        h.assertTrue(items.getStackInSlot(1).isEmpty(), "shift-click filled the output slot");
+        h.assertTrue(items.getStackInSlot(0).getCount() == 64 && count(inventory, Items.BLUE_ICE) == 64, "shift-click lost or moved items");
+
+        items.setStackInSlot(1, new ItemStack(Items.BLUE_ICE, 1));
+        menu.quickMoveStack(player, carried);
+        h.assertTrue(items.getStackInSlot(1).getCount() == 1 && count(inventory, Items.BLUE_ICE) == 64, "shift-click merged into the output slot");
+        h.assertTrue(!output.mayPlace(new ItemStack(BlutoniumIngot.INSTANCE)) && !output.mayPlace(new ItemStack(Items.BLUE_ICE)),
+                "the output slot accepts items");
+
+        items.setStackInSlot(0, ItemStack.EMPTY);
+        items.setStackInSlot(1, new ItemStack(BlutoniumIngot.INSTANCE, 3));
+        inventory.setItem(0, ItemStack.EMPTY);
+        menu.quickMoveStack(player, 1);
+        h.assertTrue(items.getStackInSlot(1).isEmpty() && count(inventory, BlutoniumIngot.INSTANCE) == 3, "shift-click did not take the output");
+
+        items.setStackInSlot(0, new ItemStack(CyaniteIngot.INSTANCE, 2));
+        for (int i = 0; i < 200; i++) t.tick();
+        h.assertTrue(items.getStackInSlot(1).is(BlutoniumIngot.INSTANCE), "the machine no longer fills its output slot");
+        h.succeed();
+    }
 }

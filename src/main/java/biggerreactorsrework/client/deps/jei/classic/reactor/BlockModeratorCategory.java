@@ -1,6 +1,7 @@
 package biggerreactorsrework.client.deps.jei.classic.reactor;
 
 import biggerreactorsrework.BiggerReactors;
+import biggerreactorsrework.client.deps.RecipeViewerData;
 import biggerreactorsrework.client.deps.RecipeViewerData.Stats;
 import biggerreactorsrework.multiblocks.reactor.blocks.ReactorTerminal;
 import biggerreactorsrework.registries.ReactorModeratorRegistry;
@@ -77,11 +78,11 @@ public class BlockModeratorCategory implements IRecipeCategory<BlockModeratorCat
 //? if =26.1.2 || =26.3 {
     @Override
     public void draw(Recipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
-        Stats.draw(guiGraphics, recipe.stats());
+        Stats.draw(RecipeViewerData.canvas(guiGraphics, false), recipe.stats());
 //?} else if =1.21.1 {
 /*    @Override
     public void draw(Recipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        Stats.draw(guiGraphics, recipe.stats());
+        Stats.draw(RecipeViewerData.canvas(guiGraphics, false), recipe.stats());
 */
 //?}
     }

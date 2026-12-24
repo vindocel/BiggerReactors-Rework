@@ -28,6 +28,18 @@ public final class MachineLighting {
 
     private MachineLighting() { }
 
+    /**
+     * Added 2026-12-24: the emission only where the block itself is. The light engine asks with the block's own position;
+     * the block renderer asks with the position in front of each face, where it then uses the light that is really there.
+     * Server levels and chunks are never read here: the server light engine asks from its own thread, where reading the
+     * level can wait forever on the server thread.
+     */
+    public static int ownPosition(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos) {
+        if (level instanceof net.minecraft.world.level.chunk.ChunkAccess
+                || level instanceof net.minecraft.world.level.LevelAccessor access && !access.isClientSide()) return state.getLightEmission();
+        return level.getBlockState(pos).getBlock() == state.getBlock() ? state.getLightEmission() : 0;
+    }
+
     public static int emission(BlockState state) {
         var block = state.getBlock();
         if (block instanceof ReactorFuelRod) return state.getValue(ReactorFuelRod.FUEL_HEIGHT_PROPERTY) > 0 ? FUEL : 0;

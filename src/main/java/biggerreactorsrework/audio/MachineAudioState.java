@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 
 public record MachineAudioState(int kind, BlockPos min, BlockPos max, boolean running, double rpm) {
-    public static final int REACTOR = 0, BOILER = 1, TURBINE = 2;
+    public static final int REACTOR = 0, BOILER = 1, TURBINE = 2, PROCESSOR = 3;
     public static final MachineAudioState EMPTY = new MachineAudioState(-1, BlockPos.ZERO, BlockPos.ZERO, false, 0);
 
     public CompoundTag save() {
@@ -25,7 +25,7 @@ public record MachineAudioState(int kind, BlockPos min, BlockPos max, boolean ru
         double rpm = tag.getDoubleOr("rpm", 0D);
         var min = BlockPos.of(tag.getLongOr("min", 0L));
         var max = BlockPos.of(tag.getLongOr("max", 0L));
-        if (kind < REACTOR || kind > TURBINE || !Double.isFinite(rpm) || rpm < 0
+        if (kind < REACTOR || kind > PROCESSOR || !Double.isFinite(rpm) || rpm < 0
                 || min.getX() > max.getX() || min.getY() > max.getY() || min.getZ() > max.getZ()) return EMPTY;
         return new MachineAudioState(kind, min, max, tag.getBooleanOr("running", false), rpm);
     }
@@ -35,7 +35,7 @@ public record MachineAudioState(int kind, BlockPos min, BlockPos max, boolean ru
         double rpm = tag.getDouble("rpm");
         var min = BlockPos.of(tag.getLong("min"));
         var max = BlockPos.of(tag.getLong("max"));
-        if (kind < REACTOR || kind > TURBINE || !Double.isFinite(rpm) || rpm < 0
+        if (kind < REACTOR || kind > PROCESSOR || !Double.isFinite(rpm) || rpm < 0
                 || min.getX() > max.getX() || min.getY() > max.getY() || min.getZ() > max.getZ()) return EMPTY;
         return new MachineAudioState(kind, min, max, tag.getBoolean("running"), rpm);
     }

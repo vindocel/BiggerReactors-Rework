@@ -149,7 +149,7 @@ public final class ReactorAccessPortClickTest {
 
     private static void click(ReactorAccessPortScreen screen, int y) {
 //? if =26.1.2 || =26.3 {
-        var click = new MouseButtonEvent(screen.getLeftPos() + 16, screen.getTopPos() + y, new MouseButtonInfo(0, 0));
+        var click = new MouseButtonEvent(screen.getLeftPos() + 16, screen.getTopPos() + y, new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0));
         screen.mouseClicked(click, false);
         screen.mouseReleased(click);
 //?} else if =1.21.1 {

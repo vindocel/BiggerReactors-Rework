@@ -1,0 +1,6 @@
+{
+  "parent": "biggerreactorsrework:block/battery/terminal/idle",
+  "textures": {
+    "frame": "biggerreactorsrework:block/battery/terminal/frame_joined_vertical"
+  }
+}

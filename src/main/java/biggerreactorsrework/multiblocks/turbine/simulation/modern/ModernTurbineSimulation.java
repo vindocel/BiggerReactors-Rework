@@ -302,6 +302,16 @@ public class ModernTurbineSimulation implements ITurbineSimulation {
     }
 
     @Override
+    public boolean coilWorking() {
+        return coilEngaged && coilFESum > 0;
+    }
+
+    @Override
+    public boolean speedSettled() {
+        return Math.abs(rpm - steadyRPM(flowLastTick())) < 1;
+    }
+
+    @Override
     public long FEGeneratedLastTick() {
         return (long) energyGeneratedLastTick;
     }

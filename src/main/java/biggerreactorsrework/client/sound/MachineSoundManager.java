@@ -6,12 +6,12 @@ import biggerreactorsrework.audio.MachineAudioRange;
 import biggerreactorsrework.audio.MachineAudioState;
 import biggerreactorsrework.audio.TurbineAudioCurve;
 import biggerreactorsrework.client.GuiThemes;
-import biggerreactorsrework.core.modular.tile.ModularTile;
 import biggerreactorsrework.registries.MachineSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -19,7 +19,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import java.util.*;
 
 public final class MachineSoundManager {
-    private static final Set<ModularTile> SOURCES = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Set<BlockEntity> SOURCES = Collections.newSetFromMap(new WeakHashMap<>());
     private record Key(int kind, BlockPos min) {}
     private static final Map<Key, Playing> PLAYING = new HashMap<>();
     private static ClientLevel world;
@@ -46,7 +46,7 @@ public final class MachineSoundManager {
         SOURCES.removeIf(tile -> tile.isRemoved() || tile.getLevel() != world
                 || !world.hasChunkAt(tile.getBlockPos()) || world.getBlockEntity(tile.getBlockPos()) != tile);
         for (var tile : SOURCES) {
-            var s = tile.machineAudio;
+            var s = MachineAudio.state(tile);
             if (s.kind() < 0 || !s.running()) continue;
             var key = new Key(s.kind(), s.min());
             // Multiple terminal snapshots represent one source. The latest speed wins.
@@ -120,6 +120,7 @@ public final class MachineSoundManager {
     private static SoundEvent event(int kind, int anchor) {
         if (kind == MachineAudioState.REACTOR) return MachineSounds.REACTOR.get();
         if (kind == MachineAudioState.BOILER) return MachineSounds.BOILER.get();
+        if (kind == MachineAudioState.PROCESSOR) return MachineSounds.INDUSTRIAL_PROCESSOR.get();
         return switch (anchor) {
             case 300 -> MachineSounds.TURBINE_LOW.get();
             case 900 -> MachineSounds.TURBINE_MID.get();

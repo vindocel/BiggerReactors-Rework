@@ -76,8 +76,8 @@ public class IndustrialProcessorItemHandler extends ItemStackHandler {
     }
 
     /**
-     * @param insert Whether the view accepts cyanite into the input slot.
-     * @param extract Whether the view gives blutonium from the output slot.
+     * @param insert Whether the view accepts items into the input slot.
+     * @param extract Whether the view gives items from the output slot.
      * @return The view for a side with that item route, or null when it does neither.
      */
     public ItemSlots sideHandler(boolean insert, boolean extract) {
@@ -93,8 +93,8 @@ public class IndustrialProcessorItemHandler extends ItemStackHandler {
     }
 
     /^*
-     * @param insert Whether the view accepts cyanite into the input slot.
-     * @param extract Whether the view gives blutonium from the output slot.
+     * @param insert Whether the view accepts items into the input slot.
+     * @param extract Whether the view gives items from the output slot.
      * @return The view for a side with that item route, or null when it does neither.
      ^/
     public IItemHandler sideHandler(boolean insert, boolean extract) {

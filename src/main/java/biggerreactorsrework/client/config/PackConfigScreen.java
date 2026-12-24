@@ -3,21 +3,20 @@ package biggerreactorsrework.client.config;
 import biggerreactorsrework.core.config.PackConfiguration;
 import biggerreactorsrework.BiggerReactors;
 
-//? if =26.1.2 || =26.3 {
 import biggerreactorsrework.client.GuiThemes;
+//? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//?} else {
+/*import net.minecraft.client.gui.GuiGraphics;
+*///?}
 import net.minecraft.client.gui.components.AbstractWidget;
-//?} else if =1.21.1 {
-/*import biggerreactorsrework.client.GuiThemes;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
-*/
-//?}
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import steelframe.api.icon.Icons;
+import steelframe.api.paint.Canvas;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -32,6 +31,7 @@ public class PackConfigScreen extends Screen {
     private static final Map<String, String> PREVIEWS = Map.of(
             "appearance.dark", "dark_backgrounds",
             "AlwaysShowTooltips", "material_tooltips",
+            "ClassicInterface", "classic_interface",
             "EnableJEIIntegration", "recipe_viewer",
             "Turbine.GUI.DeltaMB", "turbine_flow_step",
             "Turbine.GUI.DeltaMBShift", "turbine_flow_step",
@@ -51,15 +51,18 @@ public class PackConfigScreen extends Screen {
     public PackConfigScreen(Screen parent) {
         super(text("title"));
         this.parent = parent;
-        ConfigSettings.clientOptions().forEach((key, value) -> options.add(new Option(key, 0, true, false, value.getDefault())));
+        ConfigSettings.clientOptions().forEach((key, value) -> options.add(new Option(key, tabOf(key, 0), true, false, value.getDefault())));
         ConfigSettings.appearanceDefaults().forEach((key, fallback) -> options.add(new Option(key, 0, true, true, fallback)));
-        ConfigSettings.serverOptions().forEach((key, value) -> options.add(new Option(key,
-                key.startsWith("Reactor.") ? 1 : key.startsWith("Turbine.") ? 2 : 3,
-                false, false, value.getDefault())));
+        ConfigSettings.serverOptions().forEach((key, value) -> options.add(new Option(key, tabOf(key, 3), false, false, value.getDefault())));
         opened.putAll(ConfigSettings.fileValues(true));
         opened.putAll(ConfigSettings.effectiveServerValues());
         opened.putAll(GuiThemes.globalPreferences());
         draft.putAll(opened);
+    }
+
+    /** The tab of the machine an option belongs to; {@code general} for options of no machine. */
+    private static int tabOf(String key, int general) {
+        return key.startsWith("Reactor.") ? 1 : key.startsWith("Turbine.") ? 2 : key.startsWith("HeatExchanger.") ? 3 : general;
     }
 
     static Component text(String key, Object... args) {
@@ -80,28 +83,28 @@ public class PackConfigScreen extends Screen {
         panelX = width - 6 - panelWidth;
         listWidth = panelX - 12;
         contentTop = 30;
-        visibleRows = Math.max(1, (height - contentTop - 6) / ConfigStyle.ROW);
-        barRight = 6 + listWidth - ConfigStyle.RESET - 12;
+        visibleRows = Math.max(1, (height - contentTop - 6) / ConfigControls.ROW);
+        barRight = 6 + listWidth - ConfigControls.RESET - 12;
         controlWidth = Math.clamp((barRight - 6) * 42 / 100, 52, 110);
         String[] tabs = {"client", "reactor", "turbine", "machines"};
         int tabWidth = (width - 12 - 6) / 4;
         for (int i = 0; i < 4; i++) {
             int selected = i;
             int x = 6 + i * (tabWidth + 2), w = i == 3 ? width - 6 - x : tabWidth;
-            addRenderableWidget(ConfigStyle.button(text("tab." + tabs[i]), x, 6, w, 20,
+            addRenderableWidget(ConfigControls.button(text("tab." + tabs[i]), x, 6, w, 20,
                     button -> { tab = selected; scroll = 0; inspected = null; rebuild = true; }, () -> tab == selected));
         }
         List<Option> current = options.stream().filter(option -> option.tab == tab).toList();
         scroll = Math.clamp(scroll, 0, Math.max(0, current.size() - visibleRows));
         for (int i = scroll; i < Math.min(current.size(), scroll + visibleRows); i++) {
             Option option = current.get(i);
-            int y = contentTop + (i - scroll) * ConfigStyle.ROW;
+            int y = contentTop + (i - scroll) * ConfigControls.ROW;
             AbstractWidget control;
             if (option.fallback instanceof Boolean) {
-                control = new ConfigToggle(barRight - 34, y + 4, name(option), () -> Boolean.TRUE.equals(draft.get(option.key)),
+                control = new ConfigControls.Toggle(barRight - 34, y + 4, name(option), () -> Boolean.TRUE.equals(draft.get(option.key)),
                         () -> draft.put(option.key, !Boolean.TRUE.equals(draft.get(option.key))));
             } else if (option.fallback instanceof List<?>) {
-                control = ConfigStyle.button(text("edit_list", ((List<?>) draft.get(option.key)).size()), barRight - controlWidth - 6,
+                control = ConfigControls.button(text("edit_list", ((List<?>) draft.get(option.key)).size()), barRight - controlWidth - 6,
                         y + 1, controlWidth, 20, button -> ConfigSettings.screen(minecraft, new ConfigListScreen(this, name(option),
                                 option.key, (List<?>) draft.get(option.key), values -> {
                                     draft.put(option.key, values); rebuild = true;
@@ -122,16 +125,16 @@ public class PackConfigScreen extends Screen {
             if (scripted(option)) control.setTooltip(Tooltip.create(text("scripted")));
             else if (!editable(option) && !option.client) control.setTooltip(Tooltip.create(text("server_read_only")));
             addRenderableWidget(control);
-            Button reset = addRenderableWidget(ConfigStyle.button(Component.literal("↺"), barRight + 4, y + 1, 20, 20,
+            Button reset = addRenderableWidget(ConfigControls.icon(Icons.UNDO, text("reset_option"), barRight + 4, y + 1, 20,
                     button -> { draft.put(option.key, option.fallback); errors.remove(option.key); rebuild = true; }));
             reset.setTooltip(Tooltip.create(text("reset_option")));
             rows.add(new Row(option, y, control, reset));
         }
         int footerX = panelX + 8, footerWidth = panelWidth - 16, half = (footerWidth - 4) / 2;
-        Button defaults = addRenderableWidget(ConfigStyle.button(text("defaults"), footerX, height - 52, half, 20,
+        Button defaults = addRenderableWidget(ConfigControls.button(text("defaults"), footerX, height - 52, half, 20,
                 button -> restoreCategory(false)));
         defaults.setTooltip(Tooltip.create(text("category_actions")));
-        Button undo = addRenderableWidget(ConfigStyle.button(text("undo"), footerX + half + 4, height - 52,
+        Button undo = addRenderableWidget(ConfigControls.button(text("undo"), footerX + half + 4, height - 52,
                 footerWidth - half - 4, 20, button -> restoreCategory(true)));
         undo.setTooltip(Tooltip.create(text("category_actions")));
         done = addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> saveAndClose())
@@ -165,107 +168,93 @@ public class PackConfigScreen extends Screen {
         if (done != null) done.active = !saving && options.stream().noneMatch(option -> editable(option) && errors.containsKey(option.key));
     }
 
-//? if =26.1.2 || =26.3 {
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        if (rebuild) { rebuild = false; rebuildWidgets(); }
-//?} else if =1.21.1 {
-/*    @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        if (rebuild) { rebuild = false; rebuildWidgets(); }
-*/
-//?}
+    private void prepare(int mouseX, int mouseY) {
+        if (rebuild) {
+            rebuild = false;
+            rebuildWidgets();
+        }
         updateControls();
         for (Row row : rows) if (mouseX >= 6 && mouseX < panelX - 6 && mouseY >= row.y && mouseY < row.y + 24
-//? if =26.1.2 || =26.3 {
                 || row.control.isFocused() || row.reset.isFocused()) inspected = row.option.key;
+    }
+
+    //? if >=26.1 {
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        prepare(mouseX, mouseY);
         super.extractRenderState(g, mouseX, mouseY, partialTick);
     }
-//?} else if =1.21.1 {
-/*                || row.control.isFocused() || row.reset.isFocused()) inspected = row.option.key;
-        super.render(g, mouseX, mouseY, partialTick);
-    }
-*/
-//?}
 
-//? if =26.1.2 || =26.3 {
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
-        for (Row row : rows) {
-//?} else if =1.21.1 {
-/*    @Override
+        drawPanels(ConfigControls.canvas(g));
+    }
+    //?} else {
+    /*@Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        prepare(mouseX, mouseY);
+        super.render(g, mouseX, mouseY, partialTick);
+    }
+
+    @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(g, mouseX, mouseY, partialTick);
+        drawPanels(ConfigControls.canvas(g));
+    }
+    *///?}
+
+    private void drawPanels(Canvas c) {
         for (Row row : rows) {
-*/
-//?}
             boolean focused = Objects.equals(inspected, row.option.key);
-            ConfigStyle.fill(g, 6, row.y, barRight, row.y + 22, focused ? 0x99000000 : 0x66000000);
-            if (focused && editable(row.option)) ConfigStyle.fill(g, 6, row.y, 8, row.y + 22, ConfigStyle.ACCENT);
-            if (errors.containsKey(row.option.key)) ConfigStyle.fill(g, row.control.getX() - 1, row.y + 1,
+            c.fill(6, row.y, barRight, row.y + 22, focused ? 0x99000000 : 0x66000000);
+            if (focused && editable(row.option)) c.fill(6, row.y, 8, row.y + 22, ConfigControls.ACCENT);
+            if (errors.containsKey(row.option.key)) c.fill(row.control.getX() - 1, row.y + 1,
                     row.control.getX() + row.control.getWidth() + 1, row.y + 22, 0xFF8B3333);
-            ConfigPaint.scrollingText(g, font, name(row.option).getString(), 14, row.y + 7,
-                    Math.max(1, row.control.getX() - 20), editable(row.option) ? ConfigStyle.TEXT : ConfigStyle.MUTED);
+            c.scrollingText(name(row.option).getString(), 14, row.y + 7,
+                    Math.max(1, row.control.getX() - 20), editable(row.option) ? ConfigControls.TEXT : ConfigControls.MUTED);
         }
-        ConfigStyle.fill(g, panelX, contentTop, panelX + panelWidth, height - 6, 0xB4101014);
-        ConfigStyle.fill(g, panelX, contentTop, panelX + panelWidth, contentTop + 1, ConfigStyle.ACCENT);
+        c.fill(panelX, contentTop, panelX + panelWidth, height - 6, 0xB4101014);
+        c.fill(panelX, contentTop, panelX + panelWidth, contentTop + 1, ConfigControls.ACCENT);
         Option selected = options.stream().filter(option -> option.key.equals(inspected) && option.tab == tab).findFirst().orElse(null);
         int y = contentTop + 8;
         Component heading = selected == null ? title : name(selected);
         Component description = selected == null ? text("intro") : ConfigSettings.description(selected.key);
-        y = paragraph(g, heading, y, ConfigStyle.ACCENT);
-        y = paragraph(g, description, y + 4, ConfigStyle.TEXT);
+        y = paragraph(c, heading, y, ConfigControls.ACCENT);
+        y = paragraph(c, description, y + 4, ConfigControls.TEXT);
         if (selected != null) {
-            y = paragraph(g, text("default_value", String.valueOf(selected.fallback)), y + 6, ConfigStyle.MUTED);
-            if (!selected.appearance) y = paragraph(g, ConfigSettings.range(selected.key), y + 4, ConfigStyle.MUTED);
-            if (scripted(selected)) y = paragraph(g, text("scripted"), y + 4, ConfigStyle.ACCENT);
-            else if (!editable(selected) && !selected.client) y = paragraph(g, text("server_read_only"), y + 4, ConfigStyle.MUTED);
-            if (errors.containsKey(selected.key)) y = paragraph(g, text("invalid_value"), y + 4, 0xFFFF7777);
-            preview(g, selected.key, y + 8);
+            y = paragraph(c, text("default_value", String.valueOf(selected.fallback)), y + 6, ConfigControls.MUTED);
+            if (!selected.appearance) y = paragraph(c, ConfigSettings.range(selected.key), y + 4, ConfigControls.MUTED);
+            if (scripted(selected)) y = paragraph(c, text("scripted"), y + 4, ConfigControls.ACCENT);
+            else if (!editable(selected) && !selected.client) y = paragraph(c, text("server_read_only"), y + 4, ConfigControls.MUTED);
+            if (errors.containsKey(selected.key)) y = paragraph(c, text("invalid_value"), y + 4, ConfigControls.ERROR);
+            preview(c, selected.key, y + 8);
         }
-        if (!saveError.getString().isEmpty()) paragraph(g, saveError, contentTop + 8, 0xFFFF7777);
+        if (!saveError.getString().isEmpty()) paragraph(c, saveError, contentTop + 8, ConfigControls.ERROR);
         List<Option> current = options.stream().filter(option -> option.tab == tab).toList();
         if (current.size() > visibleRows) {
             int track = visibleRows * 24, thumb = Math.max(12, track * visibleRows / current.size());
             int top = contentTop + (track - thumb) * scroll / Math.max(1, current.size() - visibleRows);
-            ConfigStyle.fill(g, panelX - 9, top, panelX - 7, top + thumb, 0xFFBFBFBF);
+            c.fill(panelX - 9, top, panelX - 7, top + thumb, 0xFFBFBFBF);
         }
-//? if =26.1.2 || =26.3 {
     }
-    private int paragraph(GuiGraphicsExtractor g, Component value, int y, int color) {
+
+    private int paragraph(Canvas c, Component value, int y, int color) {
         for (var line : font.split(value, panelWidth - 16)) {
-//?} else if =1.21.1 {
-/*    }
-    private int paragraph(GuiGraphics g, Component value, int y, int color) {
-        for (var line : font.split(value, panelWidth - 16)) {
-*/
-//?}
             if (y + 9 > height - 60) break;
-            ConfigPaint.text(g, font, line, panelX + 8, y, color, false);
+            c.text(line, panelX + 8, y, color);
             y += 10;
         }
         return y;
     }
 
-//? if =26.1.2 || =26.3 {
-    private void preview(GuiGraphicsExtractor g, String key, int y) {
-//?} else if =1.21.1 {
-/*    private void preview(GuiGraphics g, String key, int y) {
-*/
-//?}
+    private void preview(Canvas c, String key, int y) {
         String file = PREVIEWS.get(key);
         int x = panelX + 8, w = Math.min(PREVIEW_WIDTH, panelWidth - 16), h = w * PREVIEW_HEIGHT / PREVIEW_WIDTH;
         if (file == null || y + h + 1 > height - 60) return;
-        ConfigStyle.fill(g, x - 1, y - 1, x + w + 1, y + h + 1, 0xFF3C5A60);
-        String path = "textures/gui/config/" + file + ".png";
-//? if =26.1.2 || =26.3 {
-        g.blit(net.minecraft.resources.Identifier.fromNamespaceAndPath(BiggerReactors.modid, path), x, y, x + w, y + h, 0, 1, 0, 1);
-//?} else if =1.21.1 {
-/*        g.blit(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(BiggerReactors.modid, path), x, y, w, h, 0, 0,
-                PREVIEW_WIDTH * PREVIEW_SCALE, PREVIEW_HEIGHT * PREVIEW_SCALE, PREVIEW_WIDTH * PREVIEW_SCALE, PREVIEW_HEIGHT * PREVIEW_SCALE);
-*/
-//?}
+        c.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF3C5A60);
+        c.texture(BiggerReactors.modid + ":textures/gui/config/" + file + ".png", x, y, w, h, 0, 0,
+                PREVIEW_WIDTH * PREVIEW_SCALE, PREVIEW_HEIGHT * PREVIEW_SCALE, PREVIEW_WIDTH * PREVIEW_SCALE, PREVIEW_HEIGHT * PREVIEW_SCALE, 0xFFFFFFFF);
     }
 
     @Override

@@ -325,12 +325,23 @@ public class Registry {
         tabsBefore.forEach(tabBuilder::withTabsBefore);
         tabsAfter.forEach(tabBuilder::withTabsAfter);
         tabBuilder.title(creativeTabTitle);
-        tabBuilder.icon(() -> new ItemStack(itemGroupItem));
+        tabBuilder.icon(this::creativeTabIcon);
         tabBuilder.displayItems((CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) -> {
             creativeTabItems.forEach(output::accept);
         });
         final var tab = tabBuilder.build();
         event.register(creativeTabResourceLocation, tab);
+    }
+
+    /** Modified 2026-12-24: the tab icon uses its own model, set only on this stack, so the listed item keeps its look. */
+    private ItemStack creativeTabIcon() {
+        var stack = new ItemStack(itemGroupItem);
+//? if =26.1.2 || =26.3 {
+        stack.set(net.minecraft.core.component.DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(creativeTabResourceLocation.getNamespace(), "creative_tab_icon"));
+//?} else if =1.21.1 {
+/*        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(1));
+*///?}
+        return stack;
     }
 
     private void registerEvent(RegisterEvent registerEvent) {

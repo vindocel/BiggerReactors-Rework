@@ -1,13 +1,11 @@
 package biggerreactorsrework.client.deps.rei;
 
 import biggerreactorsrework.Config;
-import biggerreactorsrework.client.GaugeBar;
-import biggerreactorsrework.client.GuiTheme;
 import biggerreactorsrework.client.deps.RecipeViewerData;
 import biggerreactorsrework.client.deps.RecipeViewerData.Cyanite;
 import biggerreactorsrework.client.deps.RecipeViewerData.Stats;
 import biggerreactorsrework.client.deps.RecipeViewers;
-import biggerreactorsrework.core.client.gui.screens.ModScreen;
+import biggerreactorsrework.client.screen.MachineArt;
 import biggerreactorsrework.machine.blocks.IndustrialProcessor;
 import biggerreactorsrework.machine.recipe.ReprocessingRecipe;
 import biggerreactorsrework.machine.recipe.ReprocessingRecipes;
@@ -22,7 +20,6 @@ import me.shedaniel.rei.api.client.plugins.REIClientPlugin;
 import me.shedaniel.rei.api.client.registry.category.CategoryRegistry;
 import me.shedaniel.rei.api.client.registry.display.DisplayCategory;
 import me.shedaniel.rei.api.client.registry.display.DisplayRegistry;
-import me.shedaniel.rei.api.client.registry.screen.ExclusionZones;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.display.Display;
 import me.shedaniel.rei.api.common.entry.EntryIngredient;
@@ -45,6 +42,7 @@ import net.minecraft.world.item.ItemStack;
 //?}
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.fluids.FluidStack;
+import steelframe.api.paint.Canvas;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -123,13 +121,6 @@ public final class BiggerReactorsReiPlugin implements REIClientPlugin {
         for (var exchange : RecipeViewerData.heatExchanges()) registry.add(conversion(EXCHANGE, exchange.card()));
     }
 
-    @Override
-    public void registerExclusionZones(ExclusionZones zones) {
-        zones.register(net.minecraft.client.gui.screens.Screen.class, screen -> screen instanceof ModScreen<?> modScreen
-                ? modScreen.extraAreas().stream().map(area -> new Rectangle(area.getX(), area.getY(), area.getWidth(), area.getHeight())).toList()
-                : List.of());
-    }
-
     private static EntryIngredient fluid(FluidStack stack) {
         return EntryIngredients.of(dev.architectury.fluid.FluidStack.create(stack.getFluid(), stack.getAmount(), stack.getComponentsPatch()));
     }
@@ -192,11 +183,10 @@ public final class BiggerReactorsReiPlugin implements REIClientPlugin {
                 try {
 */
 //?}
-                    withViewerTheme(() -> {
-                        if (page.recipe() != null) Cyanite.draw(g, page.recipe());
-                        else if (page.card() != null) page.card().draw(g);
-                        else Stats.draw(g, page.stats());
-                    });
+                    Canvas canvas = canvas(g);
+                    if (page.recipe() != null) Cyanite.draw(canvas, page.recipe());
+                    else if (page.card() != null) page.card().draw(canvas);
+                    else Stats.draw(canvas, page.stats());
 //? if =26.1.2 {
                 } finally {
                     g.pose().popMatrix();
@@ -216,7 +206,7 @@ public final class BiggerReactorsReiPlugin implements REIClientPlugin {
                 if (recipe.totalFluid() > 0) tank(widgets,
                         new FluidStack(recipe.fluid(), (int) Math.min(Integer.MAX_VALUE, recipe.totalFluid())),
                         x + Cyanite.WATER_X, y, false, Cyanite.waterTooltip(recipe));
-                widgets.add(Widgets.createTooltip(new Rectangle(x + Cyanite.ENERGY_X, y, GaugeBar.WIDTH, Cyanite.HEIGHT), Cyanite.energyTooltip(recipe)));
+                widgets.add(Widgets.createTooltip(new Rectangle(x + Cyanite.ENERGY_X, y, MachineArt.GAUGE_WIDTH, Cyanite.HEIGHT), Cyanite.energyTooltip(recipe)));
                 widgets.add(Widgets.createTooltip(new Rectangle(x + Cyanite.ARROW_X, y + Cyanite.ARROW_Y,
                         Cyanite.ARROW_WIDTH, Cyanite.ARROW_HEIGHT), Cyanite.timeTooltip(recipe)));
             } else {
@@ -241,9 +231,9 @@ public final class BiggerReactorsReiPlugin implements REIClientPlugin {
         widgets.add(output ? slot.markOutput() : slot.markInput());
     }
 
-    /** Modified 2026-10-27: read the live REI theme on every draw, including separate tank widgets. */
-    private static void withViewerTheme(Runnable draw) {
-        GuiTheme.withTheme(me.shedaniel.rei.api.client.config.ConfigObject.getInstance().isUsingDarkTheme(), draw);
+    /** Reads the live theme of the viewer on every draw. */
+    private static Canvas canvas(GuiGraphics graphics) {
+        return RecipeViewerData.canvas(graphics, me.shedaniel.rei.api.client.config.ConfigObject.getInstance().isUsingDarkTheme());
     }
 
     private static void fluidSlot(List<Widget> widgets, FluidStack fluid, int x, int y, boolean output) {
@@ -288,7 +278,7 @@ public final class BiggerReactorsReiPlugin implements REIClientPlugin {
             @Override
             public void render(EntryStack<dev.architectury.fluid.FluidStack> stack, GuiGraphics g, Rectangle bounds,
                                int mouseX, int mouseY, float delta) {
-                withViewerTheme(() -> GaugeBar.drawFluid(g, bounds.x, bounds.y, fluid.getAmount(), Math.max(1, fluid.getAmount()), fluid));
+                Cyanite.drawTank(canvas(g), bounds.x, bounds.y, fluid);
             }
 
             @Override
@@ -296,7 +286,7 @@ public final class BiggerReactorsReiPlugin implements REIClientPlugin {
                 return delegate.getTooltip(stack, context).addAllTexts(extraTooltip);
             }
         });
-        var slot = Widgets.createSlot(new Rectangle(x - 1, y - 1, GaugeBar.WIDTH + 2, GaugeBar.HEIGHT + 2))
+        var slot = Widgets.createSlot(new Rectangle(x - 1, y - 1, MachineArt.GAUGE_WIDTH + 2, MachineArt.GAUGE_HEIGHT + 2))
                 .entry(entry).disableBackground();
         widgets.add(output ? slot.markOutput() : slot.markInput());
     }

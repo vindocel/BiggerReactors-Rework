@@ -19,6 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import biggerreactorsrework.multiblocks.turbine.blocks.TurbineTerminal;
 import biggerreactorsrework.multiblocks.turbine.containers.TurbineTerminalContainer;
 import biggerreactorsrework.multiblocks.turbine.state.TurbineState;
+import biggerreactorsrework.multiblocks.terminal.TerminalDisplay;
+import biggerreactorsrework.multiblocks.terminal.TerminalTile;
 import biggerreactorsrework.core.client.gui.api.IHasUpdatableState;
 import biggerreactorsrework.core.registry.RegisterTile;
 
@@ -27,22 +29,62 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 //? if =26.1.2 || =26.3 {
 @ParametersAreNonnullByDefault
-public class TurbineTerminalTile extends TurbineBaseTile implements MenuProvider, IHasUpdatableState<TurbineState> {
+public class TurbineTerminalTile extends TurbineBaseTile implements MenuProvider, IHasUpdatableState<TurbineState>, TerminalTile {
 //?} else if =1.21.1 {
 /*@ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class TurbineTerminalTile extends TurbineBaseTile implements MenuProvider, IHasUpdatableState<TurbineState> {
+public class TurbineTerminalTile extends TurbineBaseTile implements MenuProvider, IHasUpdatableState<TurbineState>, TerminalTile {
 */
 //?}
 
     @RegisterTile("turbine_terminal")
-    public static final BlockEntityType.BlockEntitySupplier<TurbineTerminalTile> SUPPLIER = new RegisterTile.Producer<>(TurbineTerminalTile::new);
+    public static final RegisterTile.Producer<TurbineTerminalTile> SUPPLIER = new RegisterTile.Producer<>(TurbineTerminalTile::new);
 
     public TurbineTerminalTile(BlockEntityType<?> TYPE, BlockPos pos, BlockState state) {
         super(TYPE, pos, state);
     }
 
     public final TurbineState turbineState = new TurbineState(this);
+
+    private TerminalDisplay display = TerminalDisplay.EMPTY;
+
+    @Override
+    public TerminalDisplay terminalDisplay() {
+        return display;
+    }
+
+    @Override
+    public void setTerminalDisplay(TerminalDisplay display) {
+        this.display = display;
+    }
+
+    @Override
+    protected net.minecraft.nbt.CompoundTag writeNBT() {
+        var tag = super.writeNBT();
+        tag.put("display", TerminalDisplay.Tags.save(display));
+        return tag;
+    }
+
+    @Override
+    protected void readNBT(net.minecraft.nbt.CompoundTag tag) {
+        super.readNBT(tag);
+//? if =26.1.2 || =26.3 {
+        display = TerminalDisplay.Tags.load(tag.getCompoundOrEmpty("display"));
+//?} else if =1.21.1 {
+/*        display = TerminalDisplay.Tags.load(tag.getCompound("display"));
+*/
+//?}
+    }
+
+    @Override
+    protected net.minecraft.nbt.CompoundTag getUpdateNBT() {
+        return writeNBT();
+    }
+
+    @Override
+    protected void handleUpdateNBT(net.minecraft.nbt.CompoundTag tag) {
+        readNBT(tag);
+    }
 
     @Override
     public TurbineState getState() {

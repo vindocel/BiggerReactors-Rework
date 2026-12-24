@@ -123,6 +123,11 @@ public interface IReactorSimulation extends ISerializable, IDebuggable {
 
         long insertFuel(long amount, boolean simulated);
 
+        /** Added 2026-12-24: share is the blutonium part of the inserted fuel, 0 to 1; only drawn. */
+        default long insertFuel(long amount, double share, boolean simulated) { return insertFuel(amount, simulated); }
+
+        default double blutoniumShare() { return 0; }
+
         long insertWaste(long amount, boolean simulated);
 
         long extractFuel(long amount, boolean simulated);
@@ -134,6 +139,8 @@ public interface IReactorSimulation extends ISerializable, IDebuggable {
         double burnedLastTick();
 
         void restoreStored(long fuel, long waste);
+
+        default void restoreStored(long fuel, long waste, double share) { restoreStored(fuel, waste); }
     }
 //?} else if =1.21.1 {
 /*        double burnedLastTick();

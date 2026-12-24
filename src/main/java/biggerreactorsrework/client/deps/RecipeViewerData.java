@@ -1,10 +1,8 @@
 package biggerreactorsrework.client.deps;
 
 import biggerreactorsrework.Config;
-import biggerreactorsrework.client.EnergyBar;
-import biggerreactorsrework.client.GaugeBar;
-import biggerreactorsrework.client.GuiArt;
-import biggerreactorsrework.client.GuiTheme;
+import biggerreactorsrework.client.screen.MachineArt;
+import biggerreactorsrework.client.screen.MachineLook;
 import biggerreactorsrework.core.client.gui.RenderHelper;
 import biggerreactorsrework.registries.FluidTransitionRegistry;
 import biggerreactorsrework.registries.ReactorModeratorRegistry;
@@ -13,7 +11,6 @@ import biggerreactorsrework.registries.TurbineCoilRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
@@ -24,7 +21,6 @@ import net.minecraft.util.Mth;
 /*import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
@@ -37,6 +33,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.AirBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
+import steelframe.api.paint.Canvas;
+import steelframe.api.widget.EnergyGauge;
+import steelframe.api.widget.ProgressArrow;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +45,15 @@ import java.util.function.ToDoubleFunction;
 /** Recipe data and drawing shared by the optional recipe viewer plugins (client side). */
 public final class RecipeViewerData {
     private RecipeViewerData() {
+    }
+
+    /** Draws like the screens of the mod, in the light or dark look of the recipe viewer. */
+    //? if >=26.1 {
+    public static Canvas canvas(GuiGraphicsExtractor graphics, boolean dark) {
+    //?} else {
+    /*public static Canvas canvas(GuiGraphics graphics, boolean dark) {
+    *///?}
+        return Canvas.of(graphics, Minecraft.getInstance().font, MachineLook.INDUSTRIAL_PROCESSOR.theme(dark));
     }
 
     public record ModeratorBlock(ItemStack block, ReactorModeratorRegistry.IModeratorProperties properties) {
@@ -140,34 +149,26 @@ public final class RecipeViewerData {
 
         public int outputY() {
             return height() - 18;
-//? if =26.1.2 || =26.3 {
         }
 
-        public void draw(GuiGraphicsExtractor g) {
-            Font font = Minecraft.getInstance().font;
-//?} else if =1.21.1 {
-/*        }
-
-        public void draw(GuiGraphics g) {
-            Font font = Minecraft.getInstance().font;
-*/
-//?}
-            GuiArt.slot(g, 0, inputY(), 18);
-            GuiArt.slot(g, 0, outputY(), 18);
+        public void draw(Canvas c) {
+            int text = c.theme().text();
+            c.slot(0, inputY(), 18, 18);
+            c.slot(0, outputY(), 18, 18);
             int top = inputY() + 20, bottom = outputY() - 2;
-            g.fill(8, top, 10, bottom - 3, GuiTheme.textColor());
+            c.fill(8, top, 10, bottom - 3, text);
             for (int i = 0; i < 4; i++) {
-                g.fill(5 + i, bottom - 4 + i, 13 - i, bottom - 3 + i, GuiTheme.textColor());
+                c.fill(5 + i, bottom - 4 + i, 13 - i, bottom - 3 + i, text);
             }
             Component title = Component.empty()
                     .append(input.getHoverName().copy().withColor(COLD))
-                    .append(Component.literal(" → ").withColor(GuiTheme.textColor()))
+                    .append(Component.literal(" → ").withColor(text))
                     .append(output.getHoverName().copy().withColor(HOT));
-            GuiArt.scrollingText(g, font, title, Stats.rowX(), 2, WIDTH - Stats.rowX(), GuiTheme.textColor());
-            Stats.drawRows(g, stats, Stats.ROW, WIDTH);
+            MachineArt.scrollingText(c, title, Stats.rowX(), 2, WIDTH - Stats.rowX(), text);
+            Stats.drawRows(c, stats, Stats.ROW, WIDTH);
             for (int i = 0; i < notes.size(); i++) {
                 int y = (stats.size() + 1 + i) * Stats.ROW + 2;
-                GuiArt.scrollingText(g, font, notes.get(i), Stats.rowX(), y, WIDTH - Stats.rowX(), noteColors.get(i) == 0 ? GuiTheme.textColor() : noteColors.get(i));
+                MachineArt.scrollingText(c, notes.get(i), Stats.rowX(), y, WIDTH - Stats.rowX(), noteColors.get(i) == 0 ? text : noteColors.get(i));
             }
         }
 
@@ -277,73 +278,39 @@ public final class RecipeViewerData {
         /** The slot frame for the block or fluid, centered on the left. */
         public static int slotY(List<Stat> stats) {
             return (height(stats) - 18) / 2;
-//? if =26.1.2 || =26.3 {
         }
 
-        public static void draw(GuiGraphicsExtractor g, List<Stat> stats) {
-            GuiArt.slot(g, 0, slotY(stats), 18);
-//?} else if =1.21.1 {
-/*        }
-
-        public static void draw(GuiGraphics g, List<Stat> stats) {
-            GuiArt.slot(g, 0, slotY(stats), 18);
-*/
-//?}
-            drawRows(g, stats, 0, WIDTH);
-//? if =26.1.2 || =26.3 {
+        public static void draw(Canvas c, List<Stat> stats) {
+            c.slot(0, slotY(stats), 18, 18);
+            drawRows(c, stats, 0, WIDTH);
         }
 
         /** The rows only, from {@code top}, with the values ending at {@code width}. */
-        public static void drawRows(GuiGraphicsExtractor g, List<Stat> stats, int top, int width) {
-            Font font = Minecraft.getInstance().font;
-//?} else if =1.21.1 {
-/*        }
-
-        /^* The rows only, from {@code top}, with the values ending at {@code width}. ^/
-        public static void drawRows(GuiGraphics g, List<Stat> stats, int top, int width) {
-            Font font = Minecraft.getInstance().font;
-*/
-//?}
-            int text = GuiTheme.textColor();
+        public static void drawRows(Canvas c, List<Stat> stats, int top, int width) {
+            int text = c.theme().text();
             for (int i = 0; i < stats.size(); i++) {
                 Stat stat = stats.get(i);
-                int y = top + i * ROW + 2;
-//? if =26.1.2 || =26.3 {
-                GuiArt.scrollingText(g, font, Component.translatable(KEY + stat.name()).getString(), LABEL_X, y, MARK_X - LABEL_X - 2, text);
-                g.text(font, mark(stat), MARK_X, y, color(stat), false);
-                int barY = y + 1;
-//?} else if =1.21.1 {
-/*                GuiArt.scrollingText(g, font, Component.translatable(KEY + stat.name()).getString(), LABEL_X, y, MARK_X - LABEL_X - 2, text);
-                g.drawString(font, mark(stat), MARK_X, y, color(stat), false);
-                int barY = y + 1;
-*/
-//?}
-                // Modified 2026-10-27: neutral property-bar chrome follows the active drawing theme.
-                g.fill(BAR_X - 1, barY - 1, BAR_X + BAR_WIDTH + 1, barY + BAR_HEIGHT + 1, GuiTheme.chromeColor(BAR_FRAME));
-                g.fill(BAR_X, barY, BAR_X + BAR_WIDTH, barY + BAR_HEIGHT, GuiTheme.chromeColor(BAR_TRACK));
+                int y = top + i * ROW + 2, barY = y + 1, color = color(stat);
+                c.scrollingText(Component.translatable(KEY + stat.name()).getString(), LABEL_X, y, MARK_X - LABEL_X - 2, text);
+                c.text(mark(stat), MARK_X, y, color);
+                c.fillChrome(BAR_X - 1, barY - 1, BAR_X + BAR_WIDTH + 1, barY + BAR_HEIGHT + 1, BAR_FRAME);
+                c.fillChrome(BAR_X, barY, BAR_X + BAR_WIDTH, barY + BAR_HEIGHT, BAR_TRACK);
                 int fill = stat.max() <= 0 ? 0 : (int) Math.round(BAR_WIDTH * stat.value() / stat.max());
-                if (stat.value() > 0) {
-                    fill = Math.max(1, fill);
-                }
-//? if =26.1.2 || =26.3 {
-                g.fill(BAR_X, barY, BAR_X + fill, barY + BAR_HEIGHT, color(stat));
-                g.fill(BAR_X, barY, BAR_X + fill, barY + 1, ARGB.srgbLerp(0.35f, color(stat), GuiArt.WHITE));
+                if (stat.value() > 0) fill = Math.max(1, fill);
+                c.fill(BAR_X, barY, BAR_X + fill, barY + BAR_HEIGHT, color);
+                c.fill(BAR_X, barY, BAR_X + fill, barY + 1, lighter(color));
                 String value = display(stat);
-                // Modified 2026-11-03: keep the readout inside its column, even when the value scrolls.
-                int valueLeft = BAR_X + BAR_WIDTH + 3;
-//?} else if =1.21.1 {
-/*                g.fill(BAR_X, barY, BAR_X + fill, barY + BAR_HEIGHT, color(stat));
-                g.fill(BAR_X, barY, BAR_X + fill, barY + 1, FastColor.ARGB32.lerp(0.35f, color(stat), GuiArt.WHITE));
-                String value = display(stat);
-                int valueLeft = BAR_X + BAR_WIDTH + 3;
-*/
-//?}
-                int valueWidth = width - valueLeft;
-                if (valueWidth > 0) {
-                    int x = Math.max(valueLeft, width - font.width(value));
-                    GuiArt.scrollingText(g, font, value, x, y, width - x, text);
-                }
+                int valueLeft = BAR_X + BAR_WIDTH + 3, x = Math.max(valueLeft, width - c.font().width(value));
+                c.scrollingText(value, x, y, width - x, text);
             }
+        }
+
+        private static int lighter(int color) {
+            //? if >=26.1 {
+            return ARGB.srgbLerp(0.35f, color, 0xFFFFFFFF);
+            //?} else {
+            /*return FastColor.ARGB32.lerp(0.35f, color, 0xFFFFFFFF);
+            *///?}
         }
 
         /** Index of the row under the mouse, or -1. */
@@ -454,19 +421,19 @@ public final class RecipeViewerData {
 
         public static final int CYANITE_PER_INGOT = 2;
         public static final int WIDTH = 162;
-        public static final int HEIGHT = GaugeBar.HEIGHT;
+        public static final int HEIGHT = MachineArt.GAUGE_HEIGHT;
         /** Slot frames (18x18); the items go 1 px inside. */
         public static final int INPUT_X = 48;
         public static final int OUTPUT_X = 112;
         public static final int SLOT_Y = 15;
         public static final int ARROW_X = 80;
         public static final int ARROW_Y = 15;
-        public static final int ARROW_WIDTH = 24;
-        public static final int ARROW_HEIGHT = 18;
+        public static final int ARROW_WIDTH = ProgressArrow.WIDTH;
+        public static final int ARROW_HEIGHT = ProgressArrow.HEIGHT;
         public static final int ENERGY_X = 0;
         public static final int WATER_X = 22;
 
-        public static final int PRODUCT_X = WIDTH - GaugeBar.WIDTH;
+        public static final int PRODUCT_X = WIDTH - MachineArt.GAUGE_WIDTH;
 
         public static int ticks() {
             return Config.CONFIG.IndustrialProcessor.TotalWorkTime;
@@ -478,33 +445,23 @@ public final class RecipeViewerData {
 
         public static long water() {
             return (long) Config.CONFIG.IndustrialProcessor.WaterConsumptionPerTick * ticks();
-//? if =26.1.2 || =26.3 {
         }
 
-        public static void draw(GuiGraphicsExtractor g) { draw(g, null); }
+        public static void draw(Canvas c, biggerreactorsrework.machine.recipe.ReprocessingRecipe recipe) {
+            EnergyGauge.draw(c, ENERGY_X, 0, MachineArt.GAUGE_WIDTH, HEIGHT, EnergyGauge.fraction(
+                    (long) recipe.energy() * recipe.duration(), Config.CONFIG.IndustrialProcessor.EnergyTankCapacity), false);
+            // The viewers draw the filled tanks themselves, as ingredients.
+            MachineArt.fluid(c, WATER_X, 0, 0, 1, FluidStack.EMPTY);
+            MachineArt.fluid(c, PRODUCT_X, 0, 0, 1, FluidStack.EMPTY);
+            c.slot(INPUT_X, SLOT_Y, 18, 18);
+            c.slot(OUTPUT_X, SLOT_Y, 18, 18);
+            long cycle = Math.max(1, recipe.duration()) * 50L;
+            ProgressArrow.draw(c, ARROW_X, ARROW_Y, Util.getMillis() % cycle / (double) cycle);
+        }
 
-        public static void draw(GuiGraphicsExtractor g, biggerreactorsrework.machine.recipe.ReprocessingRecipe recipe) {
-            long energy = recipe == null ? energy() : (long)recipe.energy()*recipe.duration();
-//?} else if =1.21.1 {
-/*        }
-
-        public static void draw(GuiGraphics g) { draw(g, null); }
-
-        public static void draw(GuiGraphics g, biggerreactorsrework.machine.recipe.ReprocessingRecipe recipe) {
-            long energy = recipe == null ? energy() : (long)recipe.energy()*recipe.duration();
-*/
-//?}
-            long water = recipe == null ? water() : recipe.totalFluid();
-            int ticks = recipe == null ? ticks() : recipe.duration();
-            EnergyBar.draw(g, ENERGY_X, 0, GaugeBar.WIDTH, HEIGHT,
-                    EnergyBar.fraction(energy, Config.CONFIG.IndustrialProcessor.EnergyTankCapacity));
-            // Modified 2026-10-27: viewer ingredient renderers draw the complete decorated gauge once.
-            GaugeBar.drawFluid(g, WATER_X, 0, 0, 1, Fluids.EMPTY);
-            GaugeBar.drawFluid(g, PRODUCT_X, 0, 0, Config.CONFIG.IndustrialProcessor.WaterTankCapacity, Fluids.EMPTY);
-            GuiArt.slot(g, INPUT_X, SLOT_Y, 18);
-            GuiArt.slot(g, OUTPUT_X, SLOT_Y, 18);
-            long cycle = Math.max(1, ticks) * 50L;
-            GaugeBar.drawProgressArrow(g, ARROW_X, ARROW_Y, Util.getMillis() % cycle, cycle);
+        /** A full tank of {@code fluid}, as the machine shows it. */
+        public static void drawTank(Canvas c, int x, int y, FluidStack fluid) {
+            MachineArt.fluid(c, x, y, 1, 1, fluid);
         }
 
         public static List<Component> energyTooltip() { return energyTooltip(null); }

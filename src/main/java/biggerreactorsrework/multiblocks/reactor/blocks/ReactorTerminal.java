@@ -52,4 +52,21 @@ public class ReactorTerminal extends ReactorBaseBlock implements IAssemblyStateB
     public boolean usesReactorState() {
         return true;
     }
+
+    /** Faces the player until the multiblock is assembled. */
+    @Override
+    public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+        return defaultBlockState().setValue(biggerreactorsrework.core.util.BlockStates.FACING, context.getNearestLookingDirection().getOpposite());
+    }
+
+    @Override
+    public boolean hasDynamicLightEmission(BlockState state) {
+        return true;
+    }
+
+    /** Added 2026-12-24: lights the room but not its own faces, which take the light in front like the wall around. */
+    @Override
+    public int getLightEmission(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        return biggerreactorsrework.multiblocks.MachineLighting.ownPosition(state, level, pos);
+    }
 }

@@ -1,163 +1,121 @@
 package biggerreactorsrework.multiblocks.battery.client;
 
-import biggerreactorsrework.client.*;
-import biggerreactorsrework.core.client.gui.screens.ModScreen;
+import biggerreactorsrework.client.screen.MachineArt;
+import biggerreactorsrework.client.screen.MachineIcons;
+import biggerreactorsrework.client.screen.MachineLook;
+import biggerreactorsrework.client.screen.MachineScreen;
 import biggerreactorsrework.multiblocks.battery.containers.BatteryRedstonePortContainer;
-//? if =26.1.2 || =26.3 {
 import biggerreactorsrework.multiblocks.battery.tiles.BatteryRedstonePortTile;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
-//?} else if =1.21.1 {
-/*import biggerreactorsrework.multiblocks.battery.tiles.BatteryRedstonePortTile;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-*/
-//?}
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Inventory;
-
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import steelframe.api.bind.Bind;
+import steelframe.api.icon.Icon;
+import steelframe.api.icon.Icons;
+import steelframe.api.screen.Panel;
+import steelframe.api.screen.ScreenBuilder;
+import steelframe.api.screen.Tab;
+import steelframe.api.widget.Button;
+import steelframe.api.widget.Field;
 
-/** Added 2026-10-30: native battery frame, mode tabs and a contextual percentage field. */
-public final class BatteryRedstonePortScreen extends ModScreen<BatteryRedstonePortContainer> {
-    private static final int PANEL_X = 28, WIDTH = 220, HEIGHT = 210;
-    private static final RedstoneIcon[] ICONS = {RedstoneIcon.DISABLED, RedstoneIcon.ABOVE, RedstoneIcon.BELOW,
-            RedstoneIcon.image(GuiIcon.BATTERY), RedstoneIcon.image(GuiIcon.BATTERY)};
-    private final ArrayList<Button> tabs = new ArrayList<>();
+/** One tab per charge condition, edited as a draft until it is applied. */
+public final class BatteryRedstonePortScreen extends MachineScreen<BatteryRedstonePortContainer> {
+    private static final int WIDTH = 220, X = 10, LINE = WIDTH - 2 * X;
+    private static final List<Icon> ICONS = List.of(Icons.REDSTONE_DISABLED, Icons.REDSTONE_ABOVE, Icons.REDSTONE_BELOW,
+            MachineIcons.BATTERY, MachineIcons.BATTERY);
+
     private int mode;
-    private boolean draftLoaded;
-    private EditBox threshold;
-    private Button apply, enter, revert;
+    private boolean loaded;
+    private String threshold = "";
 
     public BatteryRedstonePortScreen(BatteryRedstonePortContainer menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, PANEL_X + WIDTH, HEIGHT);
-        inventoryLabelY = 1000;
+        super(menu, inventory, title, WIDTH, 210);
     }
-    private Component text(String key, Object... args) { return Component.translatable("screen.biggerreactorsrework.battery_redstone." + key, args); }
-    private boolean percentage() { return mode == 1 || mode == 2; }
-    private static double parse(String value) {
-        try { return Double.parseDouble(value.replace(',', '.')); }
-        catch (NumberFormatException e) { return Double.NaN; }
-    }
-    private double selectedThreshold() { return percentage() ? parse(threshold.getValue()) : menu.tile.threshold(); }
-    private boolean valid() { return BatteryRedstonePortTile.valid(mode, selectedThreshold()); }
 
-    private Button iconButton(int x, int y, RedstoneIcon icon, Component label, Button.OnPress action) {
-//? if =26.1.2 || =26.3 {
-        var button = addRenderableWidget(new Button(leftPos + x, topPos + y, 15, 15, label, action, supplier -> supplier.get()) {
-            @Override protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
-                icon.button(g, getX(), getY(), getWidth(), getHeight(), isHoveredOrFocused(), !active, GuiFrame.BATTERY);
-//?} else if =1.21.1 {
-/*        var button = addRenderableWidget(new Button(leftPos + x, topPos + y, 15, 15, label, action, supplier -> supplier.get()) {
-            @Override protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partial) {
-                icon.button(g, getX(), getY(), getWidth(), getHeight(), isHoveredOrFocused(), !active, GuiFrame.BATTERY);
-*/
-//?}
-            }
-        });
-        button.setTooltip(Tooltip.create(label));
-        return button;
+    /** Centers the panel together with its column of tabs. */
+    @Override
+    protected int panelOffsetX() {
+        return 14;
     }
-    @Override protected void init() {
-        String draft = threshold == null ? Double.toString(menu.tile.threshold()) : threshold.getValue();
-        super.init();
-        tabs.clear();
-        for (int i = 0; i < ICONS.length; i++) {
-            final int index = i, y = 4 + i * 25;
-            var button = addRenderableWidget(new Button(leftPos + GuiFrame.tabButtonX(0, true), topPos + y + GuiFrame.TAB_BUTTON_TOP,
-//? if =26.1.2 || =26.3 {
-                    GuiFrame.TAB_BUTTON, GuiFrame.TAB_BUTTON, text("mode." + i), b -> { mode = index; refresh(); }, supplier -> supplier.get()) {
-                @Override protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
-                    GuiArt.tabButton(g, leftPos, topPos + y, true, isHoveredOrFocused(), mode == index, GuiFrame.BATTERY);
-//?} else if =1.21.1 {
-/*                    GuiFrame.TAB_BUTTON, GuiFrame.TAB_BUTTON, text("mode." + i), b -> { mode = index; refresh(); }, supplier -> supplier.get()) {
-                @Override protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partial) {
-                    GuiArt.tabButton(g, leftPos, topPos + y, true, isHoveredOrFocused(), mode == index, GuiFrame.BATTERY);
-*/
-//?}
-                    ICONS[index].tab(g, leftPos, topPos + y, true);
-                }
-            });
-            button.setTooltip(Tooltip.create(text("mode." + i)));
-            tabs.add(button);
+
+    @Override
+    protected MachineLook look() {
+        return MachineLook.BATTERY;
+    }
+
+    private static Component text(String key, Object... args) {
+        return Component.translatable("screen.biggerreactorsrework.battery_redstone." + key, args);
+    }
+
+    @Override
+    protected void buildMachine(ScreenBuilder screen) {
+        for (int i = 0; i < ICONS.size(); i++) {
+            int index = i;
+            Icon icon = ICONS.get(i);
+            Tab tab = Tab.left(icon, text("mode." + i)).selectedWhen(() -> mode == index).onClick(() -> mode = index)
+                    .disabledWhen(() -> !loaded, Component::empty);
+            screen.tab(icon.library() ? tab : tab.paintContent(MachineArt.tabIcon(icon)));
         }
-        threshold = addRenderableWidget(new EditBox(font, leftPos + PANEL_X + 10, topPos + 119, 170, 16, text("threshold")));
-        threshold.setMaxLength(16);
-        threshold.setValue(draft);
-        threshold.setResponder(value -> refresh());
-        enter = iconButton(PANEL_X + WIDTH - 26, 119, RedstoneIcon.ENTER, text("apply"), b -> apply());
-        revert = iconButton(PANEL_X + WIDTH - 44, 188, RedstoneIcon.REVERT, text("revert"), b -> load());
-        apply = iconButton(PANEL_X + WIDTH - 26, 188, RedstoneIcon.CONFIRM, text("apply"), b -> apply());
-        if (!draftLoaded && menu.tile.settingsReady) load();
-        refresh();
+        screen.home(this::home);
     }
+
     private void load() {
         mode = menu.tile.mode().ordinal();
-        threshold.setValue(Double.toString(menu.tile.threshold()));
-        draftLoaded = true;
-        refresh();
+        threshold = Double.toString(menu.tile.threshold());
+        loaded = true;
     }
-    @Override public void containerTick() {
+
+    @Override
+    public void containerTick() {
         super.containerTick();
-        if (!draftLoaded && menu.tile.settingsReady) load();
+        if (!loaded && menu.tile.settingsReady) load();
     }
-    private void refresh() {
-        if (threshold == null || apply == null) return;
-        threshold.visible = enter.visible = percentage();
-        threshold.setEditable(draftLoaded);
-        tabs.forEach(tab -> tab.active = draftLoaded);
-        revert.active = draftLoaded;
-        apply.active = enter.active = draftLoaded && valid();
-        threshold.setTextColor(valid() ? 0xFFE0E0E0 : 0xFFFF7777);
+
+    private boolean percentage() {
+        return mode == 1 || mode == 2;
     }
+
+    private double selectedThreshold() {
+        if (!percentage()) return menu.tile.threshold();
+        try {
+            return Double.parseDouble(threshold.replace(',', '.'));
+        } catch (NumberFormatException e) {
+            return Double.NaN;
+        }
+    }
+
+    private boolean ready() {
+        return loaded && BatteryRedstonePortTile.valid(mode, selectedThreshold());
+    }
+
     private void apply() {
-        if (draftLoaded && valid()) menu.runRequest("configure", Map.of("mode", mode, "threshold", selectedThreshold()));
-//? if =26.1.2 || =26.3 {
+        if (ready()) menu.runRequest("configure", Map.of("mode", mode, "threshold", selectedThreshold()));
     }
-    @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
-        GuiArt.panel(g, leftPos + PANEL_X, topPos, WIDTH, HEIGHT, GuiFrame.BATTERY);
-//?} else if =1.21.1 {
-/*    }
-    @Override protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
-        GuiArt.panel(g, leftPos + PANEL_X, topPos, WIDTH, HEIGHT, GuiFrame.BATTERY);
-*/
-//?}
-        GuiFrame.BATTERY.ear(g, leftPos, topPos + 4, 127, true);
-//? if =26.1.2 || =26.3 {
+
+    private void home(Panel panel) {
+        text(panel, X, 8, LINE, title::getString);
+        text(panel, X, 30, LINE, () -> text("mode." + mode).getString());
+        panel.paint(c -> {
+            int y = 50;
+            for (var line : c.font().split(text("help." + mode), LINE)) {
+                c.text(line, X, y, c.theme().text());
+                y += c.font().lineHeight;
+            }
+            if (percentage()) c.text(text("threshold"), X, 107, c.theme().text());
+            if (loaded && !ready()) c.text(text("invalid"), X, 140, c.theme().errorColor());
+        });
+        panel.add(Field.text(Bind.of(() -> threshold, value -> threshold = value)).maxLength(16).size(170, 16)
+                .disabledWhen(() -> !loaded, Component.empty()).visibleWhen(this::percentage), X, 119);
+        panel.add(Button.icon(Icons.ENTER, this::apply).size(15, 15).tooltip(text("apply"))
+                .disabledWhen(() -> !ready(), Component.empty()).visibleWhen(this::percentage), WIDTH - 26, 119);
+        text(panel, X, 157, LINE, () -> text("charge", String.format(Locale.ROOT, "%.2f", menu.tile.charge)).getString());
+        text(panel, X, 170, LINE, () -> text(!loaded ? "loading" : !menu.tile.assembled ? "unassembled"
+                : menu.tile.output ? "on" : "off").getString());
+        panel.add(Button.icon(Icons.REVERT, this::load).size(15, 15).tooltip(text("revert"))
+                .disabledWhen(() -> !loaded, Component.empty()), WIDTH - 44, 188);
+        panel.add(Button.icon(Icons.CONFIRM, this::apply).size(15, 15).tooltip(text("apply"))
+                .disabledWhen(() -> !ready(), Component.empty()), WIDTH - 26, 188);
     }
-    @Override protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        int x = PANEL_X + 10;
-//?} else if =1.21.1 {
-/*    }
-    @Override public void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        int x = PANEL_X + 10;
-*/
-//?}
-        GuiArt.scrollingText(g, font, title.getString(), x, 8, WIDTH - 20, GuiTheme.textColor());
-        GuiArt.scrollingText(g, font, text("mode." + mode).getString(), x, 30, WIDTH - 20, GuiTheme.textColor());
-        int y = 50;
-//? if =26.1.2 || =26.3 {
-        for (var line : font.split(text("help." + mode), WIDTH - 20)) {
-            g.text(font, line, x, y, GuiTheme.textColor(), false); y += font.lineHeight;
-        }
-        if (percentage()) g.text(font, text("threshold"), x, 107, GuiTheme.textColor(), false);
-        if (draftLoaded && !valid()) g.text(font, text("invalid"), x, 140, 0xFF9F2828, false);
-        GuiArt.scrollingText(g, font, text("charge", String.format(Locale.ROOT, "%.2f", menu.tile.charge)).getString(), x, 157, WIDTH - 20, GuiTheme.textColor());
-//?} else if =1.21.1 {
-/*        for (var line : font.split(text("help." + mode), WIDTH - 20)) {
-            g.drawString(font, line, x, y, GuiTheme.textColor(), false); y += font.lineHeight;
-        }
-        if (percentage()) g.drawString(font, text("threshold"), x, 107, GuiTheme.textColor(), false);
-        if (draftLoaded && !valid()) g.drawString(font, text("invalid"), x, 140, 0xFF9F2828, false);
-        GuiArt.scrollingText(g, font, text("charge", String.format(Locale.ROOT, "%.2f", menu.tile.charge)).getString(), x, 157, WIDTH - 20, GuiTheme.textColor());
-*/
-//?}
-        GuiArt.scrollingText(g, font, text(!draftLoaded ? "loading" : !menu.tile.assembled ? "unassembled" : menu.tile.output ? "on" : "off").getString(),
-                x, 170, WIDTH - 20, GuiTheme.textColor());
-    }
-    @Override protected GuiFrame frame() { return GuiFrame.BATTERY; }
 }

@@ -26,6 +26,9 @@ import biggerreactorsrework.multiblocks.reactor.state.ReactorActivity;
 import biggerreactorsrework.multiblocks.reactor.state.ReactorState;
 import biggerreactorsrework.multiblocks.reactor.state.ReactorType;
 import biggerreactorsrework.multiblocks.reactor.tiles.*;
+import biggerreactorsrework.multiblocks.terminal.TerminalDisplay;
+import biggerreactorsrework.multiblocks.terminal.TerminalRules;
+import biggerreactorsrework.multiblocks.terminal.TerminalStatus;
 import biggerreactorsrework.multiblocks.reactor.util.ReactorTransitionTank;
 import biggerreactorsrework.registries.ReactorModeratorRegistry;
 import biggerreactorsrework.core.CoreEvents;
@@ -190,6 +193,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
     private ReactorActivity reactorActivity = ReactorActivity.INACTIVE;
 
     private final Set<ReactorTerminalTile> terminals = new HashSet<>();
+    private final biggerreactorsrework.multiblocks.terminal.TerminalMonitor terminalMonitor = new biggerreactorsrework.multiblocks.terminal.TerminalMonitor();
 
     public net.minecraft.core.BlockPos appearancePos(net.minecraft.core.BlockPos fallback) {
         net.minecraft.core.BlockPos anchor = null;
@@ -502,6 +506,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
     @Override
     public void onDisassembled() {
         biggerreactorsrework.audio.MachineAudio.publish(0, min(), max(), terminals, false, 0);
+        terminalMonitor.reset();
         manifolds.forEach(manifold->setManifoldLight(manifold,false));
         if(capacityEstimate!=null)capacityEstimate.cancel(true);
         capacityEstimate=null;statisticsProfile="";
@@ -650,11 +655,51 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
         }
 
         updateFuelRenderingLevel();
+        updateTerminals();
 
         if (CoreEvents.tickNumber() % 2 == 0 || forceDirty) {
             forceDirty = false;
             dirty();
         }
+    }
+
+    private void updateTerminals() {
+        var fuel = simulation.fuelTank();
+        var thermal = simulation.thermal();
+        boolean active = isActive();
+        var found = active ? TerminalRules.reactor(fuel.usableFuel(), controlRods.stream().allMatch(rod -> rod.getInsertion() >= 100),
+                thermal.missingCoolant(), simulation.battery() != null ? thermal.discardedRF() : thermal.blockedOutput(),
+                fuel.waste(), Config.CONFIG.Reactor.FuelMBPerIngot, fuel.capacity()) : null;
+        terminalMonitor.tick(level, terminals, active, found, this::terminalDisplay);
+    }
+
+    /** Blutonium part of the fuel, in mB; never more than the fuel. */
+    public static long blutonium(biggerreactorsrework.multiblocks.reactor.simulation.IReactorSimulation.IFuelTank tank) {
+        long fuel = tank.fuel();
+        return fuel <= 0 ? 0 : Math.min(fuel, Math.round(fuel * tank.blutoniumShare()));
+    }
+
+    /** Gauges: fuel with waste, waste, reaction, output, coolant, waste with blutonium (index 4 is 0 on a solid reactor). */
+    private TerminalDisplay terminalDisplay(TerminalStatus status) {
+        var fuel = simulation.fuelTank();
+        var thermal = simulation.thermal();
+        var battery = simulation.battery();
+        var coolant = simulation.coolantTank();
+        var config = Config.CONFIG.Reactor;
+        double fullHeat = thermal.rods() * thermal.burnPerRod() * config.Thermal.snapshot(config.PerFuelRodCapacity, config.CoolantTankAmountPerFuelRod).heatPerFuel();
+        int waste = TerminalDisplay.pixels(fuel.waste(), fuel.capacity(), 7);
+        int stored = TerminalDisplay.pixels(fuel.totalStored(), fuel.capacity(), 7);
+        if (fuel.usableFuel() > 0 && stored == waste) {
+            if (stored < 7) stored++;
+            else waste--;
+        }
+        long blutonium = blutonium(fuel);
+        int blutoniumRows = biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank.terminalRows(waste, stored, fuel.waste(), blutonium, fuel.fuel() - blutonium, fuel.capacity(), 7);
+        int reaction = TerminalDisplay.pixels(thermal.generated(), fullHeat, 18);
+        if (battery != null || coolant == null)
+            return TerminalDisplay.of(status, false, stored, waste, reaction, battery == null ? 0 : TerminalDisplay.pixels(battery.stored(), battery.capacity(), 9), 0, blutoniumRows);
+        return TerminalDisplay.of(status, true, stored, waste, reaction, TerminalDisplay.pixels(coolant.vaporAmount(), coolant.perSideCapacity(), 9),
+                TerminalDisplay.pixels(coolant.liquidAmount(), coolant.perSideCapacity(), 9), blutoniumRows);
     }
 
     long currentFuelRenderLevel = 0;
@@ -689,6 +734,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
         if (simulation == null || simulation.fuelTank().capacity() == 0) {
             return;
         }
+        updateBlutoniumStep(forceFullUpdate);
 
         long capacity = simulation.fuelTank().capacity();
         long rodPixels = fuelRodsByLevel.size() * 16L;
@@ -771,12 +817,29 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
         currentWasteRenderLevel = wastePixels;
     }
 
+    int currentBlutoniumStep = 0;
+
+    /** Added 2026-12-24: tells the rods how blue to draw the fuel, only when the visible step changes. */
+    private void updateBlutoniumStep(boolean force) {
+        var tank = simulation.fuelTank();
+        int step = biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank.rodStep(tank.fuel(), tank.blutoniumShare());
+        if (!force && step == currentBlutoniumStep) return;
+        currentBlutoniumStep = step;
+        for (var rod : fuelRods) {
+            if (rod.blutoniumStep == step) continue;
+            rod.blutoniumStep = step;
+            level.sendBlockUpdated(rod.getBlockPos(), rod.getBlockState(), rod.getBlockState(), 2);
+        }
+    }
+
     private void distributeFuel() {
         if (simulation == null) {
             return;
         }
         simulation.settle();
         if (simulation.fuelTank().totalStored() > 0 && !fuelRods.isEmpty()) {
+            double share = simulation.fuelTank().blutoniumShare();
+            for (var rod : fuelRods) rod.blutoniumShare = share;
             // Transfer only whole, unconsumed units; the fractional unit stays with persistent simulationData.
             long fuelToDistribute = simulation.fuelTank().extractFuel(Long.MAX_VALUE, false);
             long fuelLeft = fuelToDistribute;
@@ -825,16 +888,20 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
         }
         long totalFuel = 0;
         long totalWaste = 0;
+        double share = 0;
         //noinspection ForLoopReplaceableByForEach
         for (int i = 0; i < fuelRods.size(); i++) {
             final var fuelRod = fuelRods.get(i);
+            share = biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank.mix(totalFuel, share, fuelRod.fuel, fuelRod.blutoniumShare);
             totalFuel += fuelRod.fuel;
             totalWaste += fuelRod.waste;
             fuelRod.fuel = 0;
             fuelRod.waste = 0;
+            fuelRod.blutoniumShare = 0;
         }
         var preserved=simulation.save();var savedTank=preserved.getCompound("fuelTank");
         long fuel=simulation.fuelTank().fuel(),waste=simulation.fuelTank().waste();
+        savedTank.put("blutoniumShare",biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank.mix(fuel,simulation.fuelTank().blutoniumShare(),totalFuel,share));
         savedTank.put("fuel",fuel>Long.MAX_VALUE-totalFuel?Long.MAX_VALUE:fuel+totalFuel);
         savedTank.put("waste",waste>Long.MAX_VALUE-totalWaste?Long.MAX_VALUE:waste+totalWaste);
         preserved.put("fuelTank",savedTank);simulation.load(preserved);
@@ -874,10 +941,15 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
     }
 
     public synchronized long refuel(long mb, boolean simulated) {
+        return refuel(mb, 0, simulated);
+    }
+
+    /** share: blutonium part of the inserted fuel, 0 to 1; it only changes how the fuel is drawn. */
+    public synchronized long refuel(long mb, double share, boolean simulated) {
         if (simulation == null || assemblyState() != AssemblyState.ASSEMBLED) {
             return 0;
         }
-        long fuelInserted = simulation.fuelTank().insertFuel(mb, simulated);
+        long fuelInserted = simulation.fuelTank().insertFuel(mb, share, simulated);
         forceDirty |= fuelInserted > 0 && !simulated;
         return fuelInserted;
     }
@@ -914,6 +986,7 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
         reactorState.exhaustOrigin=coolantTankWrapper==null?"":biggerreactorsrework.registries.CoolantComponents.origin(coolantTankWrapper.fluidComponentsInTank(1));
         reactorState.wasteStored = simulation.fuelTank().waste();
         reactorState.fuelStored = simulation.fuelTank().fuel();
+        reactorState.blutoniumStored = blutonium(simulation.fuelTank());
         reactorState.fuelCapacity = simulation.fuelTank().capacity();
 
         if (coolantTank != null && coolantTankWrapper != null) {

@@ -37,7 +37,7 @@ Design your own reactor, turn its heat into steam, drive a turbine and store the
 | 🔁 Coolant circuits | Water, manufactured Liquid Obsidian and glowing Frozen Obsidian, and optional Cryo Fuel and liquid sodium circuits. |
 | ⚙️ Industrial Processor | One machine for cyanite recycling, Liquid Obsidian and Frozen Obsidian production, with separate item and fluid outputs. |
 | 🖥️ Redesigned interfaces | Metallic frames, clearer resource bars and consistent machine controls. |
-| 🔊 Original machine sounds | Distinct reactor, heat-exchanger and turbine sounds, with turbine audio following rotor speed and individual volume/mute controls for each multiblock. |
+| 🔊 Original machine sounds | Distinct reactor, heat-exchanger, turbine and Industrial Processor sounds, with turbine audio following rotor speed and individual volume/mute controls for each machine. |
 | 💡 Soft machine lighting | Operating terminals, reactor fuel, hot exchanger fluids and the running Industrial Processor emit a modest glow, and Frozen Obsidian makes reactor manifolds shine brighter than the fuel. |
 | 📊 Predictable numbers | Heat in kJ, fixed steam per coolant and a base FE per steam mB for each coil: work out your plant's output before you build it. Statistics show capacities, current and potential rates and bottlenecks. |
 | 🔋 Multiblock battery | Expandable FE storage, item charging and equipped-gear charging. |
@@ -71,7 +71,7 @@ Place **reactor coolant manifolds directly beside the fuel rods**. Feed a suppor
 - 🔗 More contact faces improve heat transfer.
 - 🛢️ Coolant stays contained inside the manifolds, with visible fluid inside the machine.
 - 🧱 Solid blocks left in spare spaces do not add moderator bonuses in liquid mode.
-- 🪣 Fill reactor, turbine and heat-exchanger fluid ports by hand with buckets, without opening a screen. A Heated Coolant Bucket remembers which coolant it came from; steam is a gas and only moves through tanks and pipes.
+- 🪣 Fill reactor, turbine and heat-exchanger fluid ports by hand with buckets, without opening a screen. The Industrial Processor side walls work the same way: fill or empty the input tank on its side and take the product from the output tank. A Heated Coolant Bucket remembers which coolant it came from; steam is a gas and only moves through tanks and pipes.
 - 💧 Fluid outlets automatically feed compatible pipes or tanks connected directly to them. The Industrial Processor does the same on faces configured for fluid output.
 - 🛠️ Recover stored cold coolant through the reactor inlet or stored hot coolant and water through their respective heat exchanger inlets.
 - ♨️ The reactor produces **steam or heated coolant**; the turbine produces the electricity.
@@ -127,11 +127,19 @@ A full hot output or missing cold coolant stops conversion for that moment, and 
 <!-- Industrial Processor block. -->
 ![Industrial Processor block](https://cdn.modrinth.com/data/IXXgM5v4/images/4a099fff37a6552ae37289a26e49043ca4d71e58.png)
 
+**See what it is doing from across the room.** Glass side tanks show the input and output fluids at their real level, and the front terminal changes with the machine:
+
+- 🔵 **Blue:** processing, with an animation for the current recipe.
+- 🔴 **Red:** waiting for items.
+- 🟡 **Yellow:** a fluid is missing or the output is full. The gauge that needs attention blinks.
+- ⚫ **Off:** no energy.
+
 ### ♻️ Fuel recycling and coolant production
 
 Eject cyanite from your reactor and recycle it into blutonium, or supply obsidian to manufacture cold coolant. Configure item, fluid and energy routes for automation.
 
 - ♻️ **2 cyanite ingots + water + FE → 1 blutonium ingot**, preserving the existing recipe and costs.
+- 🔵 Blutonium burns exactly like uranium in the reactor; its share of the fuel shows in blue in the fuel rods, the reactor screen and the terminal.
 - 🟣 **1 obsidian block + 100 mB water + FE → 100 mB Liquid Obsidian**.
 - 🧊 **1 blue ice + 200 mB Liquid Obsidian + FE → 100 mB Frozen Obsidian**.
 - 📦 Finished items are sent automatically through configured item output faces. Coolants leave through the fluid output. Only the output needed by the active recipe can block that process.
@@ -262,17 +270,28 @@ Redstone sensors follow the appearance of their own reactor, turbine or battery.
 
 ---
 
+## 📟 Terminals you can read from across the room
+
+The reactor, heat exchanger, turbine and battery terminals blend into the structure wall and show the machine's real state on a recessed 3D screen:
+
+- 🟢 **Running:** live gauges for fuel, coolant, steam, water, rotor speed or stored energy. The battery uses cyan.
+- 🔴 **Stopped:** switched off, or waiting for work.
+- 🟡 **Needs attention:** a gauge blinks at the reason the machine stopped or is wasting output, such as missing fuel, a full tank or a disengaged coil.
+
+---
+
 ## 🔊 Hear your power plant come to life
 
-**Machine audio is a new addition in this rework.** Your reactor, heat exchanger and turbine now have their own original operating sounds:
+**Machine audio is a new addition in this rework.** Your reactor, heat exchanger, turbine and Industrial Processor now have their own original operating sounds:
 
 - ⚛️ **Reactor:** a steady industrial hum with coolant-circulation texture.
 - 🔥 **Heat exchanger:** deep boiling and bubbling as it operates.
 - 🌀 **Turbine:** distinct blade passes with a restrained steam background, changing with rotor speed as it accelerates and slows down.
+- ⚙️ **Industrial Processor:** a slow, heavy press with a short release of air after each stroke.
 
 The sounds are positional and fade with distance, giving your plant an audible presence as you move around it.
 
-**Set the volume for each individual multiblock in its Settings window, or mute it completely.** Turning down one reactor leaves your other reactors, heat exchangers and turbines unchanged. These are your personal listening settings; they do not change another player's volume. Sharing a light/dark appearance across machines never shares their sound settings.
+**Set the volume for each individual machine in its Settings window, or mute it completely.** Turning down one reactor leaves your other machines unchanged. These are your personal listening settings; they do not change another player's volume. Sharing a light/dark appearance across machines never shares their sound settings.
 
 ---
 
@@ -299,7 +318,7 @@ Learn the plant inside the game:
 | ❄️ Ad Astra | The Cryo Fuel coolant option. |
 | 🛡️ Carry On | Protects assembled multiblocks from accidental pickup while keeping loose and disassembled parts carryable. |
 
-> 📦 **No additional mod is required.** The base mod runs with Minecraft and NeoForge alone.
+> 📦 **Requires Steelframe Lib.** Install the Steelframe Lib file for your Minecraft version on both client and server. No other mod is required.
 
 ---
 
@@ -308,9 +327,9 @@ Learn the plant inside the game:
 | Requirement | Version |
 | --- | --- |
 | 🎮 Minecraft | **1.21.1, 26.1.2 or 26.3** |
-| 🛠️ Loader | **NeoForge**: 21.1.264+ (1.21.1), 26.1.2.126+ (26.1.2), 26.3.0.99+ (26.3) |
+| 🛠️ Loader | **NeoForge**: 21.1.264+ (1.21.1), 26.1.2.126+ (26.1.2), 26.3.0.115+ (26.3) |
 | ☕ Java | **21** for 1.21.1; **25** for 26.x |
-| 📦 Additional required mods | **None** |
+| 📦 Additional required mods | **Steelframe Lib** (same Minecraft version, client and server) |
 
 ---
 

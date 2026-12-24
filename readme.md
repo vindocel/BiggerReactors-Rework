@@ -1,7 +1,7 @@
 # BiggerReactors-Rework
 
 BiggerReactors-Rework is an independent fork and rework of BiggerReactors for **Minecraft 1.21.1, 26.1.2 and 26.3 on NeoForge**.
-It runs with only Minecraft, NeoForge and this mod installed.
+It requires [Steelframe Lib](https://github.com/vindocel/Steelframe) (CurseForge and Modrinth: Steelframe Lib), which draws its screens, settings and guide; install the Steelframe Lib file for the same Minecraft version on both client and server. No other mod is required.
 
 - Mod id and namespace: `biggerreactorsrework`
 - Soft block lighting for operating terminals, reactor fuel, hot exchanger fluids and the running Industrial Processor.
@@ -10,7 +10,7 @@ It runs with only Minecraft, NeoForge and this mod installed.
 - Meant for new worlds. Worlds and machines from the original BiggerReactors are not migrated.
 - Optional recipe viewers show Industrial Processor recipes, moderator and coolant properties, turbine coils and heat-exchanger conversions. Machine shortcuts open the installed viewer. Integrations depend on the selected Minecraft target.
 - Optional CC:Tweaked integration: the reactor, turbine and heat-exchanger computer ports expose live telemetry and controls through native peripherals, including wired modems. OpenComputers support is retained separately for its compatible builds.
-- Minecraft 1.21.1 uses Java 21 / NeoForge 21.1.264; 26.1.2 uses Java 25 / NeoForge 26.1.2.126; 26.3 uses Java 25 / NeoForge 26.3.0.99. Use the artifact matching your Minecraft version.
+- Minecraft 1.21.1 uses Java 21 / NeoForge 21.1.264; 26.1.2 uses Java 25 / NeoForge 26.1.2.126; 26.3 uses Java 25 / NeoForge 26.3.0.115. Use the artifact matching your Minecraft version.
 - All targets share the `production` branch with Stonecutter. Stable releases come from `master`. JEI is supported on all targets, REI on 1.21.1 and 26.1.2, EMI and OpenComputers on 1.21.1.
 - Resources used by both 26.x targets live in `src/main/resources-26`. Version-specific resources live under `versions/<minecraft>/src/main/resources`.
 - Optional KubeJS integration (official APIs on 1.21.1/26.1.2; pinned community port on 26.3) for configuration and material events. Native configuration files and the Mods menu editor work without scripting mods. The editor provides category tabs, contextual help and validated drafts, with local-world saving and read-only script values.

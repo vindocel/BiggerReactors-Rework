@@ -14,7 +14,7 @@ class MachineAudioResourcesTest {
     @Test void nativeAttenuationAndClientTrackingAgreeWithoutChangingVolume() throws Exception {
         var sounds = JsonParser.parseString(asset("sounds.json")).getAsJsonObject();
         for (var entry : sounds.entrySet()) {
-            int kind = entry.getKey().contains("turbine") ? 2 : entry.getKey().contains("boiler") ? 1 : 0;
+            int kind = entry.getKey().contains("turbine") ? 2 : entry.getKey().contains("boiler") ? 1 : entry.getKey().contains("processor") ? 3 : 0;
             var row = entry.getValue().getAsJsonObject().getAsJsonArray("sounds").get(0).getAsJsonObject();
             assertEquals(MachineAudioRange.blocks(kind), row.get("attenuation_distance").getAsInt());
             assertTrue(MachineAudioRange.trackingBlocks(kind) > row.get("attenuation_distance").getAsInt());
@@ -24,6 +24,7 @@ class MachineAudioResourcesTest {
         assertEquals(25,MachineAudioRange.blocks(0));
         assertEquals(25,MachineAudioRange.blocks(1));
         assertEquals(25,MachineAudioRange.blocks(2));
+        assertEquals(25,MachineAudioRange.blocks(3));
     }
     @Test void fullRodVolumesMeetTheNextBlockWithoutMicroGaps() throws Exception {
         for (String material : new String[]{"fuel","waste"}) {

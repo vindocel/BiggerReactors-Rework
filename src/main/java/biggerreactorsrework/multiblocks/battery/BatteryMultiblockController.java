@@ -30,6 +30,9 @@ import biggerreactorsrework.multiblocks.battery.blocks.BatteryEnergyPort.PortDir
 //?}
 import biggerreactorsrework.multiblocks.battery.state.BatteryActivity;
 import biggerreactorsrework.multiblocks.battery.state.BatteryState;
+import biggerreactorsrework.multiblocks.terminal.TerminalDisplay;
+import biggerreactorsrework.multiblocks.terminal.TerminalRules;
+import biggerreactorsrework.multiblocks.terminal.TerminalStatus;
 import biggerreactorsrework.multiblocks.battery.tiles.BatteryBaseTile;
 import biggerreactorsrework.multiblocks.battery.tiles.BatteryCellTile;
 import biggerreactorsrework.multiblocks.battery.tiles.BatteryEnergyPortTile;
@@ -122,6 +125,9 @@ public class BatteryMultiblockController extends MultiblockController<BatteryBas
     private final Set<BatteryEnergyPortTile> energyPorts = new LinkedHashSet<>();
     private final Set<BatteryTerminalTile> terminals = new LinkedHashSet<>();
     private final List<BatteryEnergyPortTile> outlets = new ArrayList<>();
+    private final biggerreactorsrework.multiblocks.terminal.TerminalMonitor terminalMonitor = new biggerreactorsrework.multiblocks.terminal.TerminalMonitor();
+    private int terminalBand = -1;
+    private int drainTicks;
 
     public final BatteryItemHandler items = new BatteryItemHandler(this::dirty);
 
@@ -240,6 +246,9 @@ public class BatteryMultiblockController extends MultiblockController<BatteryBas
         lastOutput = 0;
         outlets.clear();
         activity = BatteryActivity.IDLE;
+        terminalMonitor.reset();
+        terminalBand = -1;
+        drainTicks = 0;
     }
 
     private void validationPassed() {
@@ -442,9 +451,21 @@ public class BatteryMultiblockController extends MultiblockController<BatteryBas
             updateCellStates();
         }
 
+        terminalBand = TerminalRules.batteryBand(capacity > 0 ? stored / (double) capacity : 0, terminalBand);
+        drainTicks = TerminalRules.batteryDrainTicks(drainTicks, lastInput, lastOutput);
+        terminalMonitor.tick(level, terminals, activity == BatteryActivity.ACTIVE, TerminalRules.battery(energyPorts.size() - outlets.size(),
+                outlets.size(), stored, capacity, lastInput, lastOutput, transferLimit), this::terminalDisplay);
+
         if (CoreEvents.tickNumber() % 2 == 0) {
             dirty();
         }
+    }
+
+    /** Gauges: charge, input, output, color band, losing energy while red (1/0), moving energy (1/0). */
+    private TerminalDisplay terminalDisplay(TerminalStatus status) {
+        return TerminalDisplay.of(status, false, TerminalDisplay.pixels(stored, capacity, 9),
+                TerminalDisplay.pixels(lastInput, transferLimit, 9), TerminalDisplay.pixels(lastOutput, transferLimit, 9),
+                Math.max(terminalBand, 0), TerminalRules.batteryDraining(terminalBand, drainTicks) ? 1 : 0, activity == BatteryActivity.ACTIVE ? 1 : 0);
     }
 
     /**

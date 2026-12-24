@@ -19,6 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import biggerreactorsrework.multiblocks.reactor.blocks.ReactorTerminal;
 import biggerreactorsrework.multiblocks.reactor.containers.ReactorTerminalContainer;
 import biggerreactorsrework.multiblocks.reactor.state.ReactorState;
+import biggerreactorsrework.multiblocks.terminal.TerminalDisplay;
+import biggerreactorsrework.multiblocks.terminal.TerminalTile;
 import biggerreactorsrework.core.client.gui.api.IHasUpdatableState;
 import biggerreactorsrework.core.registry.RegisterTile;
 
@@ -34,10 +36,10 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 */
 //?}
-public class ReactorTerminalTile extends ReactorBaseTile implements MenuProvider, IHasUpdatableState<ReactorState> {
+public class ReactorTerminalTile extends ReactorBaseTile implements MenuProvider, IHasUpdatableState<ReactorState>, TerminalTile {
 
     @RegisterTile("reactor_terminal")
-    public static final BlockEntityType.BlockEntitySupplier<ReactorTerminalTile> SUPPLIER = new RegisterTile.Producer<>(ReactorTerminalTile::new);
+    public static final RegisterTile.Producer<ReactorTerminalTile> SUPPLIER = new RegisterTile.Producer<>(ReactorTerminalTile::new);
 
     public ReactorTerminalTile(BlockEntityType<?> TYPE, BlockPos pos, BlockState state) {
         super(TYPE, pos, state);
@@ -46,19 +48,32 @@ public class ReactorTerminalTile extends ReactorBaseTile implements MenuProvider
     public final ReactorState reactorState = new ReactorState(this);
     public String renderCold="minecraft:empty",renderHot="minecraft:empty",renderOrigin="";
     public double renderColdFill,renderHotFill;
+    private TerminalDisplay display = TerminalDisplay.EMPTY;
+
+    @Override
+    public TerminalDisplay terminalDisplay() {
+        return display;
+    }
+
+    @Override
+    public void setTerminalDisplay(TerminalDisplay display) {
+        this.display = display;
+    }
     @Override protected net.minecraft.nbt.CompoundTag writeNBT(){
         var tag=super.writeNBT();tag.putString("renderCold",renderCold);tag.putString("renderHot",renderHot);tag.putString("renderOrigin",renderOrigin);
-        tag.putDouble("renderColdFill",renderColdFill);tag.putDouble("renderHotFill",renderHotFill);return tag;
+        tag.putDouble("renderColdFill",renderColdFill);tag.putDouble("renderHotFill",renderHotFill);tag.put("display",TerminalDisplay.Tags.save(display));return tag;
     }
 //? if =26.1.2 || =26.3 {
     @Override protected void readNBT(net.minecraft.nbt.CompoundTag tag){
         super.readNBT(tag);renderCold=tag.getStringOr("renderCold", "");renderHot=tag.getStringOr("renderHot", "");renderOrigin=tag.getStringOr("renderOrigin", "");
         renderColdFill=tag.getDoubleOr("renderColdFill", 0D);renderHotFill=tag.getDoubleOr("renderHotFill", 0D);
+        display=TerminalDisplay.Tags.load(tag.getCompoundOrEmpty("display"));
     }
 //?} else if =1.21.1 {
 /*    @Override protected void readNBT(net.minecraft.nbt.CompoundTag tag){
         super.readNBT(tag);renderCold=tag.getString("renderCold");renderHot=tag.getString("renderHot");renderOrigin=tag.getString("renderOrigin");
         renderColdFill=tag.getDouble("renderColdFill");renderHotFill=tag.getDouble("renderHotFill");
+        display=TerminalDisplay.Tags.load(tag.getCompound("display"));
     }
 */
 //?}

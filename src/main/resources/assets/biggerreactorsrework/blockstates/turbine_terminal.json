@@ -1,52 +1,72 @@
 {
   "variants": {
-    "assembled=false": {
+    "assembled=false,facing=north": {
       "model": "biggerreactorsrework:block/turbine/terminal/off"
     },
+    "assembled=false,facing=south": {
+      "model": "biggerreactorsrework:block/turbine/terminal/off",
+      "y": 180
+    },
+    "assembled=false,facing=east": {
+      "model": "biggerreactorsrework:block/turbine/terminal/off",
+      "y": 90
+    },
+    "assembled=false,facing=west": {
+      "model": "biggerreactorsrework:block/turbine/terminal/off",
+      "y": 270
+    },
+    "assembled=false,facing=up": {
+      "model": "biggerreactorsrework:block/turbine/terminal/off",
+      "x": 270
+    },
+    "assembled=false,facing=down": {
+      "model": "biggerreactorsrework:block/turbine/terminal/off",
+      "x": 90
+    },
     "assembled=true,turbinestate=active,facing=north": {
-      "model": "biggerreactorsrework:block/turbine/terminal/active_assembled"
+      "model": "biggerreactorsrework:block/turbine/terminal/active"
     },
     "assembled=true,turbinestate=active,facing=south": {
-      "model": "biggerreactorsrework:block/turbine/terminal/active_assembled",
+      "model": "biggerreactorsrework:block/turbine/terminal/active",
       "y": 180
     },
     "assembled=true,turbinestate=active,facing=east": {
-      "model": "biggerreactorsrework:block/turbine/terminal/active_assembled",
+      "model": "biggerreactorsrework:block/turbine/terminal/active",
       "y": 90
     },
     "assembled=true,turbinestate=active,facing=west": {
-      "model": "biggerreactorsrework:block/turbine/terminal/active_assembled",
+      "model": "biggerreactorsrework:block/turbine/terminal/active",
       "y": 270
     },
     "assembled=true,turbinestate=active,facing=up": {
-      "model": "biggerreactorsrework:block/turbine/terminal/active_assembled",
+      "model": "biggerreactorsrework:block/turbine/terminal/active_vertical",
       "x": 270
     },
     "assembled=true,turbinestate=active,facing=down": {
-      "model": "biggerreactorsrework:block/turbine/terminal/active_assembled",
+      "model": "biggerreactorsrework:block/turbine/terminal/active_vertical",
       "x": 90
     },
     "assembled=true,turbinestate=inactive,facing=north": {
-      "model": "biggerreactorsrework:block/turbine/terminal/idle_assembled"
+      "model": "biggerreactorsrework:block/turbine/terminal/idle"
     },
     "assembled=true,turbinestate=inactive,facing=south": {
-      "model": "biggerreactorsrework:block/turbine/terminal/idle_assembled",
+      "model": "biggerreactorsrework:block/turbine/terminal/idle",
       "y": 180
     },
     "assembled=true,turbinestate=inactive,facing=east": {
-      "model": "biggerreactorsrework:block/turbine/terminal/idle_assembled",
+      "model": "biggerreactorsrework:block/turbine/terminal/idle",
       "y": 90
     },
     "assembled=true,turbinestate=inactive,facing=west": {
-      "model": "biggerreactorsrework:block/turbine/terminal/idle_assembled",
+      "model": "biggerreactorsrework:block/turbine/terminal/idle",
       "y": 270
     },
     "assembled=true,turbinestate=inactive,facing=up": {
-      "model": "biggerreactorsrework:block/turbine/terminal/idle_assembled",
+      "model": "biggerreactorsrework:block/turbine/terminal/idle_vertical",
       "x": 270
     },
     "assembled=true,turbinestate=inactive,facing=down": {
-      "model": "biggerreactorsrework:block/turbine/terminal/idle_assembled",
+      "model": "biggerreactorsrework:block/turbine/terminal/idle_vertical",
       "x": 90
     }
   }

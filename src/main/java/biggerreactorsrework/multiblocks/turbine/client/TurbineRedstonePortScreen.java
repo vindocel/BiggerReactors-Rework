@@ -1,265 +1,156 @@
 package biggerreactorsrework.multiblocks.turbine.client;
 
-import biggerreactorsrework.client.GuiArt;
-import biggerreactorsrework.client.GuiFrame;
-import biggerreactorsrework.client.GuiIcon;
-import biggerreactorsrework.client.RedstoneIcon;
-import biggerreactorsrework.client.SelectorColors;
-//? if =26.1.2 || =26.3 {
+import biggerreactorsrework.client.screen.MachineArt;
+import biggerreactorsrework.client.screen.MachineIcons;
+import biggerreactorsrework.client.screen.MachineLook;
+import biggerreactorsrework.client.screen.MachineScreen;
 import biggerreactorsrework.multiblocks.turbine.containers.TurbineRedstonePortContainer;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
-//?} else if =1.21.1 {
-/*import biggerreactorsrework.multiblocks.turbine.containers.TurbineRedstonePortContainer;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-*/
-//?}
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
-import biggerreactorsrework.core.client.gui.screens.ModScreen;
-import biggerreactorsrework.client.GuiTheme;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import steelframe.api.bind.Bind;
+import steelframe.api.icon.Icon;
+import steelframe.api.icon.Icons;
+import steelframe.api.screen.Panel;
+import steelframe.api.screen.ScreenBuilder;
+import steelframe.api.screen.Tab;
+import steelframe.api.theme.StatusColor;
+import steelframe.api.widget.Button;
+import steelframe.api.widget.Field;
+import steelframe.api.widget.Selector;
+import steelframe.api.widget.Toggle;
 
-import java.util.Map;
+/** One tab per command (left) or sensor (right), edited as a draft until it is applied. */
+public final class TurbineRedstonePortScreen extends MachineScreen<TurbineRedstonePortContainer> {
+    private static final int WIDTH = 206, X = 10, LINE = WIDTH - 2 * X, FIRST_SENSOR = 4, FLOW = 3;
+    private static final int WITHIN = 4;
+    private static final List<Icon> ICONS = List.of(Icons.REDSTONE_DISABLED, MachineIcons.REACTOR_ACTIVITY,
+            MachineIcons.ROTOR_EFFICIENCY, MachineIcons.FLOW_RATE, MachineIcons.TACHOMETER, MachineIcons.BATTERY,
+            MachineIcons.DROP_INPUT, MachineIcons.WATER_DROP);
 
-/** Reactor-style redstone tabs and contextual controls. */
-public final class TurbineRedstonePortScreen extends ModScreen<TurbineRedstonePortContainer> {
-    private static final int PANEL_X = 28;
-    private static final int PANEL_WIDTH = 206;
-    private static final int RIGHT_EAR = PANEL_X + PANEL_WIDTH;
-    // Same top inset as the face configuration window.
-    private static final int TAB_Y = 4;
-    private static final RedstoneIcon[] ICONS = {RedstoneIcon.DISABLED, RedstoneIcon.image(GuiIcon.REACTOR_ACTIVITY), RedstoneIcon.image(GuiIcon.ROTOR_EFFICIENCY),
-            RedstoneIcon.image(GuiIcon.FLOW_RATE), RedstoneIcon.image(GuiIcon.TACHOMETER), RedstoneIcon.image(GuiIcon.BATTERY),
-            RedstoneIcon.image(GuiIcon.DROP_INPUT), RedstoneIcon.image(GuiIcon.WATER_DROP)};
     private int mode, behavior;
-    private boolean draftLoaded;
-    private EditBox low, high;
-    private Button selector, apply, enterLow, enterHigh;
+    private String low, high;
 
     public TurbineRedstonePortScreen(TurbineRedstonePortContainer menu, Inventory inventory, Component title) {
-//? if =26.1.2 || =26.3 {
-        super(menu, inventory, title, PANEL_WIDTH + 2 * PANEL_X, 214);
-        inventoryLabelY = 1000;
-//?} else if =1.21.1 {
-/*        super(menu, inventory, title, PANEL_WIDTH + 2 * PANEL_X, 214);
-        imageWidth = PANEL_WIDTH + 2 * PANEL_X;
-        imageHeight = 214;
-        inventoryLabelY = 1000;
-*/
-//?}
+        super(menu, inventory, title, WIDTH, 214);
+        load();
     }
 
-    private Component text(String key) {
+    @Override
+    protected MachineLook look() {
+        return MachineLook.TURBINE;
+    }
+
+    private static Component text(String key) {
         return Component.translatable("screen.biggerreactorsrework.turbine_redstone." + key);
     }
 
-    private boolean sensor() { return mode >= 4; }
-    private boolean usesLow() { return mode == 3 || sensor(); }
-    private boolean usesHigh() { return mode == 3 && behavior == 0 || sensor() && behavior == 4; }
-
-    private Component help() {
-        return text("help." + mode + (mode > 0 && mode < 4 ? "." + behavior : ""));
-    }
-
-    @FunctionalInterface
-//? if =26.1.2 || =26.3 {
-    private interface Painter {
-        void draw(GuiGraphicsExtractor graphics, Button button);
-    }
-//?} else if =1.21.1 {
-/*    private interface Painter {
-        void draw(GuiGraphics graphics, Button button);
-    }
-*/
-//?}
-
-    private Button button(int x, int y, int width, int height, Component label, Button.OnPress action, Painter painter) {
-//? if =26.1.2 || =26.3 {
-        return addRenderableWidget(new Button(leftPos + x, topPos + y, width, height, label, action, supplier -> supplier.get()) {
-            @Override protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-                painter.draw(g, this);
-//?} else if =1.21.1 {
-/*        return addRenderableWidget(new Button(leftPos + x, topPos + y, width, height, label, action, supplier -> supplier.get()) {
-            @Override protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-                painter.draw(g, this);
-*/
-//?}
-            }
-        });
-    }
-
-    private Button iconButton(int x, int y, RedstoneIcon icon, Component label, Button.OnPress action) {
-        var button = button(x, y, 15, 15, label, action, (g, b) ->
-                icon.button(g, b.getX(), b.getY(), b.getWidth(), b.getHeight(), b.isHoveredOrFocused(),
-                        !b.active, GuiFrame.TURBINE));
-        button.setTooltip(Tooltip.create(label));
-        return button;
-    }
-
-    @Override protected void init() {
-        String lowDraft = low == null ? Double.toString(menu.tile.low) : low.getValue();
-        String highDraft = high == null ? Double.toString(menu.tile.high) : high.getValue();
-        super.init();
-        if (!draftLoaded) {
-            mode = menu.tile.mode;
-            behavior = menu.tile.behavior;
-            draftLoaded = true;
-        }
-        for (int i = 0; i < ICONS.length; i++) {
-            final int tab = i;
-            boolean left = i < 4;
-            int ear = left ? 0 : RIGHT_EAR;
-            int y = TAB_Y + (i % 4) * 25;
-            var tabButton = button(GuiFrame.tabButtonX(ear, left), y + GuiFrame.TAB_BUTTON_TOP,
-                    GuiFrame.TAB_BUTTON, GuiFrame.TAB_BUTTON, text("mode." + i), b -> {
-                        mode = tab;
+    @Override
+    protected void buildMachine(ScreenBuilder screen) {
+        for (int i = 0; i < ICONS.size(); i++) {
+            int index = i;
+            boolean command = i < FIRST_SENSOR;
+            Icon icon = ICONS.get(i);
+            Component tooltip = Component.empty().append(text(command ? "input" : "output")).append(": ").append(text("mode." + i));
+            Tab tab = (command ? Tab.left(icon, tooltip) : Tab.right(icon, tooltip))
+                    .selectedWhen(() -> mode == index)
+                    .onClick(() -> {
+                        mode = index;
                         behavior = sensor() ? 2 : 0;
-                        refresh();
-                    }, (g, b) -> {
-                        int tabY = topPos + y;
-                        GuiArt.tabButton(g, leftPos + ear, tabY, left, b.isHoveredOrFocused(), mode == tab, GuiFrame.TURBINE);
-                        ICONS[tab].tab(g, leftPos + ear, tabY, left);
                     });
-            tabButton.setTooltip(Tooltip.create(Component.empty().append(text(left ? "input" : "output"))
-                    .append(": ").append(text("mode." + i))));
+            screen.tab(icon.library() ? tab : tab.paintContent(MachineArt.tabIcon(icon)));
         }
-        selector = button(PANEL_X + 10, 80, GuiArt.cellsWidth(3), GuiArt.TOGGLE_HEIGHT,
-                text("behavior." + behavior), b -> {
-                    behavior = sensor() ? 2 + (behavior - 1) % 3 : (behavior + 1) % 2;
-                    refresh();
-                }, (g, b) -> {
-                    if (sensor()) {
-                        GuiArt.toggleCells(g, b.getX(), b.getY(), behavior - 2, b.isHoveredOrFocused(), false,
-                                GuiFrame.TURBINE, SelectorColors.RED, SelectorColors.CYAN, SelectorColors.YELLOW);
-                    } else {
-                        GuiArt.toggleSwitch(g, b.getX(), b.getY(), behavior == 1, b.isHoveredOrFocused(), false,
-                                SelectorColors.RED, GuiFrame.TURBINE);
-                    }
-                });
-        low = addRenderableWidget(new EditBox(font, leftPos + PANEL_X + 10, topPos + 119, 160, 16, text("threshold")));
-        high = addRenderableWidget(new EditBox(font, leftPos + PANEL_X + 10, topPos + 154, 160, 16, text("maximum")));
-        low.setMaxLength(32);
-        high.setMaxLength(32);
-        low.setValue(lowDraft);
-        high.setValue(highDraft);
-        enterLow = iconButton(PANEL_X + 178, 119, RedstoneIcon.ENTER, text("apply"), b -> apply());
-        enterHigh = iconButton(PANEL_X + 178, 154, RedstoneIcon.ENTER, text("apply"), b -> apply());
-        iconButton(PANEL_X + PANEL_WIDTH - 44, 194, RedstoneIcon.REVERT, text("revert"), b -> {
-            mode = menu.tile.mode;
-            behavior = menu.tile.behavior;
-            low.setValue(Double.toString(menu.tile.low));
-            high.setValue(Double.toString(menu.tile.high));
-            refresh();
-        });
-        apply = iconButton(PANEL_X + PANEL_WIDTH - 26, 194, RedstoneIcon.CONFIRM, text("apply"), b -> apply());
-        low.setResponder(value -> refresh());
-        high.setResponder(value -> refresh());
-        refresh();
+        screen.home(this::home);
     }
 
-    private void refresh() {
-        if (low == null || high == null || apply == null) return;
-        selector.visible = mode != 0;
-        selector.setWidth(sensor() ? GuiArt.cellsWidth(3) : GuiArt.SWITCH_WIDTH);
-        selector.setMessage(text("behavior." + behavior));
-        selector.setTooltip(Tooltip.create(text("behavior.help." + behavior)));
-        low.visible = enterLow.visible = usesLow();
-        high.visible = enterHigh.visible = usesHigh();
-        low.setMessage(text(mode == 3 ? (behavior == 0 ? "while_on" : "set_flow") : "threshold"));
-        high.setMessage(text(mode == 3 ? "while_off" : "maximum"));
-        low.setTooltip(Tooltip.create(low.getMessage().copy().append(" (" + unit() + ")")));
-        high.setTooltip(Tooltip.create(high.getMessage().copy().append(" (" + unit() + ")")));
-        boolean valid = valid();
-        apply.active = enterLow.active = enterHigh.active = valid;
-        low.setTextColor(validNumber(low.getValue()) ? 0xFFE0E0E0 : 0xFFFF7777);
-        high.setTextColor(validNumber(high.getValue()) ? 0xFFE0E0E0 : 0xFFFF7777);
+    private void load() {
+        mode = menu.tile.mode;
+        behavior = menu.tile.behavior;
+        low = Double.toString(menu.tile.low);
+        high = Double.toString(menu.tile.high);
     }
 
-    private static boolean validNumber(String value) {
-        try {
-            double number = Double.parseDouble(value);
-            return Double.isFinite(number) && number >= 0;
-        } catch (NumberFormatException ignored) {
-            return false;
-        }
+    private boolean sensor() {
+        return mode >= FIRST_SENSOR;
     }
 
-    private boolean valid() {
-        if (usesLow() && !validNumber(low.getValue()) || usesHigh() && !validNumber(high.getValue())) return false;
-        double l = usesLow() ? Double.parseDouble(low.getValue()) : 0;
-        double h = usesHigh() ? Double.parseDouble(high.getValue()) : 0;
-        return !(mode == 3 && (l > 100 || h > 100)) && !(sensor() && behavior == 4 && h < l);
+    private boolean usesLow() {
+        return mode == FLOW || sensor();
+    }
+
+    private boolean usesHigh() {
+        return mode == FLOW && behavior == 0 || sensor() && behavior == WITHIN;
     }
 
     private String unit() {
         return mode == 4 ? "RPM" : mode >= 6 ? "mB" : "%";
     }
 
+    /** The typed number, or NaN when it is not a finite, positive one. */
+    private static double number(String text) {
+        try {
+            double number = Double.parseDouble(text);
+            return Double.isFinite(number) && number >= 0 ? number : Double.NaN;
+        } catch (NumberFormatException e) {
+            return Double.NaN;
+        }
+    }
+
+    private boolean valid() {
+        double l = usesLow() ? number(low) : 0, h = usesHigh() ? number(high) : 0;
+        if (Double.isNaN(l) || Double.isNaN(h)) return false;
+        return !(mode == FLOW && (l > 100 || h > 100)) && !(sensor() && behavior == WITHIN && h < l);
+    }
+
     private void apply() {
         if (!valid()) return;
         menu.runRequest("configure", Map.of("mode", mode, "behavior", behavior,
-                "low", usesLow() ? Double.parseDouble(low.getValue()) : 0.0,
-                "high", usesHigh() ? Double.parseDouble(high.getValue()) : 0.0));
-//? if =26.1.2 || =26.3 {
+                "low", usesLow() ? number(low) : 0.0, "high", usesHigh() ? number(high) : 0.0));
     }
 
-    @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
-        GuiArt.panel(g, leftPos + PANEL_X, topPos, PANEL_WIDTH, imageHeight, GuiFrame.TURBINE);
-//?} else if =1.21.1 {
-/*    }
+    private void home(Panel panel) {
+        text(panel, X, 8, LINE, title::getString);
+        panel.paint(c -> {
+            c.icon(ICONS.get(mode), X, 28, -1);
+            int y = 49;
+            var help = text("help." + mode + (mode > 0 && !sensor() ? "." + behavior : ""));
+            for (var line : c.font().split(help, LINE)) {
+                c.text(line, X, y, c.theme().text());
+                y += c.font().lineHeight;
+            }
+            if (!valid()) c.text(text("invalid"), X, 177, c.theme().errorColor());
+        });
+        text(panel, X + 21, 32, WIDTH - 42, () -> text("mode." + mode).getString());
 
-    @Override protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
-        GuiArt.panel(g, leftPos + PANEL_X, topPos, PANEL_WIDTH, imageHeight, GuiFrame.TURBINE);
-*/
-//?}
-        GuiFrame.TURBINE.ear(g, leftPos, topPos + TAB_Y, 102, true);
-        GuiFrame.TURBINE.ear(g, leftPos + RIGHT_EAR, topPos + TAB_Y, 102, false);
-//? if =26.1.2 || =26.3 {
+        Supplier<List<Component>> behaviorTip = () -> List.of(text("behavior.help." + behavior));
+        panel.add(Toggle.of(Bind.of(() -> behavior == 1, on -> behavior = on ? 1 : 0)).status(StatusColor.RED)
+                .tooltip(behaviorTip).visibleWhen(() -> mode != 0 && !sensor()), X, 80);
+        Selector selector = Selector.of(Bind.of(() -> behavior - 2, cell -> behavior = cell + 2), 3)
+                .cellStatus(0, StatusColor.RED).cellStatus(1, StatusColor.CYAN).cellStatus(2, StatusColor.YELLOW)
+                .tooltip(behaviorTip).visibleWhen(this::sensor);
+        panel.add(selector, X, 80);
+        int labelX = X + selector.width() + 5;
+        text(panel, labelX, 83, WIDTH - X - labelX, () -> mode == 0 ? "" : text("behavior." + behavior).getString());
+
+        field(panel, 119, () -> low, value -> low = value, this::usesLow,
+                () -> mode == FLOW ? behavior == 0 ? "while_on" : "set_flow" : "threshold");
+        field(panel, 154, () -> high, value -> high = value, this::usesHigh, () -> mode == FLOW ? "while_off" : "maximum");
+
+        panel.add(Button.icon(Icons.REVERT, this::load).size(15, 15).tooltip(text("revert")), WIDTH - 44, 194);
+        panel.add(Button.icon(Icons.CONFIRM, this::apply).size(15, 15).tooltip(text("apply"))
+                .disabledWhen(() -> !valid(), Component.empty()), WIDTH - 26, 194);
     }
 
-    @Override protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        int x = PANEL_X + 10;
-//?} else if =1.21.1 {
-/*    }
-
-    @Override public void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        int x = PANEL_X + 10;
-*/
-//?}
-        GuiArt.scrollingText(g, font, title.getString(), x, 8, PANEL_WIDTH - 20, GuiTheme.textColor());
-        ICONS[mode].draw(g, x, 28);
-        GuiArt.scrollingText(g, font, text("mode." + mode).getString(), x + 21, 32, PANEL_WIDTH - 42, GuiTheme.textColor());
-        int lineY = 49;
-//? if =26.1.2 || =26.3 {
-        for (var line : font.split(help(), PANEL_WIDTH - 20)) {
-            g.text(font, line, x, lineY, GuiTheme.textColor(), false);
-            lineY += font.lineHeight;
-//?} else if =1.21.1 {
-/*        for (var line : font.split(help(), PANEL_WIDTH - 20)) {
-            g.drawString(font, line, x, lineY, GuiTheme.textColor(), false);
-            lineY += font.lineHeight;
-*/
-//?}
-        }
-        if (mode != 0) GuiArt.scrollingText(g, font, text("behavior." + behavior).getString(),
-                x + GuiArt.cellsWidth(3) + 5, 83, PANEL_WIDTH - 20 - GuiArt.cellsWidth(3) - 5, GuiTheme.textColor());
-        if (usesLow()) {
-            GuiArt.scrollingText(g, font, low.getMessage().getString() + " (" + unit() + ")", x, 107, PANEL_WIDTH - 20, GuiTheme.textColor());
-        }
-        if (usesHigh()) {
-            GuiArt.scrollingText(g, font, high.getMessage().getString() + " (" + unit() + ")", x, 142, PANEL_WIDTH - 20, GuiTheme.textColor());
-//? if =26.1.2 || =26.3 {
-        }
-        if (!valid()) g.text(font, text("invalid"), x, 177, 0xFF9F2828, false);
+    private void field(Panel panel, int y, Supplier<String> value, Consumer<String> edit, BooleanSupplier shown, Supplier<String> name) {
+        Supplier<String> label = () -> text(name.get()).getString() + " (" + unit() + ")";
+        text(panel, X, y - 12, LINE, () -> shown.getAsBoolean() ? label.get() : "");
+        panel.add(Field.text(Bind.of(value, edit)).maxLength(32).size(160, 16)
+                .tooltip(() -> List.of(Component.literal(label.get()))).visibleWhen(shown), X, y);
+        panel.add(Button.icon(Icons.ENTER, this::apply).size(15, 15).tooltip(text("apply"))
+                .disabledWhen(() -> !valid(), Component.empty()).visibleWhen(shown), 178, y);
     }
-//?} else if =1.21.1 {
-/*        }
-        if (!valid()) g.drawString(font, text("invalid"), x, 177, 0xFF9F2828, false);
-    }
-*/
-//?}
-    @Override protected GuiFrame frame() { return GuiFrame.TURBINE; }
 }

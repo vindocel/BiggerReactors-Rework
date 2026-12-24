@@ -5,6 +5,7 @@ import net.minecraft.world.level.material.Fluids;
 
 // Added 2026-11-02: one atomic recipe across both circuits; credit only corrects sub-batch flow resolution.
 public final class ThermalExchanger {
+    public static final int HOT_BATCH = 10;
     private double credit;
     private String recipe="";
     public long hotLastTick,steamLastTick;
@@ -16,7 +17,7 @@ public final class ThermalExchanger {
         var hot=primary.activeTransition();var water=secondary.activeTransition();
         if(primary.hasUnresolvedProfile() || secondary.hasUnresolvedProfile() || hot==null || water==null
                 || !water.liquids.contains(Fluids.WATER) || !Double.isFinite(rate) || rate<=0) { credit=0;recipe="";return; }
-        int hotBatch=10,steamBatch=hot.steamPerBatch;
+        int hotBatch=HOT_BATCH,steamBatch=hot.steamPerBatch;
         double primaryCost=hot.liquids.contains(Fluids.WATER)?preset.steamBudget():preset.heatPerCoolant();
         if(steamBatch<=0 || steamBatch*preset.steamBudget()>hotBatch*primaryCost) { credit=0;return; }
         String key=biggerreactorsrework.registries.CoolantComponents.fingerprint(hot)+":"+steamBatch;

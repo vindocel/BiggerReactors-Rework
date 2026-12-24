@@ -58,5 +58,17 @@
         "attenuation_distance": 25
       }
     ]
+  },
+  "machine.industrial_processor.loop": {
+    "subtitle": "subtitles.biggerreactorsrework.industrial_processor_running",
+    "sounds": [
+      {
+        "name": "biggerreactorsrework:machine/processador_industrial_loop",
+        "stream": true,
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 25
+      }
+    ]
   }
 }

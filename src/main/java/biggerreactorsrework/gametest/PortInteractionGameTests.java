@@ -286,4 +286,115 @@ public final class PortInteractionGameTests {
 */
 //?}
     }
+
+    // Added 2026-12-23: the Industrial Processor side walls fill and empty their own tank with a container in hand.
+    private static void setTank(Object tile, String field, net.neoforged.neoforge.fluids.FluidStack stack) {
+        try {
+            var f = biggerreactorsrework.machine.tiles.IndustrialProcessorTile.class.getDeclaredField(field);
+            f.setAccessible(true);
+            Object tank = f.get(tile);
+            tank.getClass().getMethod("setFluid", net.neoforged.neoforge.fluids.FluidStack.class).invoke(tank, stack);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+    }
+
+    private static int count(FakePlayer p, net.minecraft.world.item.Item item) {
+        int total = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            if (p.getInventory().getItem(i).is(item)) total += p.getInventory().getItem(i).getCount();
+        }
+        return total;
+    }
+
+    private static void processorWalls(GameTestHelper h, boolean creative) {
+        var water = Items.WATER_BUCKET;
+        var liquid = LiquidObsidian.INSTANCE.getBucket();
+        var frozen = biggerreactorsrework.fluids.FrozenObsidian.INSTANCE.getBucket();
+        int x = 0;
+        for (var facing : new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
+            var relative = new BlockPos(1 + 2 * x++, 2, 3);
+            h.setBlock(relative, biggerreactorsrework.machine.blocks.IndustrialProcessor.INSTANCE.defaultBlockState()
+                    .setValue(biggerreactorsrework.machine.blocks.IndustrialProcessor.FACING, facing));
+            var pos = h.absolutePos(relative);
+            var tile = (biggerreactorsrework.machine.tiles.IndustrialProcessorTile) h.getLevel().getBlockEntity(pos);
+            tile.tick();
+            var tanks = tile.fluidFor(null);
+            Direction left = facing.getClockWise(), right = facing.getCounterClockWise();
+            var p = player(h, creative);
+            String where = " facing " + facing;
+            java.util.function.IntSupplier input = () -> tanks.getFluidInTank(0).getAmount(), output = () -> tanks.getFluidInTank(1).getAmount();
+            Runnable dry = () -> {
+                for (var side : Direction.values()) h.assertTrue(h.getLevel().getFluidState(pos.relative(side)).isEmpty(), "fluid spilled into the world" + where);
+            };
+
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(water));
+            click(h, p, pos, left, InteractionHand.MAIN_HAND);
+            h.assertTrue(input.getAsInt() == 1000 && tanks.getFluidInTank(0).getFluid() == net.minecraft.world.level.material.Fluids.WATER,
+                    "water bucket did not fill the input tank" + where);
+            h.assertTrue(p.getMainHandItem().is(creative ? water : Items.BUCKET), "wrong item after filling" + where);
+            if (creative) { dry.run(); continue; }
+
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(liquid));
+            click(h, p, pos, left, InteractionHand.MAIN_HAND);
+            h.assertTrue(input.getAsInt() == 1000 && p.getMainHandItem().is(liquid), "a different fluid mixed into the input tank" + where);
+
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+            click(h, p, pos, left, InteractionHand.MAIN_HAND);
+            h.assertTrue(input.getAsInt() == 0 && p.getMainHandItem().is(water), "empty bucket did not take the input water" + where);
+
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(liquid));
+            click(h, p, pos, left, InteractionHand.MAIN_HAND);
+            h.assertTrue(input.getAsInt() == 1000 && tanks.getFluidInTank(0).getFluid() == LiquidObsidian.INSTANCE
+                    && p.getMainHandItem().is(Items.BUCKET), "liquid obsidian bucket did not fill the input tank" + where);
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+            click(h, p, pos, left, InteractionHand.MAIN_HAND);
+            h.assertTrue(input.getAsInt() == 0 && p.getMainHandItem().is(liquid), "empty bucket did not take the liquid obsidian" + where);
+
+            int capacity = tanks.getTankCapacity(0);
+            setTank(tile, "fluidTank", new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, capacity - 500));
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(water));
+            click(h, p, pos, left, InteractionHand.MAIN_HAND);
+            h.assertTrue(input.getAsInt() == capacity - 500 && p.getMainHandItem().is(water), "a bucket went into a tank without room" + where);
+            setTank(tile, "fluidTank", new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 500));
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+            click(h, p, pos, left, InteractionHand.MAIN_HAND);
+            h.assertTrue(input.getAsInt() == 500 && p.getMainHandItem().is(Items.BUCKET) && p.getMainHandItem().getCount() == 1,
+                    "a bucket was filled from less than 1000 mB" + where);
+
+            setTank(tile, "outputTank", new net.neoforged.neoforge.fluids.FluidStack(biggerreactorsrework.fluids.FrozenObsidian.INSTANCE, 1500));
+            p.getInventory().clearContent();
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET, 3));
+            click(h, p, pos, right, InteractionHand.MAIN_HAND);
+            h.assertTrue(output.getAsInt() == 500 && count(p, Items.BUCKET) == 2 && count(p, frozen) == 1,
+                    "a stack of buckets did not take exactly one bucket of product" + where);
+            click(h, p, pos, right, InteractionHand.MAIN_HAND);
+            h.assertTrue(output.getAsInt() == 500 && count(p, Items.BUCKET) == 2 && count(p, frozen) == 1, "a bucket was filled from 500 mB of product" + where);
+
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(water));
+            click(h, p, pos, right, InteractionHand.MAIN_HAND);
+            h.assertTrue(output.getAsInt() == 500 && p.getMainHandItem().is(water), "a full bucket went into the output tank" + where);
+
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+            click(h, p, pos, facing, InteractionHand.MAIN_HAND);
+            click(h, p, pos, Direction.UP, InteractionHand.MAIN_HAND);
+            h.assertTrue(input.getAsInt() == 500 && output.getAsInt() == 500 && p.getMainHandItem().is(Items.BUCKET),
+                    "an empty bucket emptied a tank through the front or top" + where);
+
+            tile.runRequest("sideClearAll", null);
+            setTank(tile, "fluidTank", net.neoforged.neoforge.fluids.FluidStack.EMPTY);
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(water));
+            click(h, p, pos, left, InteractionHand.OFF_HAND);
+            h.assertTrue(input.getAsInt() == 1000 && p.getOffhandItem().is(Items.BUCKET), "the wall depends on the side routes or ignores the off hand" + where);
+            p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            h.assertTrue(tile.fluidFor(left) == null, "a disabled side exposes the tank to pipes" + where);
+            dry.run();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty_7x7x7")
+    public static void processorSideWallsFillAndEmptyTheirTanks(GameTestHelper h) { processorWalls(h, false); }
+
+    @GameTest(template="empty_7x7x7")
+    public static void processorSideWallsKeepCreativeBuckets(GameTestHelper h) { processorWalls(h, true); }
 }

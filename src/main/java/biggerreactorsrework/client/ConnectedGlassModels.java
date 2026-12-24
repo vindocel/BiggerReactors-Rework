@@ -298,13 +298,16 @@ public final class ConnectedGlassModels {
                 float u = right ? 13 : 0, v = bottom ? 13 : 0;
                 float stripeU = right ? 13 : 2, stripeV = bottom ? 13 : 2;
                 float outerU = right ? 14 : 0, outerV = bottom ? 14 : 0;
+                float middleU = right ? 14 : 1, middleV = bottom ? 14 : 1, edgeU = right ? 15 : 0, edgeV = bottom ? 15 : 0;
                 var horizontal = sprite(bottom ? "tlr" : "blr");
                 var vertical = sprite(right ? "tbl" : "tbr");
-                // Three disjoint rectangles form a 3x3 inward corner. The inner pixel row/column
-                // keeps the hazard stripe continuous; the outer 2x2 area continues the metal rim.
+                // A 3x3 inward corner made of disjoint rectangles, so every ring turns 90 degrees: the inner row/column
+                // keeps the hazard stripe continuous, the middle ring bends as an L and the edge pixel closes the rim.
                 quads.add(quad(face, u, stripeV, u + 3, stripeV + 1, horizontal, base));
-                quads.add(quad(face, outerU, outerV, outerU + 2, outerV + 2, horizontal, base));
                 quads.add(quad(face, stripeU, outerV, stripeU + 1, outerV + 2, vertical, base));
+                quads.add(quad(face, outerU, middleV, outerU + 2, middleV + 1, horizontal, base));
+                quads.add(quad(face, middleU, edgeV, middleU + 1, edgeV + 1, vertical, base));
+                quads.add(quad(face, edgeU, edgeV, edgeU + 1, edgeV + 1, horizontal, base));
             }
             return quads;
         }
@@ -335,13 +338,16 @@ public final class ConnectedGlassModels {
                     float u = right ? 13 : 0, v = bottom ? 13 : 0;
                     float stripeU = right ? 13 : 2, stripeV = bottom ? 13 : 2;
                     float outerU = right ? 14 : 0, outerV = bottom ? 14 : 0;
+                    float middleU = right ? 14 : 1, middleV = bottom ? 14 : 1, edgeU = right ? 15 : 0, edgeV = bottom ? 15 : 0;
                     var horizontal = sprites[bottom ? 3 : 2];
                     var vertical = sprites[right ? 1 : 0];
-                    // Three disjoint rectangles form a 3x3 inward corner. The inner pixel row/column
-                    // keeps the hazard stripe continuous; the outer 2x2 area continues the metal rim.
+                    // A 3x3 inward corner made of disjoint rectangles, so every ring turns 90 degrees: the inner row/column
+                    // keeps the hazard stripe continuous, the middle ring bends as an L and the edge pixel closes the rim.
                     corners.add(List.of(quad(face, u, stripeV, u + 3, stripeV + 1, horizontal),
-                            quad(face, outerU, outerV, outerU + 2, outerV + 2, horizontal),
-                            quad(face, stripeU, outerV, stripeU + 1, outerV + 2, vertical)));
+                            quad(face, stripeU, outerV, stripeU + 1, outerV + 2, vertical),
+                            quad(face, outerU, middleV, outerU + 2, middleV + 1, horizontal),
+                            quad(face, middleU, edgeV, middleU + 1, edgeV + 1, vertical),
+                            quad(face, edgeU, edgeV, edgeU + 1, edgeV + 1, horizontal)));
                 }
                 patches.add(corners);
             }
@@ -408,13 +414,16 @@ public final class ConnectedGlassModels {
                 float u = right ? 13 : 0, v = bottom ? 13 : 0;
                 float stripeU = right ? 13 : 2, stripeV = bottom ? 13 : 2;
                 float outerU = right ? 14 : 0, outerV = bottom ? 14 : 0;
+                float middleU = right ? 14 : 1, middleV = bottom ? 14 : 1, edgeU = right ? 15 : 0, edgeV = bottom ? 15 : 0;
                 var horizontal = sprite(bottom ? "tlr" : "blr");
                 var vertical = sprite(right ? "tbl" : "tbr");
-                // Three disjoint rectangles form a 3x3 inward corner. The inner pixel row/column
-                // keeps the hazard stripe continuous; the outer 2x2 area continues the metal rim.
+                // A 3x3 inward corner made of disjoint rectangles, so every ring turns 90 degrees: the inner row/column
+                // keeps the hazard stripe continuous, the middle ring bends as an L and the edge pixel closes the rim.
                 quads.add(quad(face, u, stripeV, u + 3, stripeV + 1, horizontal, base));
-                quads.add(quad(face, outerU, outerV, outerU + 2, outerV + 2, horizontal, base));
                 quads.add(quad(face, stripeU, outerV, stripeU + 1, outerV + 2, vertical, base));
+                quads.add(quad(face, outerU, middleV, outerU + 2, middleV + 1, horizontal, base));
+                quads.add(quad(face, middleU, edgeV, middleU + 1, edgeV + 1, vertical, base));
+                quads.add(quad(face, edgeU, edgeV, edgeU + 1, edgeV + 1, horizontal, base));
             }
             return quads;
         }
