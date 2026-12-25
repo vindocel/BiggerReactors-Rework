@@ -60,7 +60,7 @@ Build the casing, arrange your fuel rods, add solid moderators and supply fuel. 
 
 ### 📦 Automate fuel and cyanite
 
-Place an inventory, such as a chest, directly in front of a reactor access port. Enable **Auto input** on an inlet to pull valid fuel, or **Auto extract** on an outlet to send cyanite ingots to the inventory. Both switches start off. **Recover fuel** pauses fuel intake through that port so you can retrieve stored fuel.
+Place an inventory, such as a chest, directly in front of a reactor access port. Enable **Auto input** on an inlet to pull valid fuel, or **Auto extract** on an outlet to send cyanite ingots to the inventory. Both switches start off. **Recover fuel** pauses fuel intake through that port so you can retrieve stored fuel, as uranium and blutonium ingots in the proportion of the mix.
 
 The first ingot's worth of stored waste (**1,000 mB** by default) does not slow fuel burn. Only waste above that amount reduces the burn rate.
 

@@ -15,6 +15,8 @@ public class FuelTank implements IReactorSimulation.IFuelTank, ISerializable {
     private long waste = 0;
     /** Added 2026-12-24: part of the fuel (not the waste) that came in as blutonium; only drawn, never used by the simulation. */
     private double blutoniumShare = 0;
+    /** Added 2026-12-25: blutonium owed to the next ingots taken out, in mB (0 to one ingot), so they follow the mix in order. */
+    private double blutoniumDebt = 0;
 
     private double partialUsed = 0;
 
@@ -42,7 +44,7 @@ public class FuelTank implements IReactorSimulation.IFuelTank, ISerializable {
         fuel -= whole;
         waste = waste > Long.MAX_VALUE - whole ? Long.MAX_VALUE : waste + whole;
         partialUsed = fuel == 0 ? 0 : Math.max(0, toProcess - whole);
-        if (fuel == 0) blutoniumShare = 0;
+        if (fuel == 0) emptied();
         burnedLastTick = consumed;
     }
 
@@ -118,6 +120,93 @@ public class FuelTank implements IReactorSimulation.IFuelTank, ISerializable {
         return blutonium > 0 ? rows : wasteRows;
     }
 
+    /** Added 2026-12-25: what a run of ingots taken out of the reactor is made of. */
+    public enum Ingot { URANIUM, BLUTONIUM, CYANITE }
+
+    /** Added 2026-12-25: a run of whole ingots of one kind taken out of the reactor. */
+    public record IngotRun(Ingot kind, int count) {
+        public static final IngotRun NONE = new IngotRun(Ingot.URANIUM, 0);
+    }
+
+    /** Blutonium part of the fuel, in mB. */
+    public long blutonium() {
+        return fuel <= 0 ? 0 : Math.clamp(Math.round(fuel * blutoniumShare), 0, fuel);
+    }
+
+    private void emptied() {
+        blutoniumShare = 0;
+        blutoniumDebt = 0;
+    }
+
+    /**
+     * The next ingots taken out of the fuel, at most max, all of one kind. Each ingot adds the blutonium share times one
+     * ingot to a debt; once the debt reaches a whole ingot the ingot is blutonium. A kind without a whole ingot left gives
+     * way to the other. force picks the kind regardless of the debt. With round, once neither kind has a whole ingot and
+     * the waste has none either, but fuel and waste together make one, one cyanite ingot comes out: all the waste first,
+     * then the fuel in the proportion of the mix. Anything smaller stays in the reactor.
+     */
+    public IngotRun nextIngots(long ingot, int max, @Nullable Boolean force, boolean round) {
+        return ingots(ingot, max, force, round, true);
+    }
+
+    /** Takes out the ingots nextIngots gives, with the same arguments. */
+    public IngotRun takeIngots(long ingot, int max, @Nullable Boolean force, boolean round) {
+        return ingots(ingot, max, force, round, false);
+    }
+
+    private IngotRun ingots(long ingot, int max, @Nullable Boolean force, boolean round, boolean simulated) {
+        if (ingot <= 0 || max <= 0 || fuel <= 0) return IngotRun.NONE;
+        long reserve = partialUsed > 0 ? 1 : 0;
+        long total = fuel, blutonium = blutonium();
+        double debt = Math.clamp(blutoniumDebt, 0, ingot);
+        Boolean kind = null;
+        int count = 0;
+        while (count < max && total - ingot >= reserve) {
+            boolean canBlutonium = blutonium >= ingot, canUranium = total - blutonium >= ingot;
+            double next = debt + (double) blutonium / total * ingot;
+            boolean blue = force != null ? force : next >= ingot ? canBlutonium : !canUranium;
+            if (blue ? !canBlutonium : !canUranium) break;
+            if (kind != null && kind != blue) break;
+            kind = blue;
+            debt = Math.clamp(blue ? next - ingot : next, 0, ingot);
+            total -= ingot;
+            if (blue) blutonium -= ingot;
+            count++;
+        }
+        if (count == 0) return round && force == null ? roundToCyanite(ingot, reserve, simulated) : IngotRun.NONE;
+        if (!simulated) {
+            fuel = total;
+            blutoniumShare = total == 0 ? 0 : (double) blutonium / total;
+            blutoniumDebt = debt;
+            if (fuel == 0) emptied();
+        }
+        return new IngotRun(kind ? Ingot.BLUTONIUM : Ingot.URANIUM, count);
+    }
+
+    private IngotRun roundToCyanite(long ingot, long reserve, boolean simulated) {
+        long blutonium = blutonium(), uranium = fuel - blutonium;
+        if (blutonium >= ingot || uranium >= ingot || waste >= ingot) return IngotRun.NONE;
+        long fromFuel = ingot - waste;
+        if (fromFuel > fuel - reserve) return IngotRun.NONE;
+        long blue = Math.min(blutonium, Math.max(fromFuel - uranium, Math.round(fromFuel * blutoniumShare)));
+        if (!simulated) {
+            long left = fuel - fromFuel;
+            waste = 0;
+            blutoniumShare = left == 0 ? 0 : (double) (blutonium - blue) / left;
+            fuel = left;
+            if (fuel == 0) emptied();
+        }
+        return new IngotRun(Ingot.CYANITE, 1);
+    }
+
+    public double blutoniumDebt() {
+        return blutoniumDebt;
+    }
+
+    public void restoreDebt(double debt) {
+        blutoniumDebt = fuel <= 0 || Double.isNaN(debt) ? 0 : Math.max(0, debt);
+    }
+
     public static double valid(double share) {
         return Double.isNaN(share) ? 0 : Math.clamp(share, 0, 1);
     }
@@ -148,7 +237,7 @@ public class FuelTank implements IReactorSimulation.IFuelTank, ISerializable {
         amount = Math.max(0, Math.min(fuel - (partialUsed > 0 ? 1 : 0), amount));
         if (!simulated) {
             fuel -= amount;
-            if (fuel == 0) blutoniumShare = 0;
+            if (fuel == 0) emptied();
         }
         return amount;
     }
@@ -167,7 +256,7 @@ public class FuelTank implements IReactorSimulation.IFuelTank, ISerializable {
     public void restoreStored(long fuel, long waste) {
         this.fuel = fuel;
         this.waste = waste;
-        if (fuel <= 0) blutoniumShare = 0;
+        if (fuel <= 0) emptied();
     }
 
     @Override
@@ -194,6 +283,7 @@ public class FuelTank implements IReactorSimulation.IFuelTank, ISerializable {
         compound.put("waste", waste);
         compound.put("partialUsed", partialUsed);
         compound.put("blutoniumShare", blutoniumShare);
+        compound.put("blutoniumDebt", blutoniumDebt);
         return compound;
     }
 
@@ -204,5 +294,7 @@ public class FuelTank implements IReactorSimulation.IFuelTank, ISerializable {
         partialUsed = biggerreactorsrework.core.util.SavedValues.nonNegative(compound.getDouble("partialUsed"), 0);
         if (partialUsed >= 1 || fuel == 0) partialUsed = 0;
         blutoniumShare = fuel == 0 ? 0 : valid(compound.getDouble("blutoniumShare"));
+        double debt = compound.getDouble("blutoniumDebt");
+        blutoniumDebt = fuel == 0 || !Double.isFinite(debt) ? 0 : Math.max(0, debt);
     }
 }

@@ -940,6 +940,20 @@ public class ReactorMultiblockController extends MultiblockController<ReactorBas
         return fuelExtracted;
     }
 
+    /**
+     * Added 2026-12-25: whole uranium or blutonium ingots taken out in the order of the mix; once no whole fuel ingot is
+     * left, fuel and waste smaller than an ingot become one cyanite ingot (see FuelTank.nextIngots). force skips both.
+     */
+    public synchronized biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank.IngotRun extractFuelIngots(int max, @Nullable Boolean force, boolean simulated) {
+        if (simulation == null || assemblyState() != AssemblyState.ASSEMBLED || !(simulation.fuelTank() instanceof biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank tank)) {
+            return biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank.IngotRun.NONE;
+        }
+        long ingot = Config.CONFIG.Reactor.FuelMBPerIngot;
+        var run = simulated ? tank.nextIngots(ingot, max, force, true) : tank.takeIngots(ingot, max, force, true);
+        forceDirty |= run.count() > 0 && !simulated;
+        return run;
+    }
+
     public synchronized long refuel(long mb, boolean simulated) {
         return refuel(mb, 0, simulated);
     }

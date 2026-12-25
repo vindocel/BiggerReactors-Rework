@@ -166,7 +166,8 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
     @Override
     public Object transferSnapshot() {
         var reactorSim = nullableController() == null ? null : controller().simulation();
-        return reactorSim == null ? null : new long[]{reactorSim.fuelTank().fuel(), reactorSim.fuelTank().waste(), Double.doubleToRawLongBits(reactorSim.fuelTank().blutoniumShare())};
+        return reactorSim == null ? null : new long[]{reactorSim.fuelTank().fuel(), reactorSim.fuelTank().waste(), Double.doubleToRawLongBits(reactorSim.fuelTank().blutoniumShare()),
+                Double.doubleToRawLongBits(reactorSim.fuelTank() instanceof biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank tank ? tank.blutoniumDebt() : 0)};
     }
 
     @Override
@@ -174,6 +175,7 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
         var reactorSim = nullableController() == null ? null : controller().simulation();
         if (reactorSim != null && snapshot instanceof long[] stock) {
             reactorSim.fuelTank().restoreStored(stock[0], stock[1], stock.length > 2 ? Double.longBitsToDouble(stock[2]) : 0);
+            if (stock.length > 3 && reactorSim.fuelTank() instanceof biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank tank) tank.restoreDebt(Double.longBitsToDouble(stock[3]));
         }
     }
 
@@ -202,8 +204,7 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
             long availableIngots = reactorSim.fuelTank().waste() / Config.CONFIG.Reactor.FuelMBPerIngot;
             return new ItemStack(CyaniteIngot.INSTANCE, (int) availableIngots);
         } else if (slot == FUEL_SLOT) {
-            long availableIngots = reactorSim.fuelTank().fuel() / Config.CONFIG.Reactor.FuelMBPerIngot;
-            return new ItemStack(UraniumIngot.INSTANCE, (int) availableIngots);
+            return fuelStack(controller().extractFuelIngots(getSlotLimit(FUEL_SLOT), null, true));
         } else {
             return ItemStack.EMPTY;
         }
@@ -244,14 +245,20 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
 
             return new ItemStack(CyaniteIngot.INSTANCE, (int) Math.min(amount, extracted / Config.CONFIG.Reactor.FuelMBPerIngot));
         } else if (slot == FUEL_SLOT && isInlet() && recoverFuel) {
-            long maxExtractable = controller().extractFuel(amount * Config.CONFIG.Reactor.FuelMBPerIngot, true);
-            long toExtracted = maxExtractable - (maxExtractable % Config.CONFIG.Reactor.FuelMBPerIngot);
-            long extracted = controller().extractFuel(toExtracted, simulate);
-
-            return new ItemStack(UraniumIngot.INSTANCE, (int) Math.min(amount, extracted / Config.CONFIG.Reactor.FuelMBPerIngot));
+            return fuelStack(controller().extractFuelIngots(amount, null, simulate));
         }
 
         return ItemStack.EMPTY;
+    }
+
+    /** Modified 2026-12-25: stored fuel comes out as uranium or blutonium ingots in the proportion of the mix, the last scraps as cyanite. */
+    private static ItemStack fuelStack(biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank.IngotRun run) {
+        if (run.count() <= 0) return ItemStack.EMPTY;
+        return new ItemStack(switch (run.kind()) {
+            case BLUTONIUM -> biggerreactorsrework.items.ingots.BlutoniumIngot.INSTANCE;
+            case CYANITE -> CyaniteIngot.INSTANCE;
+            default -> UraniumIngot.INSTANCE;
+        }, run.count());
     }
 
     @Override
@@ -271,7 +278,8 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
         if (slot == FUEL_INSERT_SLOT) {
             return biggerreactorsrework.registries.ReactorFuelRegistry.amount(stack) > 0;
         } else if (slot == FUEL_SLOT) {
-            return stack.getItem() == UraniumIngot.INSTANCE;
+            return stack.getItem() == UraniumIngot.INSTANCE || stack.getItem() == biggerreactorsrework.items.ingots.BlutoniumIngot.INSTANCE
+                    || stack.getItem() == CyaniteIngot.INSTANCE;
         } else {
             return stack.getItem() == CyaniteIngot.INSTANCE;
         }
@@ -287,7 +295,7 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
 */
 //?}
         if (!isInlet()) ejectWaste();
-        else if (recoverFuel) ejectItems(FUEL_SLOT);
+        else if (recoverFuel) ejectFuel();
     }
 
     public void ejectWaste() {
@@ -298,8 +306,42 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
         if (!isInlet()) {
             if (autoExtract) ejectWaste();
         } else if (recoverFuel) {
-            ejectItems(FUEL_SLOT);
+            ejectFuel();
         }
+    }
+
+    /**
+     * Added 2026-12-25: sends stored fuel ingots in the order of the mix. When the inventory has no room for the next kind,
+     * one ingot of the other kind may go instead, so a full slot of one kind never stops the other.
+     */
+    private void ejectFuel() {
+        neighborChanged();
+        if (itemOutput == null || nullableController() == null) return;
+        int moved = 0;
+        while (moved < 64) {
+            var run = controller().extractFuelIngots(64 - moved, null, true);
+            if (run.count() == 0) return;
+            int accepted = run.count() - insertOutput(fuelStack(run), true).getCount();
+            if (accepted <= 0) {
+                if (run.kind() == biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank.Ingot.CYANITE) return;
+                boolean otherKind = run.kind() != biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank.Ingot.BLUTONIUM;
+                var other = controller().extractFuelIngots(1, otherKind, true);
+                if (other.count() == 0 || insertOutput(fuelStack(other), true).getCount() > 0) return;
+                insertOutput(fuelStack(controller().extractFuelIngots(1, otherKind, false)), false);
+                moved++;
+                continue;
+            }
+            insertOutput(fuelStack(controller().extractFuelIngots(accepted, null, false)), false);
+            moved += accepted;
+        }
+    }
+
+    private ItemStack insertOutput(ItemStack stack, boolean simulate) {
+//? if =26.1.2 || =26.3 {
+        return ItemSlots.insert(itemOutput, stack, simulate);
+//?} else if =1.21.1 {
+/*        return net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(itemOutput, stack, simulate);
+*///?}
     }
 
     public void pullAutomaticFuel() {

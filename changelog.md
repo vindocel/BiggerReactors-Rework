@@ -26,7 +26,7 @@ Applies to Minecraft 1.21.1, 26.1.2 and 26.3.
 - On an assembled structure, the outer edge of the terminal frame takes the pattern of the wall around it; a loose terminal keeps its dark outline.
 - The rotor on the turbine terminal has a new animation that turns at a speed that follows the real rotor speed, and stays still when the rotor stops.
 - The creative tab icon shows the reactor terminal running, with its liquid-cooled screen lit.
-- Blutonium now has its own color inside the reactor: the fuel rods, the fuel bar of the reactor screen and the terminal show how much of the fuel is blutonium. It still burns exactly like uranium.
+- Blutonium now has its own color inside the reactor: the fuel rods, the fuel bar of the reactor screen and the terminal show how much of the fuel is blutonium. It still burns exactly like uranium. Fuel recovered through an access port comes back as uranium and blutonium ingots in the proportion of the mix; the last scraps of fuel, together with the waste left in the reactor, come back as one cyanite ingot when they add up to a whole ingot.
   - Reactor: fuel and waste, reaction rate, and stored energy or coolant and hot coolant. Warns about missing fuel, fully inserted control rods, missing coolant, blocked output and accumulated waste.
   - Heat exchanger: both inlets and outlets and the heat transfer rate. Warns about a missing fluid, a full outlet and circuits that do not touch.
   - Turbine: rotor speed, steam, water and stored energy. Warns about missing steam, a full water tank, a full energy buffer, a disengaged coil and low efficiency once the speed settles.

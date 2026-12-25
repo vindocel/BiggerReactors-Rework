@@ -128,6 +128,115 @@ public final class ReactorBlutoniumGameTests {
                 }).thenSucceed();
     }
 
+    // Added 2026-12-25: stored fuel leaves as uranium or blutonium ingots in the proportion of the mix, the last scraps as cyanite.
+    private static net.minecraft.world.Container chest(GameTestHelper h, BlockPos pos) {
+        return (net.minecraft.world.Container) h.getLevel().getBlockEntity(h.absolutePos(pos));
+    }
+
+    private static int count(net.minecraft.world.Container chest, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (int i = 0; i < chest.getContainerSize(); i++) if (chest.getItem(i).is(item)) n += chest.getItem(i).getCount();
+        return n;
+    }
+
+    private static biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank tank(GameTestHelper h, BlockPos portPos) {
+        return (biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank) port(h, portPos).controller().simulation().fuelTank();
+    }
+
+    @GameTest(template = "empty_7x7x7", timeoutTicks = 300)
+    public static void recoveredFuelFollowsTheMix(GameTestHelper h) {
+        var portPos = reactor(h, 1);
+        var chestPos = portPos.east();
+        h.startSequence().thenWaitUntil(() -> port(h, portPos))
+                .thenExecute(() -> {
+                    insert(h, portPos, new ItemStack(BlutoniumIngot.INSTANCE, 3));
+                    insert(h, portPos, new ItemStack(UraniumIngot.INSTANCE, 1));
+                    port(h, portPos).runRequest("recoverFuel", true);
+                    var looked = port(h, portPos).extractItem(ReactorAccessPortTile.FUEL_SLOT, 64, true);
+                    var taken = port(h, portPos).extractItem(ReactorAccessPortTile.FUEL_SLOT, 64, false);
+                    h.assertTrue(ItemStack.matches(looked, taken), "simulated " + looked + " but took " + taken);
+                    h.assertTrue(taken.is(UraniumIngot.INSTANCE) && taken.getCount() == 1, "three quarters blutonium starts with one uranium: " + taken);
+                    h.assertTrue(tank(h, portPos).blutonium() == 3000 && tank(h, portPos).fuel() == 3000, "the uranium came out of the uranium");
+                    h.setBlock(chestPos, Blocks.CHEST);
+                })
+                .thenWaitUntil(() -> h.assertTrue(count(chest(h, chestPos), BlutoniumIngot.INSTANCE) == 3, "blutonium not recovered"))
+                .thenExecute(() -> {
+                    h.assertTrue(count(chest(h, chestPos), UraniumIngot.INSTANCE) == 0, "uranium appeared from blutonium");
+                    h.assertTrue(tank(h, portPos).fuel() == 0, "fuel left behind");
+                }).thenSucceed();
+    }
+
+    @GameTest(template = "empty_7x7x7", timeoutTicks = 300)
+    public static void aFullSlotOfOneKindDoesNotStopTheOther(GameTestHelper h) {
+        var portPos = reactor(h, 1);
+        var chestPos = portPos.east();
+        h.startSequence().thenWaitUntil(() -> port(h, portPos))
+                .thenExecute(() -> {
+                    h.setBlock(chestPos, Blocks.CHEST);
+                    var chest = chest(h, chestPos);
+                    for (int i = 0; i < chest.getContainerSize() - 1; i++) chest.setItem(i, new ItemStack(net.minecraft.world.item.Items.STONE, 64));
+                    chest.setItem(chest.getContainerSize() - 1, new ItemStack(UraniumIngot.INSTANCE, 63));
+                    insert(h, portPos, new ItemStack(UraniumIngot.INSTANCE, 2));
+                    insert(h, portPos, new ItemStack(BlutoniumIngot.INSTANCE, 2));
+                    port(h, portPos).runRequest("recoverFuel", true);
+                })
+                .thenWaitUntil(() -> h.assertTrue(count(chest(h, chestPos), UraniumIngot.INSTANCE) == 64, "the first uranium did not go"))
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    h.assertTrue(tank(h, portPos).fuel() == 3000 && tank(h, portPos).blutonium() == 2000, "fuel was lost or changed kind: " + tank(h, portPos).fuel() + "/" + tank(h, portPos).blutonium());
+                    chest(h, chestPos).setItem(0, ItemStack.EMPTY);
+                })
+                .thenWaitUntil(() -> h.assertTrue(count(chest(h, chestPos), BlutoniumIngot.INSTANCE) == 2, "the blutonium did not take the free slot"))
+                .thenExecute(() -> h.assertTrue(tank(h, portPos).fuel() == 1000 && tank(h, portPos).blutonium() == 0, "the uranium waits for room: " + tank(h, portPos).fuel()))
+                .thenSucceed();
+    }
+
+    @GameTest(template = "empty_7x7x7", timeoutTicks = 300)
+    public static void scrapsOfFuelAndWasteLeaveAsCyanite(GameTestHelper h) {
+        var portPos = reactor(h, 1);
+        var chestPos = portPos.east();
+        h.startSequence().thenWaitUntil(() -> port(h, portPos))
+                .thenExecute(() -> {
+                    var tank = tank(h, portPos);
+                    tank.insertFuel(300, 0, false);
+                    tank.insertFuel(300, 1, false);
+                    tank.insertWaste(400, false);
+                    port(h, portPos).runRequest("recoverFuel", true);
+                    h.setBlock(chestPos, Blocks.CHEST);
+                })
+                .thenWaitUntil(() -> h.assertTrue(count(chest(h, chestPos), biggerreactorsrework.items.ingots.CyaniteIngot.INSTANCE) == 1, "no cyanite"))
+                .thenExecute(() -> {
+                    h.assertTrue(tank(h, portPos).totalStored() == 0, "material left: " + tank(h, portPos).totalStored());
+                    h.assertTrue(count(chest(h, chestPos), UraniumIngot.INSTANCE) + count(chest(h, chestPos), BlutoniumIngot.INSTANCE) == 0, "scraps became fuel");
+                }).thenSucceed();
+    }
+
+    @GameTest(template = "empty_7x7x7", timeoutTicks = 400)
+    public static void runningReactorEjectsOnlyWholeWaste(GameTestHelper h) {
+        var inlet = reactor(h, 1);
+        var outlet = new BlockPos(2, 2, 1);
+        var chestPos = outlet.north();
+        int[] ticks = new int[1];
+        h.setBlock(outlet, ReactorAccessPort.INSTANCE);
+        h.startSequence().thenWaitUntil(() -> { port(h, inlet); port(h, outlet); })
+                .thenExecute(() -> {
+                    insert(h, inlet, new ItemStack(UraniumIngot.INSTANCE, 2));
+                    insert(h, inlet, new ItemStack(BlutoniumIngot.INSTANCE, 2));
+                    port(h, outlet).runRequest("setDirection", 1);
+                    port(h, outlet).runRequest("autoExtract", true);
+                    h.setBlock(chestPos, Blocks.CHEST);
+                    port(h, inlet).controller().setActive(ReactorActivity.ACTIVE);
+                })
+                .thenWaitUntil(() -> h.assertTrue(++ticks[0] >= 200, "running"))
+                .thenExecute(() -> {
+                    var tank = tank(h, inlet);
+                    long out = count(chest(h, chestPos), biggerreactorsrework.items.ingots.CyaniteIngot.INSTANCE) * 1000L;
+                    h.assertTrue(tank.fuel() + tank.waste() + out == 4000, "material lost: fuel " + tank.fuel() + " waste " + tank.waste() + " out " + out);
+                    h.assertTrue(tank.fuel() > 0, "fuel was taken out");
+                    near(h, tank.blutoniumShare(), 0.5, "burning keeps the share");
+                }).thenSucceed();
+    }
+
     private ReactorBlutoniumGameTests() {
     }
 }
