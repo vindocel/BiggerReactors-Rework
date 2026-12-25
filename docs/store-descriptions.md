@@ -4,7 +4,7 @@
 
 ### Build the reactor. Close the loop. Power your world.
 
-![BiggerReactors Rework — reactor, turbine, battery and heat exchanger](https://cdn.modrinth.com/data/IXXgM5v4/images/160b03e41ca3f7346a31f09d2d5d7e569d212285.png)
+![BiggerReactors Rework: turbine, reactor, battery and heat exchanger running at dusk](https://cdn.modrinth.com/data/IXXgM5v4/images/e37e4e66532b82f76c3ca0ce7f94f3a8831dbf3a.png)
 
 Design your own reactor, turn its heat into steam, drive a turbine and store the power in a multiblock battery.
 
@@ -78,7 +78,7 @@ Place **reactor coolant manifolds directly beside the fuel rods**. Feed a suppor
 
 > 💡 **Liquid cooling can generate more FE per unit of fuel than direct generation with solid moderators.** Build a properly supplied plant with a turbine and, when needed, a heat exchanger. Its output depends on usable fuel, layout, control rods and circulation.
 
-![A 5×5×5 reactor with glowing fuel rods and water-filled coolant manifolds behind reactor glass](https://cdn.modrinth.com/data/IXXgM5v4/images/8e30e0bf7bb90ad26bac1faf399ed42d8b067367.png)
+![A 7×7×7 reactor with glowing fuel rods and Frozen Obsidian in its coolant manifolds behind reactor glass](https://cdn.modrinth.com/data/IXXgM5v4/images/524a582581e8acffbd7b15db75f07a0e64134b60.png)
 
 ### 🔁 Choose your coolant and build your loop
 
@@ -116,7 +116,7 @@ Track fuel and waste, coolant reserves, fuel burn and current versus potential c
 
 A full hot output or missing cold coolant stops conversion for that moment, and the heat of that tick is lost while fuel keeps burning. Keep coolant flowing in and out to use every kJ.
 
-![Reactor interface with fuel, waste and coolant bars, a "Limited by control rods" statistics message and the light/dark settings window](https://cdn.modrinth.com/data/IXXgM5v4/images/e866f4717b252325952b810dc608a668d85c9826.png)
+![Reactor interface with fuel, heat and coolant bars, the statistics panel and the light/dark settings window](https://cdn.modrinth.com/data/IXXgM5v4/images/15aed593929cb8cefde2d2aa7f59b2528baa59a5.png)
 
 ---
 
@@ -125,7 +125,7 @@ A full hot output or missing cold coolant stops conversion for that moment, and 
 **The original Cyanite Reprocessor has been upgraded and renamed Industrial Processor.** It keeps its cyanite-to-blutonium fuel recycling and now also manufactures **Liquid Obsidian** and **Frozen Obsidian**. The same single-block machine handles every process, with separate item and fluid outputs.
 
 <!-- Industrial Processor block. -->
-![Industrial Processor block](https://cdn.modrinth.com/data/IXXgM5v4/images/4a099fff37a6552ae37289a26e49043ca4d71e58.png)
+![Industrial Processor running, with a reactor glowing behind it](https://cdn.modrinth.com/data/IXXgM5v4/images/b634fbef195ab7075a333ed83f1928486ca68e7e.png)
 
 **See what it is doing from across the room.** Glass side tanks show the input and output fluids at their real level, and the front terminal changes with the machine:
 
@@ -162,10 +162,7 @@ Cool Liquid Obsidian with blue ice to make the strongest bundled coolant: **40 s
 The input fluid tank sits beside the energy bar on the left. Item slots occupy the center, and the separate product tank on the right stores the coolant being made.
 
 <!-- Industrial Processor interface. -->
-![Industrial Processor interface with energy, water, item slots and Liquid Obsidian output](https://cdn.modrinth.com/data/IXXgM5v4/images/e7d65603e924d5b53fd1266b1629ed7569a6f92b.png)
-
-<!-- Historical interface screenshot, retained for reference rather than current publication:
-https://cdn.modrinth.com/data/IXXgM5v4/images/8ab6ad762b1a419164f74d53970d6e68041fd365.png -->
+![Industrial Processor interface with energy, fluid tanks, item slots, side configuration and settings](https://cdn.modrinth.com/data/IXXgM5v4/images/1a4907d232b552da3232db85b3774c34d9469a6b.png)
 
 ---
 
@@ -181,14 +178,14 @@ The primary circuit cools your reactor's hot coolant back into its reusable form
 **Layout matters:** each directly touching pair of channels processes 2,000 hot mB/t, straight air gaps reduce that speed; obstructions and longer gaps stop a link. Recipe yield stays fixed. The statistics panel helps you compare what the structure could process with what it is processing now.
 
 <!-- Heat exchanger build view. -->
-![A heat exchanger multiblock with its hot and cold channels side by side](https://cdn.modrinth.com/data/IXXgM5v4/images/de8da187ef34fade34046a1cb8b0a7fcaf31aae7.png)
+![A 7×4×5 heat exchanger with its hot and cold channels behind glass](https://cdn.modrinth.com/data/IXXgM5v4/images/8634dbece98de656ddc8c1dad285eb44fce55772.png)
 
 ### 🖥️ Heat exchanger controls and statistics
 
 Compare current and potential coolant conversion, water consumption and steam production. Tank levels, processed heat, useful steam heat and operating messages identify input, output and channel-layout limits. Each batch checks both circuits together.
 
 <!-- Heat exchanger interface. -->
-![Heat exchanger interface with primary and secondary tanks, temperatures, flow rates and the statistics panel](https://cdn.modrinth.com/data/IXXgM5v4/images/4f18e96aca12aa174a0542b44d14e92d629d6940.png)
+![Heat exchanger interface with both circuits, temperatures, flow rates and the statistics panel](https://cdn.modrinth.com/data/IXXgM5v4/images/97e88193c562a905d28e75bf3685a4147686f2fd.png)
 
 ### 🛡️ Keep your outputs moving
 
@@ -211,7 +208,7 @@ Right-click a shaft, blade or bearing while holding rotor blades to fill the ava
 - 🔁 Return condensed water to the exchanger for a closed water circuit.
 - 🚰 Keep the existing excess-condensate discard options when using fresh water.
 
-![A 5×7×5 turbine with its rotor blades and coils visible through the glass](https://cdn.modrinth.com/data/IXXgM5v4/images/311a74a8eadccb856d7ebc52d9b42dfc1213320d.png)
+![A 5×7×5 turbine with its rotor and coils visible through the glass](https://cdn.modrinth.com/data/IXXgM5v4/images/304d4a4b68eae13b7fb0b231e1a12bf27a3d9f0f.png)
 
 ### 🖥️ Turbine controls and statistics
 
@@ -219,7 +216,7 @@ Set the steam flow, coil state and condensate handling. Coil material sets the b
 
 Turbines show a subtle, gently moving white haze behind their windows according to stored steam and actual operating flow. Steam remains visible when it is converted as quickly as it arrives; switched-off turbines show only their stored reserve. Occasional condensation droplets fall from any block with free space below after a few seconds of rotating operation. Rotor speed is limited to 2,200 RPM. Assembled reactor, turbine, heat-exchanger and battery ports show connections on the outer and inner faces, with closed chassis sides that fit neatly beside glass.
 
-![Turbine interface showing rotor speed, FE output, steam flow, efficiency, coil and vent controls with the statistics panel](https://cdn.modrinth.com/data/IXXgM5v4/images/a40d1b58a77b6b5591b2483a158146b0d5d9f7a2.png)
+![Turbine interface showing rotor speed, FE output, steam flow, efficiency, coil and vent controls with the statistics panel](https://cdn.modrinth.com/data/IXXgM5v4/images/fef36fba01576ed1bf53570f1e8cab913ab32bae.png)
 
 ---
 
@@ -233,13 +230,13 @@ Build a multiblock battery with casing, a terminal, energy ports and interior ce
 - 🛡️ **Equipped gear:** FE-compatible armor and offhand items shown beside the interface charge automatically while the terminal is open.
 - 🔌 **Shared transfer budget:** ports, item slots and equipped gear use the battery's available output capacity.
 
-![A 5×5×5 multiblock battery with its charged cells visible through the glass](https://cdn.modrinth.com/data/IXXgM5v4/images/61b43cf25204fb708c5cbf50b96edeecc183a32e.png)
+![A 5×5×5 multiblock battery with its charged cells visible through the glass](https://cdn.modrinth.com/data/IXXgM5v4/images/ac9caec8eb57c2af28f512e286f4e5afa1d288e0.png)
 
 ### 🖥️ Battery terminal
 
 Check stored energy, input and output rates, and installed cell capacity. The terminal also brings together the charging slots and equipped-gear controls.
 
-![Battery terminal with stored energy, input and output rates, cell count, the + and − item slots and equipped gear slots](https://cdn.modrinth.com/data/IXXgM5v4/images/04c368bbd4b8b639d456edf0a046beaf6a2ce7dd.png)
+![Battery terminal with stored energy, input and output rates, item charging slots and equipped gear slots](https://cdn.modrinth.com/data/IXXgM5v4/images/240ded9653a3329d4cf15db3c7500aeda170c6ba.png)
 
 ### 🔴 Automate with stored charge
 
