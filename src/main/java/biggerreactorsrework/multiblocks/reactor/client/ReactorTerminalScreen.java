@@ -130,12 +130,13 @@ public abstract class ReactorTerminalScreen extends MachineScreen<ReactorTermina
 
     private String fuelMix() {
         ReactorState state = state();
-        if (state.blutoniumStored > 0)
+        var blutonium = Math.min(state.blutoniumStored, state.fuelStored);
+        if (blutonium > 0)
             return String.format(translate(key("fuel_mix_gauge_blutonium.tooltip")),
                     RenderHelper.formatValue((state.fuelStored + state.wasteStored) / 1000.0, "B", true),
                     RenderHelper.formatValue(state.fuelCapacity / 1000.0, "B", true),
-                    RenderHelper.formatValue((state.fuelStored - state.blutoniumStored) / 1000.0, "B", true),
-                    RenderHelper.formatValue(state.blutoniumStored / 1000.0, "B", true),
+                    RenderHelper.formatValue((state.fuelStored - blutonium) / 1000.0, "B", true),
+                    RenderHelper.formatValue(blutonium / 1000.0, "B", true),
                     RenderHelper.formatValue(state.wasteStored / 1000.0, "B", true));
         return String.format(translate(key("fuel_mix_gauge.tooltip")),
                 RenderHelper.formatValue((state.fuelStored + state.wasteStored) / 1000.0, "B", true),

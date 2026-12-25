@@ -274,7 +274,7 @@ Redstone sensors follow the appearance of their own reactor, turbine or battery.
 
 The reactor, heat exchanger, turbine and battery terminals blend into the structure wall and show the machine's real state on a recessed 3D screen:
 
-- 🟢 **Running:** live gauges for fuel, coolant, steam, water, rotor speed or stored energy. The battery uses cyan.
+- 🟢 **Running:** live gauges for fuel, coolant, steam, water, rotor speed or stored energy. The battery screen takes the color of its charge: blue, yellow or red.
 - 🔴 **Stopped:** switched off, or waiting for work.
 - 🟡 **Needs attention:** a gauge blinks at the reason the machine stopped or is wasting output, such as missing fuel, a full tank or a disengaged coil.
 

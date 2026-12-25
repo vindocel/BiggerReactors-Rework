@@ -45,6 +45,7 @@ Applies to Minecraft 1.21.1, 26.1.2 and 26.3.
 - Removed a thin dark line where the bars of the terminal panel meet.
 - A running terminal no longer looks brighter than the casing around it at night; only its screen and status light glow, and it still lights the area in front of it.
 - The Industrial Processor item output slot no longer accepts items placed by hand or with Shift-click; it only hands its products out.
+- A water bucket used on the front, back, top or bottom of the Industrial Processor is no longer emptied when its input tank holds another fluid.
 
 # 0.1.7 (BiggerReactors-Rework)
 

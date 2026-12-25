@@ -397,4 +397,27 @@ public final class PortInteractionGameTests {
 
     @GameTest(template="empty_7x7x7")
     public static void processorSideWallsKeepCreativeBuckets(GameTestHelper h) { processorWalls(h, true); }
+
+    /** Added 2026-12-24: a water bucket on the other faces is only emptied when the input tank takes all of its water. */
+    @GameTest(template="empty_7x7x7")
+    public static void processorFrontKeepsWaterTheTankRefuses(GameTestHelper h) {
+        var relative = new BlockPos(3, 2, 3);
+        h.setBlock(relative, biggerreactorsrework.machine.blocks.IndustrialProcessor.INSTANCE.defaultBlockState()
+                .setValue(biggerreactorsrework.machine.blocks.IndustrialProcessor.FACING, Direction.NORTH));
+        var pos = h.absolutePos(relative);
+        var tile = (biggerreactorsrework.machine.tiles.IndustrialProcessorTile) h.getLevel().getBlockEntity(pos);
+        tile.tick();
+        var tanks = tile.fluidFor(null);
+        var p = player(h, false);
+        setTank(tile, "fluidTank", new net.neoforged.neoforge.fluids.FluidStack(LiquidObsidian.INSTANCE, 500));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+        click(h, p, pos, Direction.NORTH, InteractionHand.MAIN_HAND);
+        h.assertTrue(p.getMainHandItem().is(Items.WATER_BUCKET), "the water bucket was emptied into a tank holding another fluid");
+        h.assertTrue(tanks.getFluidInTank(0).getFluid() == LiquidObsidian.INSTANCE && tanks.getFluidInTank(0).getAmount() == 500, "the input tank changed");
+        setTank(tile, "fluidTank", net.neoforged.neoforge.fluids.FluidStack.EMPTY);
+        click(h, p, pos, Direction.NORTH, InteractionHand.MAIN_HAND);
+        h.assertTrue(p.getMainHandItem().is(Items.BUCKET) && tanks.getFluidInTank(0).getAmount() == 1000
+                && tanks.getFluidInTank(0).getFluid() == net.minecraft.world.level.material.Fluids.WATER, "the water bucket did not fill an empty input tank");
+        h.succeed();
+    }
 }

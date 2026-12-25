@@ -168,7 +168,8 @@ public class ModularTile extends BlockEntity implements IModularTile, IDebuggabl
             return;
         }
         var worldUnloadTiles = (level.isClientSide() ? clientWorldUnloadEventTiles : serverWorldUnloadEventTiles).get(level);
-        if (worldUnloadTiles != null) {
+        // Modified 2026-12-24: the list may already be cleared when a level unloads after a crash.
+        if (worldUnloadTiles != null && index < worldUnloadTiles.size()) {
             var arrayTile = worldUnloadTiles.get(index);
             if (arrayTile == this) {
                 var removed = worldUnloadTiles.pop();

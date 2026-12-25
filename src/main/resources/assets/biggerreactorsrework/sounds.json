@@ -63,7 +63,7 @@
     "subtitle": "subtitles.biggerreactorsrework.industrial_processor_running",
     "sounds": [
       {
-        "name": "biggerreactorsrework:machine/processador_industrial_loop",
+        "name": "biggerreactorsrework:machine/industrial_processor_loop",
         "stream": true,
         "volume": 1.0,
         "pitch": 1.0,

@@ -717,7 +717,8 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
             if (used != InteractionResult.PASS) return used;
         }
         if (stack.is(Items.WATER_BUCKET)) {
-            if (!level.isClientSide() && this.fluidTank.getSpace() >= 1000) {
+            // Modified 2026-12-24: the bucket is only emptied when the tank takes all of its water.
+            if (!level.isClientSide() && this.fluidTank.fill(new FluidStack(Fluids.WATER, 1000), FluidTanks.FluidAction.SIMULATE) == 1000) {
                 this.fluidTank.fill(new FluidStack(Fluids.WATER, 1000), FluidTanks.FluidAction.EXECUTE);
                 if (!player.hasInfiniteMaterials()) {
 //?} else if =1.21.1 {
@@ -728,7 +729,8 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
             if (used == net.minecraft.world.InteractionResult.CONSUME) return ItemInteractionResult.CONSUME;
         }
         if (stack.is(Items.WATER_BUCKET)) {
-            if (!level.isClientSide && this.fluidTank.getSpace() >= 1000) {
+            // Modified 2026-12-24: the bucket is only emptied when the tank takes all of its water.
+            if (!level.isClientSide && this.fluidTank.fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.SIMULATE) == 1000) {
                 this.fluidTank.fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE);
                 if (!player.hasInfiniteMaterials()) {
 */
