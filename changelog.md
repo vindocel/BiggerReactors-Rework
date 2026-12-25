@@ -21,19 +21,18 @@ Applies to Minecraft 1.21.1, 26.1.2 and 26.3.
 - Automatically controlled ports show their effective direction and restore the saved manual setting when the connection is removed.
 - The Industrial Processor has a new 3D model with glass side tanks that show the stored input and output fluids at their real level.
 - The Industrial Processor terminal shows its state: off without energy, red while waiting for items, blue with the current recipe while processing, and yellow when a fluid is missing or the output is full. Gauges show the stored fluid, items and product, and the one that needs attention blinks. The arrow at the top of the screen follows the real progress of the current item.
-- The reactor, heat exchanger, turbine and battery terminals have a new 3D model: a full block that blends into the structure, with a recessed screen, console and status light. Before the multiblock is assembled, the terminal faces the player who places it.
+- The reactor, heat exchanger, turbine and battery terminals have a new 3D model: a full block that blends into the structure, with a recessed screen, console and status light. Only the screen and status light glow, and a running terminal lights the area in front of it. Before the multiblock is assembled, the terminal faces the player who places it.
 - The new terminal screens show what the machine is really doing, on any face of the structure: red when stopped, green while running, and yellow with a blinking gauge when something stops the machine or wastes its output. The battery screen color follows its charge instead: blue above 60%, yellow from 25% to 60% and red below, with arrows while energy moves and a pause sign when it is still; a red battery that keeps losing energy blinks.
-- On an assembled structure, the outer edge of the terminal frame takes the pattern of the wall around it; a loose terminal keeps its dark outline.
-- The rotor on the turbine terminal has a new animation that turns at a speed that follows the real rotor speed, and stays still when the rotor stops.
-- The creative tab icon shows the reactor terminal running, with its liquid-cooled screen lit.
-- Blutonium now has its own color inside the reactor: the fuel rods, the fuel bar of the reactor screen and the terminal show how much of the fuel is blutonium. It still burns exactly like uranium. Fuel recovered through an access port comes back as uranium and blutonium ingots in the proportion of the mix; the last scraps of fuel, together with the waste left in the reactor, come back as one cyanite ingot when they add up to a whole ingot.
   - Reactor: fuel and waste, reaction rate, and stored energy or coolant and hot coolant. Warns about missing fuel, fully inserted control rods, missing coolant, blocked output and accumulated waste.
   - Heat exchanger: both inlets and outlets and the heat transfer rate. Warns about a missing fluid, a full outlet and circuits that do not touch.
   - Turbine: rotor speed, steam, water and stored energy. Warns about missing steam, a full water tank, a full energy buffer, a disengaged coil and low efficiency once the speed settles.
   - Battery: charge, input and output rates. Warns when empty, at a transfer limit or without an input or output port by blinking the related gauge, over the charge color; a check mark shows a full battery.
+- On an assembled structure, the outer edge of the terminal frame takes the pattern of the wall around it; a loose terminal keeps its dark outline.
+- The rotor on the turbine terminal has a new animation that turns at a speed that follows the real rotor speed, and stays still when the rotor stops.
+- The creative tab icon shows the reactor terminal running, with its liquid-cooled screen lit.
+- Blutonium now has its own color inside the reactor: the fuel rods, the fuel bar of the reactor screen and the terminal show how much of the fuel is blutonium. It still burns exactly like uranium. Fuel recovered through an access port comes back as uranium and blutonium ingots in the proportion of the mix; the last scraps of fuel, together with the waste left in the reactor, come back as one cyanite ingot when they add up to a whole ingot.
 - The Industrial Processor has its own operating sound, with individual volume and mute in its Settings window.
 - The Industrial Processor can pull a matching ingredient past an incompatible stack and respects per-operation fluid costs when selecting recipes.
-- Restored Mekanism crushing and enriching recipes on Minecraft 26.1.2.
 - The Industrial Processor side configuration uses generic names: item input and output, fluid input and output, since the machine runs several recipes.
 - Side routes are blue for input and red for output, matching the tanks of the 3D model; input and output together stay purple.
 - The fixed colored frames around the Industrial Processor slots were removed. While the side window is open, the slots on the Items tab and the tank borders on the Fluids tab show the color of their route. The side window first opens to the left of the screen when there is room, so the slots and tanks stay visible; a window moved by the player reopens where it was left.
@@ -42,10 +41,10 @@ Applies to Minecraft 1.21.1, 26.1.2 and 26.3.
 ## Fixed
 
 - Glass borders now turn cleanly around inner corners, such as around a terminal in the middle of a window.
-- Removed a thin dark line where the bars of the terminal panel meet.
-- A running terminal no longer looks brighter than the casing around it at night; only its screen and status light glow, and it still lights the area in front of it.
 - The Industrial Processor item output slot no longer accepts items placed by hand or with Shift-click; it only hands its products out.
+- Restored Mekanism crushing and enriching recipes on Minecraft 26.1.2.
 - A water bucket used on the front, back, top or bottom of the Industrial Processor is no longer emptied when its input tank holds another fluid.
+- Leaving a world after a crash no longer fails while unloading the mod's machines.
 
 # 0.1.7 (BiggerReactors-Rework)
 

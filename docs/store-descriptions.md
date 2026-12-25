@@ -60,7 +60,7 @@ Build the casing, arrange your fuel rods, add solid moderators and supply fuel. 
 
 ### 📦 Automate fuel and cyanite
 
-Place an inventory, such as a chest, directly in front of a reactor access port. Enable **Auto input** on an inlet to pull valid fuel, or **Auto extract** on an outlet to send cyanite ingots to the inventory. Both switches start off. **Recover fuel** pauses fuel intake through that port so you can retrieve stored fuel, as uranium and blutonium ingots in the proportion of the mix.
+Place an inventory, such as a chest, directly in front of a reactor access port. Enable **Auto input** on an inlet to pull valid fuel, or **Auto extract** on an outlet to send cyanite ingots to the inventory. Both switches start off. **Recover fuel** pauses fuel intake through that port so you can retrieve stored fuel, as uranium and blutonium ingots in the proportion of the mix. The last scraps of fuel come back with the waste as cyanite.
 
 The first ingot's worth of stored waste (**1,000 mB** by default) does not slow fuel burn. Only waste above that amount reduces the burn rate.
 
@@ -266,6 +266,7 @@ Redesigned screens bring resources and controls together. Each machine shows its
 Potential values assume the conditions shown in the statistics panel. Compare them with current rates to see where supply, controls or circulation are holding the machine back.
 
 The **settings tab** switches each screen between a light and a dark background, for one machine or for all machines at once. Only this setting changes their colors; other dark-mode tools leave these screens untouched.
+Prefer the vanilla look? Turn on **Classic interface** in the mod's configuration screen to draw the machine screens in the classic Minecraft style.
 Redstone sensors follow the appearance of their own reactor, turbine or battery.
 
 ---
