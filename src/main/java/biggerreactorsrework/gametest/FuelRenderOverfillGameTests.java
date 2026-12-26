@@ -79,4 +79,65 @@ public final class FuelRenderOverfillGameTests {
                 }
             }).thenSucceed();
     }
+
+//? if =26.1.2 || =26.3 {
+    @GameTest(template="empty_7x7x7")
+    public static void rodModelIgnoresAirStateDuringBreakOverlay(GameTestHelper h) {
+        var dummyPart = (net.minecraft.client.renderer.block.dispatch.BlockStateModelPart) java.lang.reflect.Proxy.newProxyInstance(
+                net.minecraft.client.renderer.block.dispatch.BlockStateModelPart.class.getClassLoader(),
+                new Class<?>[]{net.minecraft.client.renderer.block.dispatch.BlockStateModelPart.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "getQuads" -> java.util.List.of();
+                    case "useAmbientOcclusion" -> false;
+                    case "materialFlags" -> 0;
+                    case "particleMaterial" -> null;
+                    case "toString" -> "DummyBlockStateModelPart";
+                    case "hashCode" -> System.identityHashCode(proxy);
+                    case "equals" -> proxy == args[0];
+                    default -> null;
+                }
+        );
+        var stubModel = (net.minecraft.client.renderer.block.dispatch.BlockStateModel) java.lang.reflect.Proxy.newProxyInstance(
+                net.minecraft.client.renderer.block.dispatch.BlockStateModel.class.getClassLoader(),
+                new Class<?>[]{net.minecraft.client.renderer.block.dispatch.BlockStateModel.class},
+                (proxy, method, args) -> {
+                    if ("collectParts".equals(method.getName()) && args != null) {
+                        for (Object arg : args) {
+                            if (arg instanceof java.util.List<?> list) {
+                                @SuppressWarnings("unchecked")
+                                var parts = (java.util.List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart>) list;
+                                parts.add(dummyPart);
+                            }
+                        }
+                    }
+                    return switch (method.getName()) {
+                        case "toString" -> "StubBlockStateModel";
+                        case "hashCode" -> System.identityHashCode(proxy);
+                        case "equals" -> proxy == args[0];
+                        default -> null;
+                    };
+                }
+        );
+        var level = (net.minecraft.client.renderer.block.BlockAndTintGetter) java.lang.reflect.Proxy.newProxyInstance(
+                net.minecraft.client.renderer.block.BlockAndTintGetter.class.getClassLoader(),
+                new Class<?>[]{net.minecraft.client.renderer.block.BlockAndTintGetter.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "getBlockState" -> Blocks.AIR.defaultBlockState();
+                    case "getBlockEntity" -> null;
+                    case "toString" -> "AirOnlyLevel";
+                    case "hashCode" -> System.identityHashCode(proxy);
+                    case "equals" -> proxy == args[0];
+                    default -> null;
+                }
+        );
+        var model = new biggerreactorsrework.client.ReactorRodModels.RodModel(stubModel);
+        var parts = new java.util.ArrayList<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart>();
+        model.collectParts(level, BlockPos.ZERO, Blocks.AIR.defaultBlockState(), net.minecraft.util.RandomSource.create(0), parts);
+        h.assertTrue(parts.size() == 1, "expected unmodified part list for air state");
+        var nullParts = new java.util.ArrayList<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart>();
+        model.collectParts(level, BlockPos.ZERO, null, net.minecraft.util.RandomSource.create(0), nullParts);
+        h.assertTrue(nullParts.size() == 1, "expected unmodified part list for null state");
+        h.succeed();
+    }
+//?}
 }

@@ -2,6 +2,7 @@ package biggerreactorsrework.client;
 
 // Added 2026-10-28: suppress internal end plates and full-column fluid caps.
 // Added 2026-12-24: fuel takes a bluer texture as the blutonium share grows (step stored on the rod tile).
+// Modified 2026-12-26: ignore non-fuel-rod states (such as air during block-breaking overlay rendering).
 //? if =26.1.2 || =26.3 {
 import biggerreactorsrework.BiggerReactors;
 import biggerreactorsrework.multiblocks.reactor.blocks.ReactorFuelRod;
@@ -78,11 +79,12 @@ public final class ReactorRodModels {
             if (original != null) models.put(state, new RodModel(original));
         }
     }
-    private static final class RodModel extends DelegateBlockStateModel {
-        RodModel(BlockStateModel original) { super(original); }
+    public static final class RodModel extends DelegateBlockStateModel {
+        public RodModel(BlockStateModel original) { super(original); }
         @Override public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts) {
             int start = parts.size();
             super.collectParts(level, pos, state, random, parts);
+            if (state == null || !state.hasProperty(FUEL_HEIGHT_PROPERTY) || !state.hasProperty(WASTE_HEIGHT_PROPERTY)) return;
             var above = level.getBlockState(pos.above());
 //?} else if =1.21.1 {
 /*    private static void bake(ModelEvent.ModifyBakingResult event) {
@@ -95,6 +97,7 @@ public final class ReactorRodModels {
     private static final class RodModel extends BakedModelWrapper<BakedModel> {
         RodModel(BakedModel original) { super(original); }
         @Override public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
+            if (state == null || !state.hasProperty(FUEL_HEIGHT_PROPERTY) || !state.hasProperty(WASTE_HEIGHT_PROPERTY)) return super.getModelData(level, pos, state, data);
             var above = level.getBlockState(pos.above());
 */
 //?}

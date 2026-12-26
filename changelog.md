@@ -45,6 +45,7 @@ Applies to Minecraft 1.21.1, 26.1.2 and 26.3.
 - Restored Mekanism crushing and enriching recipes on Minecraft 26.1.2.
 - A water bucket used on the front, back, top or bottom of the Industrial Processor is no longer emptied when its input tank holds another fluid.
 - Leaving a world after a crash no longer fails while unloading the mod's machines.
+- Fixed a client crash when mining a Reactor Fuel Rod in survival mode.
 
 # 0.1.7 (BiggerReactors-Rework)
 
