@@ -36,14 +36,15 @@ public final class Transfer {
 
     // ---------------------------------------------------------------- journals
 
-    private static final Map<TransferSnapshots, Journal> JOURNALS = new WeakHashMap<>();
+    private static final Map<Object, Journal> JOURNALS = new WeakHashMap<>();
 
-    /** Copy of a block's contents taken before the first change of each transaction, restored if it is cancelled. */
+    /** Copy of a backing storage's contents taken before the first change of each transaction, restored if it is cancelled. */
     private static final class Journal extends SnapshotJournal<Object> {
-        private final WeakReference<TransferSnapshots> owner;
+        private WeakReference<TransferSnapshots> owner = new WeakReference<>(null);
 
-        private Journal(TransferSnapshots owner) {
-            this.owner = new WeakReference<>(owner);
+        private void update(TransferSnapshots current, TransactionContext transaction) {
+            this.owner = new WeakReference<>(current);
+            updateSnapshots(transaction);
         }
 
         @Override
@@ -64,24 +65,29 @@ public final class Transfer {
     private static final Object NO_STATE = new Object();
 
     private static synchronized Journal journal(TransferSnapshots owner) {
-        return JOURNALS.computeIfAbsent(owner, Journal::new);
+        Object key = owner.transferSnapshotKey();
+        return JOURNALS.computeIfAbsent(key != null ? key : owner, ignored -> new Journal());
     }
 
     // ---------------------------------------------------------------- what other blocks see
 
     public static @Nullable ResourceHandler<ItemResource> exposeItems(@Nullable ItemSlots slots, TransferSnapshots owner) {
-        return slots == null ? null : new ExposedItems(slots, journal(owner));
+        return slots == null ? null : new ExposedItems(slots, owner);
     }
 
     public static @Nullable EnergyHandler exposeEnergy(@Nullable EnergyStore store, TransferSnapshots owner) {
-        return store == null ? null : new ExposedEnergy(store, journal(owner));
+        return store == null ? null : new ExposedEnergy(store, owner);
     }
 
     public static @Nullable ResourceHandler<FluidResource> exposeFluids(@Nullable FluidTanks tanks, TransferSnapshots owner) {
-        return tanks == null ? null : new ExposedFluids(tanks, journal(owner));
+        return tanks == null ? null : new ExposedFluids(tanks, owner);
     }
 
-    private record ExposedItems(ItemSlots slots, Journal journal) implements ResourceHandler<ItemResource> {
+    private record ExposedItems(ItemSlots slots, TransferSnapshots owner) implements ResourceHandler<ItemResource> {
+        private boolean validIndex(int index) {
+            return index >= 0 && index < slots.getSlots();
+        }
+
         @Override
         public int size() {
             return slots.getSlots();
@@ -89,53 +95,60 @@ public final class Transfer {
 
         @Override
         public ItemResource getResource(int index) {
-            return ItemResource.of(slots.getStackInSlot(index));
+            return validIndex(index) ? ItemResource.of(slots.getStackInSlot(index)) : ItemResource.EMPTY;
         }
 
         @Override
         public long getAmountAsLong(int index) {
-            return slots.getStackInSlot(index).getCount();
+            return validIndex(index) ? slots.getStackInSlot(index).getCount() : 0;
         }
 
         @Override
         public long getCapacityAsLong(int index, ItemResource resource) {
+            if (!validIndex(index)) {
+                return 0;
+            }
             int limit = slots.getSlotLimit(index);
-            return resource.isEmpty() ? limit : Math.min(limit, resource.getMaxStackSize());
+            if (resource.isEmpty()) {
+                return limit;
+            }
+            // Bulk virtual slots (such as reactor access ports) may hold more than a single stack of ingots.
+            return limit > 64 ? limit : Math.min(limit, resource.getMaxStackSize());
         }
 
         @Override
         public boolean isValid(int index, ItemResource resource) {
-            return !resource.isEmpty() && slots.isItemValid(index, resource.toStack());
+            return validIndex(index) && !resource.isEmpty() && slots.isItemValid(index, resource.toStack());
         }
 
         @Override
         public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-            if (resource.isEmpty() || amount <= 0) {
+            if (!validIndex(index) || resource.isEmpty() || amount <= 0) {
                 return 0;
             }
             int fits = amount - slots.insertItem(index, resource.toStack(amount), true).getCount();
             if (fits <= 0) {
                 return 0;
             }
-            journal.updateSnapshots(transaction);
+            journal(owner).update(owner, transaction);
             return fits - slots.insertItem(index, resource.toStack(fits), false).getCount();
         }
 
         @Override
         public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
-            if (resource.isEmpty() || amount <= 0 || !resource.matches(slots.getStackInSlot(index))) {
+            if (!validIndex(index) || resource.isEmpty() || amount <= 0 || !resource.matches(slots.getStackInSlot(index))) {
                 return 0;
             }
             ItemStack available = slots.extractItem(index, amount, true);
             if (available.isEmpty() || !resource.matches(available)) {
                 return 0;
             }
-            journal.updateSnapshots(transaction);
+            journal(owner).update(owner, transaction);
             return slots.extractItem(index, available.getCount(), false).getCount();
         }
     }
 
-    private record ExposedEnergy(EnergyStore store, Journal journal) implements EnergyHandler {
+    private record ExposedEnergy(EnergyStore store, TransferSnapshots owner) implements EnergyHandler {
         @Override
         public long getAmountAsLong() {
             return store.getEnergyStored();
@@ -155,7 +168,7 @@ public final class Transfer {
             if (fits <= 0) {
                 return 0;
             }
-            journal.updateSnapshots(transaction);
+            journal(owner).update(owner, transaction);
             return store.receiveEnergy(fits, false);
         }
 
@@ -168,13 +181,13 @@ public final class Transfer {
             if (available <= 0) {
                 return 0;
             }
-            journal.updateSnapshots(transaction);
+            journal(owner).update(owner, transaction);
             return store.extractEnergy(available, false);
         }
     }
 
     /** Whole-handler operations let the tank view pick the chamber; indexed extraction honors the reported contents. */
-    private record ExposedFluids(FluidTanks tanks, Journal journal) implements ResourceHandler<FluidResource> {
+    private record ExposedFluids(FluidTanks tanks, TransferSnapshots owner) implements ResourceHandler<FluidResource> {
         @Override
         public int size() {
             return tanks.getTanks();
@@ -214,7 +227,7 @@ public final class Transfer {
             if (fits <= 0) {
                 return 0;
             }
-            journal.updateSnapshots(transaction);
+            journal(owner).update(owner, transaction);
             return tanks.fill(resource.toStack(fits), FluidTanks.FluidAction.EXECUTE);
         }
 
@@ -239,7 +252,7 @@ public final class Transfer {
             if (available.isEmpty() || !resource.matches(available)) {
                 return 0;
             }
-            journal.updateSnapshots(transaction);
+            journal(owner).update(owner, transaction);
             return tanks.drain(available, FluidTanks.FluidAction.EXECUTE).getAmount();
         }
     }
@@ -316,8 +329,7 @@ public final class Transfer {
 
             @Override
             public int getSlotLimit(int slot) {
-                ItemResource resource = handler.getResource(slot);
-                return resource.isEmpty() ? 64 :handler.getCapacityAsInt(slot, resource);
+                return handler.getCapacityAsInt(slot, handler.getResource(slot));
             }
 
             @Override

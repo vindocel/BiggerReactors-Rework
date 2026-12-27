@@ -72,7 +72,7 @@ public class SlotStorage implements ItemSlots.Modifiable {
 
     @Override
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
-        if (amount == 0) {
+        if (amount <= 0) {
             return ItemStack.EMPTY;
         }
         ItemStack existing = stacks.get(slot);

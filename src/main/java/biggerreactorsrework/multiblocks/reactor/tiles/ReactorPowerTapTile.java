@@ -69,6 +69,12 @@ public class ReactorPowerTapTile extends ReactorBaseTile implements IEnergyTile,
     }
 
     @Override
+    public Object transferSnapshotKey() {
+        var battery = nullableController() == null ? null : (controller().simulation() == null ? null : controller().simulation().battery());
+        return battery != null ? battery : this;
+    }
+
+    @Override
     public Object transferSnapshot() {
         var battery = nullableController() == null ? null : (controller().simulation() == null ? null : controller().simulation().battery());
         return battery == null ? null : battery.stored();

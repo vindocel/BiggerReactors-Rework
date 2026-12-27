@@ -75,14 +75,20 @@ public class TurbinePowerTapTile extends TurbineBaseTile implements IEnergyTile,
     }
 
     @Override
+    public Object transferSnapshotKey() {
+        var battery = nullableController() == null ? null : (controller().simulation() == null ? null : controller().simulation().battery());
+        return battery != null ? battery : this;
+    }
+
+    @Override
     public Object transferSnapshot() {
-        var battery = nullableController() == null ? null : controller().simulation().battery();
+        var battery = nullableController() == null ? null : (controller().simulation() == null ? null : controller().simulation().battery());
         return battery == null ? null : battery.stored();
     }
 
     @Override
     public void restoreTransferSnapshot(Object snapshot) {
-        var battery = nullableController() == null ? null : controller().simulation().battery();
+        var battery = nullableController() == null ? null : (controller().simulation() == null ? null : controller().simulation().battery());
         if (battery != null && snapshot instanceof Long stored) {
             battery.restoreStored(stored);
         }

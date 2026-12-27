@@ -305,6 +305,7 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
 */
 //?}
         super(TYPE, pos, state);
+        this.itemHandler.inputFilter(this::acceptsItem);
         this.updateState();
 //? if =26.1.2 || =26.3 {
     }
@@ -492,11 +493,25 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
      * Neighbor capability on a world side, if that block is loaded.
      */
 //? if =26.1.2 || =26.3 {
+    @SuppressWarnings("unchecked")
+    private final net.neoforged.neoforge.capabilities.BlockCapabilityCache<net.neoforged.neoforge.transfer.ResourceHandler<net.neoforged.neoforge.transfer.item.ItemResource>, Direction>[] itemCapCache =
+            new net.neoforged.neoforge.capabilities.BlockCapabilityCache[6];
+    @SuppressWarnings("unchecked")
+    private final net.neoforged.neoforge.capabilities.BlockCapabilityCache<net.neoforged.neoforge.transfer.ResourceHandler<net.neoforged.neoforge.transfer.fluid.FluidResource>, Direction>[] fluidCapCache =
+            new net.neoforged.neoforge.capabilities.BlockCapabilityCache[6];
+
     @Nullable
     private <T> T neighbor(java.util.function.Function<net.minecraft.core.BlockPos, T> capability, Direction side) {
         BlockPos target = this.worldPosition.relative(side);
 //?} else if =1.21.1 {
-/*    @Nullable
+/*    @SuppressWarnings("unchecked")
+    private final net.neoforged.neoforge.capabilities.BlockCapabilityCache<IItemHandler, Direction>[] itemCapCache =
+            new net.neoforged.neoforge.capabilities.BlockCapabilityCache[6];
+    @SuppressWarnings("unchecked")
+    private final net.neoforged.neoforge.capabilities.BlockCapabilityCache<IFluidHandler, Direction>[] fluidCapCache =
+            new net.neoforged.neoforge.capabilities.BlockCapabilityCache[6];
+
+    @Nullable
     private <T> T neighbor(net.neoforged.neoforge.capabilities.BlockCapability<T, Direction> capability, Direction side) {
         BlockPos target = this.worldPosition.relative(side);
 */
@@ -509,15 +524,68 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
     }
 
     private ItemSlots neighborItems(Direction side) {
-        return this.neighbor(target -> biggerreactorsrework.core.transfer.Transfer.items(this.level, target, side.getOpposite()), side);
+        BlockPos target = this.worldPosition.relative(side);
+        if (!(this.level instanceof net.minecraft.server.level.ServerLevel serverLevel) || !serverLevel.isLoaded(target)) {
+            return null;
+        }
+        int idx = side.ordinal();
+        var cache = itemCapCache[idx];
+        if (cache == null) {
+            cache = net.neoforged.neoforge.capabilities.BlockCapabilityCache.create(Capabilities.Item.BLOCK, serverLevel, target, side.getOpposite());
+            itemCapCache[idx] = cache;
+        }
+        return biggerreactorsrework.core.transfer.Transfer.items(cache.getCapability());
     }
 
     private FluidTanks neighborFluids(Direction side) {
-        return this.neighbor(target -> biggerreactorsrework.core.transfer.Transfer.fluids(this.level, target, side.getOpposite()), side);
+        BlockPos target = this.worldPosition.relative(side);
+        if (!(this.level instanceof net.minecraft.server.level.ServerLevel serverLevel) || !serverLevel.isLoaded(target)) {
+            return null;
+        }
+        int idx = side.ordinal();
+        var cache = fluidCapCache[idx];
+        if (cache == null) {
+            cache = net.neoforged.neoforge.capabilities.BlockCapabilityCache.create(Capabilities.Fluid.BLOCK, serverLevel, target, side.getOpposite());
+            fluidCapCache[idx] = cache;
+        }
+        return biggerreactorsrework.core.transfer.Transfer.fluids(cache.getCapability());
+    }
+
+    @Override
+    public void setRemoved() {
+        java.util.Arrays.fill(itemCapCache, null);
+        java.util.Arrays.fill(fluidCapCache, null);
+        super.setRemoved();
     }
 //?} else if =1.21.1 {
 /*        }
+        if (this.level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            int idx = side.ordinal();
+            if (capability == Capabilities.ItemHandler.BLOCK) {
+                var cache = itemCapCache[idx];
+                if (cache == null) {
+                    cache = net.neoforged.neoforge.capabilities.BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, serverLevel, target, side.getOpposite());
+                    itemCapCache[idx] = cache;
+                }
+                return (T) cache.getCapability();
+            }
+            if (capability == Capabilities.FluidHandler.BLOCK) {
+                var cache = fluidCapCache[idx];
+                if (cache == null) {
+                    cache = net.neoforged.neoforge.capabilities.BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel, target, side.getOpposite());
+                    fluidCapCache[idx] = cache;
+                }
+                return (T) cache.getCapability();
+            }
+        }
         return this.level.getCapability(capability, target, side.getOpposite());
+    }
+
+    @Override
+    public void setRemoved() {
+        java.util.Arrays.fill(itemCapCache, null);
+        java.util.Arrays.fill(fluidCapCache, null);
+        super.setRemoved();
     }
 */
 //?}
@@ -582,13 +650,21 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
             ItemStack available = this.itemHandler.extractItem(IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX, Integer.MAX_VALUE, true);
             int moved = available.getCount() - ItemSlots.insert(destination, available, true).getCount();
             if (moved > 0) {
-                ItemSlots.insert(destination, this.itemHandler.extractItem(IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX, moved, false), false);
+                ItemStack extracted = this.itemHandler.extractItem(IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX, moved, false);
+                ItemStack remainder = ItemSlots.insert(destination, extracted, false);
+                if (!remainder.isEmpty()) {
+                    this.itemHandler.insertItem(IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX, remainder, false);
+                }
             }
 //?} else if =1.21.1 {
 /*            ItemStack available = this.itemHandler.extractItem(IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX, Integer.MAX_VALUE, true);
             int moved = available.getCount() - ItemHandlerHelper.insertItem(destination, available, true).getCount();
             if (moved > 0) {
-                ItemHandlerHelper.insertItem(destination, this.itemHandler.extractItem(IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX, moved, false), false);
+                ItemStack extracted = this.itemHandler.extractItem(IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX, moved, false);
+                ItemStack remainder = ItemHandlerHelper.insertItem(destination, extracted, false);
+                if (!remainder.isEmpty()) {
+                    this.itemHandler.insertItem(IndustrialProcessorItemHandler.OUTPUT_SLOT_INDEX, remainder, false);
+                }
             }
 */
 //?}
@@ -866,7 +942,9 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
         super.loadAdditional(input);
         HolderLookup.Provider registries = input.lookup();
         CompoundTag parentCompound = biggerreactorsrework.core.transfer.TagValues.read(input);
-        CompoundTag childCompound = parentCompound.getCompoundOrEmpty("cyaniteReprocessorState");
+        CompoundTag childCompound = parentCompound.contains("industrialProcessorState")
+                ? parentCompound.getCompoundOrEmpty("industrialProcessorState")
+                : parentCompound.getCompoundOrEmpty("cyaniteReprocessorState");
 
         // Read work.
         this.workHandler = new WorkHandler(Config.CONFIG.IndustrialProcessor.TotalWorkTime, Math.max(0, childCompound.getIntOr("workTime", 0)));
@@ -884,7 +962,9 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
     @Override
     protected void loadAdditional(@Nonnull CompoundTag parentCompound, @Nonnull HolderLookup.Provider registries) {
         super.loadAdditional(parentCompound, registries);
-        CompoundTag childCompound = parentCompound.getCompound("industrialProcessorState");
+        CompoundTag childCompound = parentCompound.contains("industrialProcessorState")
+                ? parentCompound.getCompound("industrialProcessorState")
+                : parentCompound.getCompound("cyaniteReprocessorState");
 
         // Read work.
         this.workHandler = new WorkHandler(Config.CONFIG.IndustrialProcessor.TotalWorkTime, Math.max(0, childCompound.getInt("workTime")));
@@ -933,7 +1013,9 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
     @Override
     protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
         super.saveAdditional(output);
-        HolderLookup.Provider registries = this.level != null ? this.level.registryAccess() : net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().registryAccess();
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        HolderLookup.Provider registries = this.level != null ? this.level.registryAccess()
+                : server != null ? server.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY;
         CompoundTag childCompound = new CompoundTag();
 //?} else if =1.21.1 {
 /*    @Override
@@ -960,7 +1042,7 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
 //? if =26.1.2 || =26.3 {
         childCompound.putBoolean("autoInputFluid", this.autoInputFluid);
 
-        output.store("cyaniteReprocessorState", CompoundTag.CODEC, childCompound);
+        output.store("industrialProcessorState", CompoundTag.CODEC, childCompound);
     }
 
     /**
@@ -996,6 +1078,9 @@ public class IndustrialProcessorTile extends BlockEntity implements MenuProvider
     }
 
     private boolean acceptsItem(ItemStack stack) {
+        if (this.level == null) {
+            return stack.getItem() == biggerreactorsrework.items.ingots.CyaniteIngot.INSTANCE;
+        }
         return biggerreactorsrework.machine.recipe.ReprocessingRecipes.all(level).stream().anyMatch(r -> r.value().ingredient().test(stack));
     }
 

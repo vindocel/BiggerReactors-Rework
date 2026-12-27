@@ -85,6 +85,11 @@ public class ReactorCoolantPortTile extends ReactorBaseTile implements IFluidTan
     private ReactorTransitionTank transitionTank;
 
     @Override
+    public Object transferSnapshotKey() {
+        return transitionTank != null ? transitionTank : this;
+    }
+
+    @Override
     public Object transferSnapshot() {
         return transitionTank == null ? null : transitionTank.transferSnapshot();
     }

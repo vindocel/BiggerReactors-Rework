@@ -283,4 +283,130 @@ public final class AuditRegressionGameTests {
     }
 */
 //?}
+
+    @GameTest(template="empty_7x7x7")
+    public static void industrialProcessorLootTableDropsItself(GameTestHelper h) {
+        var pos = new BlockPos(2, 2, 2);
+        h.setBlock(pos, biggerreactorsrework.machine.blocks.IndustrialProcessor.INSTANCE);
+        var absPos = h.absolutePos(pos);
+        var drops = net.minecraft.world.level.block.Block.getDrops(
+                h.getLevel().getBlockState(absPos), h.getLevel(), absPos, h.getLevel().getBlockEntity(absPos));
+        h.assertTrue(drops.size() == 1 && drops.getFirst().is(biggerreactorsrework.machine.blocks.IndustrialProcessor.INSTANCE.asItem()),
+                "industrial_processor loot table did not drop itself: " + drops);
+        h.succeed();
+    }
+
+    @GameTest(template="empty_7x7x7")
+    public static void silkTouchAlwaysDropsUraniumOreBlock(GameTestHelper h) {
+        var pickaxe = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+        var enchantments = h.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var silkTouch = enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH);
+        pickaxe.enchant(silkTouch, 1);
+        for (var block : new net.minecraft.world.level.block.Block[]{
+                biggerreactorsrework.blocks.materials.UraniumOre.INSTANCE,
+                biggerreactorsrework.blocks.materials.DeepslateUraniumOre.INSTANCE}) {
+            var pos = new BlockPos(2, 2, 2);
+            h.setBlock(pos, block);
+            var absPos = h.absolutePos(pos);
+            var state = h.getLevel().getBlockState(absPos);
+            for (int i = 0; i < 20; i++) {
+                var drops = net.minecraft.world.level.block.Block.getDrops(state, h.getLevel(), absPos, null, null, pickaxe);
+                h.assertTrue(drops.size() == 1 && drops.getFirst().is(block.asItem()),
+                        "silk touch dropped wrong item for " + block + " on roll " + i + ": " + drops);
+            }
+        }
+        h.succeed();
+    }
+
+//? if =26.1.2 || =26.3 {
+    @GameTest(template="empty_7x7x7")
+    public static void abortedMultiPortTransactionRestoresSharedBatteryState(GameTestHelper h) {
+        for (int x = 1; x <= 3; x++) for (int y = 1; y <= 3; y++) for (int z = 1; z <= 3; z++) {
+            boolean center = x == 2 && y == 2 && z == 2;
+            h.setBlock(x, y, z, center
+                    ? biggerreactorsrework.multiblocks.battery.blocks.BatteryCell.INSTANCE
+                    : biggerreactorsrework.multiblocks.battery.blocks.BatteryCasing.INSTANCE);
+        }
+        var termPos = new BlockPos(2, 2, 1);
+        var portA = new BlockPos(1, 2, 2);
+        var portB = new BlockPos(3, 2, 2);
+        h.setBlock(termPos, biggerreactorsrework.multiblocks.battery.blocks.BatteryTerminal.INSTANCE);
+        h.setBlock(portA, biggerreactorsrework.multiblocks.battery.blocks.BatteryEnergyPort.INSTANCE);
+        h.setBlock(portB, biggerreactorsrework.multiblocks.battery.blocks.BatteryEnergyPort.INSTANCE);
+        h.startSequence()
+                .thenWaitUntil(() -> {
+                    var term = (biggerreactorsrework.multiblocks.battery.tiles.BatteryTerminalTile) GameTestSupport.be(h, termPos);
+                    h.assertTrue(term.nullableController() != null
+                            && term.controller().assemblyState() == biggerreactorsrework.core.multiblock.validated.IValidatedMultiblock.AssemblyState.ASSEMBLED,
+                            "battery not assembled");
+                })
+                .thenExecute(() -> {
+                    var term = (biggerreactorsrework.multiblocks.battery.tiles.BatteryTerminalTile) GameTestSupport.be(h, termPos);
+                    var a = (biggerreactorsrework.multiblocks.battery.tiles.BatteryEnergyPortTile) GameTestSupport.be(h, portA);
+                    var b = (biggerreactorsrework.multiblocks.battery.tiles.BatteryEnergyPortTile) GameTestSupport.be(h, portB);
+                    a.setDirection(biggerreactorsrework.multiblocks.battery.blocks.BatteryEnergyPort.PortDirection.INLET);
+                    b.setDirection(biggerreactorsrework.multiblocks.battery.blocks.BatteryEnergyPort.PortDirection.INLET);
+                    var capA = h.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.Energy.BLOCK, h.absolutePos(portA), net.minecraft.core.Direction.WEST);
+                    var capB = h.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.Energy.BLOCK, h.absolutePos(portB), net.minecraft.core.Direction.EAST);
+                    h.assertTrue(capA != null && capB != null, "missing battery port energy capabilities");
+                    long before = term.controller().stored();
+                    try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+                        int first = capA.insert(1000, tx);
+                        int second = capB.insert(1000, tx);
+                        h.assertTrue(first > 0 && second > 0, "expected both ports to accept energy inside transaction");
+                        // intentionally abort by closing without commit
+                    }
+                    long after = term.controller().stored();
+                    h.assertTrue(after == before, "aborted multi-port transaction leaked energy: before=" + before + " after=" + after);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template="empty_17x17x17", timeoutTicks=200)
+    public static void largeReactorAccessPortPreservesResourceHandlerCapacityInvariant(GameTestHelper h) {
+        for (int x = 1; x <= 5; x++) for (int y = 1; y <= 8; y++) for (int z = 1; z <= 5; z++) {
+            boolean interior = x >= 2 && x <= 4 && z >= 2 && z <= 4 && y >= 2 && y <= 7;
+            if (!interior) h.setBlock(x, y, z, biggerreactorsrework.multiblocks.reactor.blocks.ReactorCasing.INSTANCE);
+        }
+        for (int x = 2; x <= 4; x++) for (int z = 2; z <= 4; z++) {
+            for (int y = 2; y <= 7; y++) h.setBlock(x, y, z, biggerreactorsrework.multiblocks.reactor.blocks.ReactorFuelRod.INSTANCE);
+            h.setBlock(x, 8, z, biggerreactorsrework.multiblocks.reactor.blocks.ReactorControlRod.INSTANCE);
+        }
+        var termPos = new BlockPos(3, 2, 1);
+        var portPos = new BlockPos(1, 2, 3);
+        h.setBlock(termPos, biggerreactorsrework.multiblocks.reactor.blocks.ReactorTerminal.INSTANCE);
+        h.setBlock(portPos, biggerreactorsrework.multiblocks.reactor.blocks.ReactorAccessPort.INSTANCE);
+        h.startSequence()
+                .thenWaitUntil(() -> {
+                    var term = (biggerreactorsrework.multiblocks.reactor.tiles.ReactorTerminalTile) GameTestSupport.be(h, termPos);
+                    h.assertTrue(term.nullableController() != null && term.controller().simulation() != null, "reactor not ready");
+                })
+                .thenExecute(() -> {
+                    var term = (biggerreactorsrework.multiblocks.reactor.tiles.ReactorTerminalTile) GameTestSupport.be(h, termPos);
+                    var sim = term.controller().simulation();
+                    long fuelMb = 100L * biggerreactorsrework.Config.CONFIG.Reactor.FuelMBPerIngot;
+                    var data = sim.save();
+                    var tank = data.getCompound("fuelTank");
+                    tank.put("fuel", fuelMb);
+                    tank.put("waste", fuelMb);
+                    data.put("fuelTank", tank);
+                    sim.load(data);
+                    var cap = h.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, h.absolutePos(portPos), net.minecraft.core.Direction.WEST);
+                    h.assertTrue(cap != null, "missing access port item capability");
+                    for (int i = 0; i < cap.size(); i++) {
+                        var res = cap.getResource(i);
+                        long amount = cap.getAmountAsLong(i);
+                        long capacity = cap.getCapacityAsLong(i, res);
+                        h.assertTrue(amount >= 0 && amount <= capacity,
+                                "ResourceHandler invariant violated on slot " + i + ": amount=" + amount + " capacity=" + capacity);
+                    }
+                    try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+                        var ingot = net.neoforged.neoforge.transfer.item.ItemResource.of(biggerreactorsrework.items.ingots.CyaniteIngot.INSTANCE);
+                        h.assertTrue(cap.extract(-1, ingot, 1, tx) == 0, "negative index must return 0");
+                        h.assertTrue(cap.extract(99, ingot, 1, tx) == 0, "out-of-bounds index must return 0");
+                    }
+                })
+                .thenSucceed();
+    }
+//?}
 }

@@ -155,7 +155,7 @@ public class IndustrialProcessorItemHandler extends ItemStackHandler {
 
             @Override
             public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
-                return realHandler.isItemValid(slot, stack);
+                return insert && slot == INPUT_SLOT_INDEX && realHandler.isItemValid(slot, stack);
             }
         };
     }

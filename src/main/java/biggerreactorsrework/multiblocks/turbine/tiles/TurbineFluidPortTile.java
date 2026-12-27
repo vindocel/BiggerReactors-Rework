@@ -84,6 +84,11 @@ public class TurbineFluidPortTile extends TurbineBaseTile implements IFluidTankH
     private ITurbineFluidTank transitionTank;
 
     @Override
+    public Object transferSnapshotKey() {
+        return transitionTank != null ? transitionTank : this;
+    }
+
+    @Override
     public Object transferSnapshot() {
         return transitionTank == null ? null : transitionTank.transferSnapshot();
     }

@@ -164,6 +164,12 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
     }
 
     @Override
+    public Object transferSnapshotKey() {
+        var reactorSim = nullableController() == null ? null : controller().simulation();
+        return reactorSim != null ? reactorSim.fuelTank() : this;
+    }
+
+    @Override
     public Object transferSnapshot() {
         var reactorSim = nullableController() == null ? null : controller().simulation();
         return reactorSim == null ? null : new long[]{reactorSim.fuelTank().fuel(), reactorSim.fuelTank().waste(), Double.doubleToRawLongBits(reactorSim.fuelTank().blutoniumShare()),
@@ -327,12 +333,20 @@ public class ReactorAccessPortTile extends ReactorBaseTile implements IItemHandl
                 boolean otherKind = run.kind() != biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank.Ingot.BLUTONIUM;
                 var other = controller().extractFuelIngots(1, otherKind, true);
                 if (other.count() == 0 || insertOutput(fuelStack(other), true).getCount() > 0) return;
-                insertOutput(fuelStack(controller().extractFuelIngots(1, otherKind, false)), false);
-                moved++;
+                var otherStack = fuelStack(other);
+                var otherRem = insertOutput(otherStack, false);
+                int otherMoved = otherStack.getCount() - otherRem.getCount();
+                if (otherMoved > 0) controller().extractFuelIngots(otherMoved, otherKind, false);
+                else return;
+                moved += otherMoved;
                 continue;
             }
-            insertOutput(fuelStack(controller().extractFuelIngots(accepted, null, false)), false);
-            moved += accepted;
+            var runStack = fuelStack(run).copyWithCount(accepted);
+            var rem = insertOutput(runStack, false);
+            int actual = accepted - rem.getCount();
+            if (actual <= 0) return;
+            controller().extractFuelIngots(actual, null, false);
+            moved += actual;
         }
     }
 

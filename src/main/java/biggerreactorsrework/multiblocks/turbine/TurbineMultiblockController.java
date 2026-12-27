@@ -718,7 +718,11 @@ public class TurbineMultiblockController extends MultiblockController<TurbineBas
                 if (!(requestData instanceof Long)) {
                     return;
                 }
-                simulation.setNominalFlowRate(simulation.nominalFlowRate() + (Long) requestData);
+                long current = simulation.nominalFlowRate();
+                long delta = (Long) requestData;
+                long target = delta > 0 && current > Long.MAX_VALUE - delta ? Long.MAX_VALUE
+                        : delta < 0 && current < Long.MIN_VALUE - delta ? Long.MIN_VALUE : current + delta;
+                simulation.setNominalFlowRate(target);
                 return;
             }
             // Set coils to engaged or disengaged.

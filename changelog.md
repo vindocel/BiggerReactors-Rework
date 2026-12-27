@@ -35,7 +35,8 @@ Applies to Minecraft 1.21.1, 26.1.2 and 26.3.
 - The Industrial Processor can pull a matching ingredient past an incompatible stack and respects per-operation fluid costs when selecting recipes.
 - The Industrial Processor side configuration uses generic names: item input and output, fluid input and output, since the machine runs several recipes.
 - Side routes are blue for input and red for output, matching the tanks of the 3D model; input and output together stay purple.
-- The fixed colored frames around the Industrial Processor slots were removed. While the side window is open, the slots on the Items tab and the tank borders on the Fluids tab show the color of their route. The side window first opens to the left of the screen when there is room, so the slots and tanks stay visible; a window moved by the player reopens where it was left.
+- The fixed colored frames around the Industrial Processor slots were removed. While the side window is open, the slots on the Items tab and the tank borders on the Fluids tab show the color of their route. The side window always opens centered over the screen and can still be dragged by the player.
+- Uranium Ore and Deepslate Uranium Ore now draw a transparent ore overlay over the active stone and deepslate textures, automatically matching Minecraft texture updates and resource packs.
 - The Industrial Processor side walls work like tanks with a bucket or another fluid container in hand. The input wall fills its tank with any fluid a recipe accepts and an empty bucket takes 1000 mB back; the output wall only gives its product to an empty container. Refused containers stay in hand and nothing is spilled. Other faces keep opening the screen.
 
 ## Fixed
@@ -46,6 +47,16 @@ Applies to Minecraft 1.21.1, 26.1.2 and 26.3.
 - A water bucket used on the front, back, top or bottom of the Industrial Processor is no longer emptied when its input tank holds another fluid.
 - Leaving a world after a crash no longer fails while unloading the mod's machines.
 - Fixed a client crash when mining a Reactor Fuel Rod in survival mode.
+- Fixed aborted transfer transactions touching more than one port of the same multiblock leaving shared energy, fluid, or fuel stocks modified on Minecraft 26.1.2 and 26.3.
+- Fixed the Industrial Processor loot table format on Minecraft 26.3 so breaking the block drops itself properly.
+- Fixed Uranium Ore and Deepslate Uranium Ore dropping raw uranium half the time when mined with Silk Touch.
+- Fixed the Turbine Redstone Port screen showing default values until Revert was clicked after opening a configured port.
+- Fixed the Reactor Redstone Port screen clearing saved threshold values when switching tabs and missing the selected mode icon.
+- Fixed reactor access ports reporting stored amounts above their reported capacity on large reactors with more than 64 ingots.
+- Fixed the Industrial Processor save key mismatch between Minecraft 1.21.1 and 26.x while keeping backward-compatible loading for existing worlds.
+- Fixed potential crashes when changing Heat Exchanger fluid port direction without a controller, saving an Industrial Processor without an active server, loading missing channel models, or scrolling short Statistics windows.
+- Fixed the Industrial Processor briefly rejecting non-cyanite inputs right after placement or chunk reload, and prevented item loss when adjacent inventories accept fewer items than simulated.
+- Fixed Turbine flow-rate adjustments overflowing on extreme values, and ensured Heat Exchanger output drains update backpressure tracking.
 
 # 0.1.7 (BiggerReactors-Rework)
 

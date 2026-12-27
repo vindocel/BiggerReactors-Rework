@@ -88,7 +88,7 @@ public final class BiggerReactorsReiPlugin implements REIClientPlugin {
     public void registerDisplays(DisplayRegistry registry) {
 //? if =26.1.2 {
         if (RecipeViewers.emi() || !Config.CONFIG.EnableJEIIntegration) return;
-        for (var holder : biggerreactorsrework.machine.recipe.RecipeAccess.map(net.minecraft.client.Minecraft.getInstance().level).byType(ReprocessingRecipes.TYPE.get())) {
+        for (var holder : ReprocessingRecipes.all(net.minecraft.client.Minecraft.getInstance().level)) {
             var recipe = holder.value();
             var inputs = new ArrayList<EntryIngredient>();
             inputs.add(EntryIngredients.ofItemStacks(recipe.ingredient().items().map(net.minecraft.world.item.ItemStack::new)

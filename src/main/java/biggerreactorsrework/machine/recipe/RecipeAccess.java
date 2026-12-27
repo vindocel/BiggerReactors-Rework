@@ -33,6 +33,9 @@ public final class RecipeAccess {
         if (overrideRecipes != null) {
             return overrideRecipes;
         }
+        if (level == null) {
+            return clientRecipes;
+        }
         MinecraftServer server = level.getServer();
         return !level.isClientSide() && server != null ? server.getRecipeManager().recipeMap() : clientRecipes;
     }
@@ -79,6 +82,9 @@ public final class RecipeAccess {
     public static RecipeMap map(Level level) {
         if (overrideRecipes != null) {
             return overrideRecipes;
+        }
+        if (level == null) {
+            return clientRecipes;
         }
         MinecraftServer server = level.getServer();
         return !level.isClientSide() && server != null ? server.getRecipeManager().recipeMap() : clientRecipes;

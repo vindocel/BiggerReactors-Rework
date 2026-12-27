@@ -28,7 +28,7 @@ public final class ReprocessingRecipes {
     }
 //?} else if =1.21.1 {
 /*    private static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, BiggerReactors.modid);
-    public static final DeferredHolder<RecipeType<?>, RecipeType<ReprocessingRecipe>> TYPE = TYPES.register("industrial_processing", () -> new RecipeType<>() { public String toString() { return BiggerReactors.modid + ":cyanite_reprocessing"; } });
+    public static final DeferredHolder<RecipeType<?>, RecipeType<ReprocessingRecipe>> TYPE = TYPES.register("industrial_processing", () -> new RecipeType<>() { public String toString() { return BiggerReactors.modid + ":industrial_processing"; } });
     public static final DeferredHolder<RecipeSerializer<?>, ReprocessingRecipe.Serializer> SERIALIZER = SERIALIZERS.register("industrial_processing", ReprocessingRecipe.Serializer::new);
     public static void register(IEventBus bus) { TYPES.register(bus); SERIALIZERS.register(bus); }
     private record Snapshot(java.util.Collection<RecipeHolder<?>> source,List<RecipeHolder<ReprocessingRecipe>> sorted) { }

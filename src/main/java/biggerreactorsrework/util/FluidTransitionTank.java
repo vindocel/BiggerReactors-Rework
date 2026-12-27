@@ -267,7 +267,11 @@ public class FluidTransitionTank extends HeatBody implements IFluidTankHandler, 
         if(tank<0 || tank>1 || amount<=0 || fluid==Fluids.EMPTY || fluid!=maintenanceFluid(tank) || !components.equals(maintenanceComponents(tank)))return 0;
         long drained=Math.min(amount,tank==0?inAmount:outAmount);
         if(!simulate && drained>0) {
-            if(tank==0)inAmount-=drained;else outAmount-=drained;
+            if(tank==0)inAmount-=drained;
+            else {
+                outAmount-=drained;
+                if(outputObserver!=null)outputObserver.released(outAmount,perSideCapacity);
+            }
             if(unresolved!=null) {
                 unresolved.putLong(tank==0?"inAmount":"outAmount",tank==0?inAmount:outAmount);
                 if(inAmount==0 && outAmount==0)unresolved=null;

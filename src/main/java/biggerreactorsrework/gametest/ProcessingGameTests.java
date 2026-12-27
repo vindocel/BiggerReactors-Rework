@@ -49,7 +49,7 @@ public final class ProcessingGameTests {
         for(int i=0;i<recipe.duration()/2;i++)tile.tick();
 //? if =26.1.2 || =26.3 {
         var saved=tile.saveWithoutMetadata(h.getLevel().registryAccess());
-        int progress=saved.getCompoundOrEmpty("cyaniteReprocessorState").getIntOr("workTime",0);
+        int progress=saved.getCompoundOrEmpty("industrialProcessorState").getIntOr("workTime",0);
         h.assertTrue(progress>0,"machine made no progress");
         GameTestSupport.load(tile,saved,h);
         for(int i=progress;i<recipe.duration();i++)tile.tick();

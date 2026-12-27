@@ -274,6 +274,8 @@ public final class ConnectedGlassModels {
     private static final class Patches {
         private final String prefix;
         private final boolean overlays;
+        private final java.util.concurrent.ConcurrentHashMap<Integer, List<BakedQuad>> cache = new java.util.concurrent.ConcurrentHashMap<>();
+        private volatile TextureAtlasSprite cachedWith;
 
         Patches(String prefix, boolean overlays) {
             this.prefix = prefix;
@@ -286,6 +288,15 @@ public final class ConnectedGlassModels {
         }
 
         List<BakedQuad> quads(Direction face, int mask, BakedQuad base) {
+            var ref = base.materialInfo().sprite();
+            if (cachedWith != ref) {
+                cache.clear();
+                cachedWith = ref;
+            }
+            return cache.computeIfAbsent((face.ordinal() << 4) | mask, ignored -> buildQuads(face, mask, base));
+        }
+
+        private List<BakedQuad> buildQuads(Direction face, int mask, BakedQuad base) {
             var quads = new ArrayList<BakedQuad>();
             for (int corner = 0; corner < 4; corner++) {
                 if ((mask & (1 << corner)) == 0) continue;
@@ -309,7 +320,7 @@ public final class ConnectedGlassModels {
                 quads.add(quad(face, middleU, edgeV, middleU + 1, edgeV + 1, vertical, base));
                 quads.add(quad(face, edgeU, edgeV, edgeU + 1, edgeV + 1, horizontal, base));
             }
-            return quads;
+            return List.copyOf(quads);
         }
 
         private static BakedQuad quad(Direction face, float u0, float v0, float u1, float v1, TextureAtlasSprite sprite, BakedQuad base) {
@@ -390,6 +401,8 @@ public final class ConnectedGlassModels {
 /*    private static final class Patches {
         private final String prefix;
         private final boolean overlays;
+        private final java.util.concurrent.ConcurrentHashMap<Integer, List<BakedQuad>> cache = new java.util.concurrent.ConcurrentHashMap<>();
+        private volatile TextureAtlasSprite cachedWith;
 
         Patches(String prefix, boolean overlays) {
             this.prefix = prefix;
@@ -402,6 +415,15 @@ public final class ConnectedGlassModels {
         }
 
         List<BakedQuad> quads(Direction face, int mask, BakedQuad base) {
+            var ref = base.materialInfo().sprite();
+            if (cachedWith != ref) {
+                cache.clear();
+                cachedWith = ref;
+            }
+            return cache.computeIfAbsent((face.ordinal() << 4) | mask, ignored -> buildQuads(face, mask, base));
+        }
+
+        private List<BakedQuad> buildQuads(Direction face, int mask, BakedQuad base) {
             var quads = new ArrayList<BakedQuad>();
             for (int corner = 0; corner < 4; corner++) {
                 if ((mask & (1 << corner)) == 0) continue;
@@ -425,7 +447,7 @@ public final class ConnectedGlassModels {
                 quads.add(quad(face, middleU, edgeV, middleU + 1, edgeV + 1, vertical, base));
                 quads.add(quad(face, edgeU, edgeV, edgeU + 1, edgeV + 1, horizontal, base));
             }
-            return quads;
+            return List.copyOf(quads);
         }
 
         private static BakedQuad quad(Direction face, float u0, float v0, float u1, float v1, TextureAtlasSprite sprite, BakedQuad base) {

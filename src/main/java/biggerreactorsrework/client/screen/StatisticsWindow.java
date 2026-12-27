@@ -185,9 +185,10 @@ public final class StatisticsWindow {
             }
             var lines = lines(values);
             int total = lines.stream().mapToInt(Line::height).sum();
-            span = bottom - listTop;
+            span = Math.max(0, bottom - listTop);
             maxScroll = Math.max(0, total - span);
             scroll = Math.clamp(scroll, 0, maxScroll);
+            if (span <= 0) return;
             int rowRight = maxScroll > 0 ? right - 4 : right;
             c.clip(left, listTop, x + width - 6 - left, span, () -> rows(c, lines, left, rowRight, bottom, dark));
             if (maxScroll > 0) {
@@ -275,7 +276,12 @@ public final class StatisticsWindow {
 
         @Override
         protected void onPointerDrag(double mouseX, double mouseY, int button, double dx, double dy) {
-            if (maxScroll > 0 && span > thumb) dragTo(mouseY);
+            if (grab >= 0 && button == InputConstants.MOUSE_BUTTON_LEFT && maxScroll > 0 && span > thumb) dragTo(mouseY);
+        }
+
+        @Override
+        protected void onPointerUp(double mouseX, double mouseY, int button) {
+            grab = -1;
         }
     }
 }

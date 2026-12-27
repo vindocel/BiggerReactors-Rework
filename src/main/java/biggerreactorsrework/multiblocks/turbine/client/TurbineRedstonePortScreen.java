@@ -33,11 +33,19 @@ public final class TurbineRedstonePortScreen extends MachineScreen<TurbineRedsto
             MachineIcons.DROP_INPUT, MachineIcons.WATER_DROP);
 
     private int mode, behavior;
+    private boolean loaded;
     private String low, high;
 
     public TurbineRedstonePortScreen(TurbineRedstonePortContainer menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, 214);
         load();
+        loaded = menu.tile.settingsReady;
+    }
+
+    @Override
+    public void containerTick() {
+        super.containerTick();
+        if (!loaded && menu.tile.settingsReady) load();
     }
 
     @Override
@@ -72,6 +80,7 @@ public final class TurbineRedstonePortScreen extends MachineScreen<TurbineRedsto
         behavior = menu.tile.behavior;
         low = Double.toString(menu.tile.low);
         high = Double.toString(menu.tile.high);
+        loaded = true;
     }
 
     private boolean sensor() {

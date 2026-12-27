@@ -18,41 +18,16 @@ import steelframe.api.paint.Canvas;
 import steelframe.api.screen.Panel;
 import steelframe.api.screen.ScreenBuilder;
 import steelframe.api.screen.Tab;
-import steelframe.api.screen.Window;
-import steelframe.api.style.TabSize;
 import steelframe.api.widget.ProgressArrow;
 
 /** Energy and input fluid on the left, one recipe at a time in the middle, and the fluid product on the right. */
 public final class IndustrialProcessorScreen extends MachineScreen<IndustrialProcessorContainer> {
     private static final int GAUGE_Y = 36, SYMBOL_Y = 17, INPUT_SLOT_X = 56, OUTPUT_SLOT_X = 116, SLOT_Y = 52;
 
-    // Outer size of a window around its content: the frame on each side and the top bar.
-    private static final int WINDOW_FRAME = 8, WINDOW_BAR = 26, GAP = 2;
-
     private SideWindow sides;
-    private Window sidesWindow;
 
     public IndustrialProcessorScreen(IndustrialProcessorContainer menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 186);
-    }
-
-    @Override
-    protected void init() {
-        placeSidesWindow();
-        super.init();
-    }
-
-    /**
-     * The side window first opens left of the screen and its tabs, so the slots and tanks it colors stay in sight, and
-     * centered over the panel when there is no room. The right side needs more room than the left, because the window's
-     * own tabs stick out on its left, so it is never the better choice. A window the player dragged keeps its offset.
-     */
-    private void placeSidesWindow() {
-        if (sidesWindow == null) return;
-        int panelX = (width - imageWidth) / 2, windowWidth = sidesWindow.width() + WINDOW_FRAME;
-        int left = -TabSize.STANDARD.ear() - GAP - windowWidth;
-        if (panelX + left >= sidesWindow.tabSize().ear()) sidesWindow.opensAt(left, 0);
-        else sidesWindow.opensAt((imageWidth - windowWidth) / 2, (imageHeight - sidesWindow.height() - WINDOW_BAR) / 2);
     }
 
     @Override
@@ -63,10 +38,9 @@ public final class IndustrialProcessorScreen extends MachineScreen<IndustrialPro
     @Override
     protected void buildMachine(ScreenBuilder screen) {
         sides = new SideWindow(menu, this::state);
-        sidesWindow = sides.window();
         screen.home(this::home).tab(settingsTab())
                 .tab(Tab.right(Icons.SIDE_CONFIG_COMPACT, Component.translatable("screen.biggerreactorsrework.side_config"))
-                        .opens(sidesWindow));
+                        .opens(sides.window()));
     }
 
     /** The color of a route while the side window shows its material, so each slot and tank matches its faces; 0 otherwise. */

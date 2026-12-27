@@ -41,7 +41,7 @@ public class ReactorFuelRodTile extends ReactorBaseTile {
     /** Added 2026-12-24: blutonium part of this rod's fuel while the reactor is disassembled. */
     public double blutoniumShare = 0;
     /** Added 2026-12-24: how blue the fuel is drawn, 0 (uranium) to {@link #BLUTONIUM_STEPS}; set by the controller. */
-    public int blutoniumStep = 0;
+    public volatile int blutoniumStep = 0;
     public static final int BLUTONIUM_STEPS = biggerreactorsrework.multiblocks.reactor.simulation.base.FuelTank.ROD_STEPS;
 
     @Override

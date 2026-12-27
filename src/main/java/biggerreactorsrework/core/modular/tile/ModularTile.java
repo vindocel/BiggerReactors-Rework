@@ -99,7 +99,7 @@ public class ModularTile extends BlockEntity implements IModularTile, IDebuggabl
 
     private static final Object2ObjectOpenHashMap<Level, ObjectArrayList<ModularTile>> clientWorldUnloadEventTiles = new Object2ObjectOpenHashMap<>();
     private static final Object2ObjectOpenHashMap<Level, ObjectArrayList<ModularTile>> serverWorldUnloadEventTiles = new Object2ObjectOpenHashMap<>();
-    private int index = 0;
+    private int index = -1;
 
     static {
         NeoForge.EVENT_BUS.addListener(ModularTile::serverStopEvent);

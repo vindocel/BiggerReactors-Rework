@@ -1,8 +1,5 @@
 package biggerreactorsrework.core.util;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import biggerreactorsrework.core.util.ThrowingFunctions;
 import it.unimi.dsi.fastutil.Hash;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
@@ -11,7 +8,6 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.shorts.ShortArraySet;
 import it.unimi.dsi.fastutil.shorts.ShortIterator;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -42,8 +38,6 @@ import org.joml.Vector2i;
 import org.joml.Vector3i;
 import org.joml.Vector3ic;
 
-import java.io.BufferedReader;
-import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -105,53 +99,6 @@ public class Util {
             return null;
         }
         return lastChunk[arrayIndex].getBlockEntity(pos);
-//? if =26.1.2 || =26.3 {
-    }
-
-    public static String readResourceLocation(Identifier location) {
-        try (BufferedReader reader = Minecraft.getInstance().getResourceManager().getResource(location).orElseThrow().openAsReader()) {
-//?} else if =1.21.1 {
-/*    }
-
-    public static String readResourceLocation(ResourceLocation location) {
-        try (BufferedReader reader = Minecraft.getInstance().getResourceManager().getResource(location).orElseThrow().openAsReader()) {
-*/
-//?}
-            StringBuilder stringBuilder = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                stringBuilder.append(line);
-                stringBuilder.append("\n");
-            }
-            return stringBuilder.toString();
-        } catch (IOException ignored) {
-        }
-        return null;
-//? if =26.1.2 || =26.3 {
-    }
-
-    public static JsonObject readJSONFile(Identifier location) {
-        if (location.getPath().lastIndexOf(".json") != location.getPath().length() - 5) {
-            location = Identifier.fromNamespaceAndPath(location.getNamespace(), location.getPath() + ".json");
-        }
-//?} else if =1.21.1 {
-/*    }
-
-    public static JsonObject readJSONFile(ResourceLocation location) {
-        if (location.getPath().lastIndexOf(".json") != location.getPath().length() - 5) {
-            location = ResourceLocation.fromNamespaceAndPath(location.getNamespace(), location.getPath() + ".json");
-        }
-*/
-//?}
-        String jsonString = readResourceLocation(location);
-        if (jsonString == null) {
-            return null;
-        }
-        JsonElement element = new JsonParser().parse(jsonString);
-        if (element instanceof JsonObject) {
-            return (JsonObject) element;
-        }
-        return null;
     }
 
     public static <T extends Exception> void chunkCachedBlockStateIteration(Vector3ic start, Vector3ic end, Level world, ThrowingFunctions.ThrowingBiConsumer<BlockState, Vector3i, T> func) throws T {

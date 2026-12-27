@@ -267,7 +267,6 @@ public final class HeatExchangerChannelModels {
      */
     private static final class TransformedModel extends DelegateBlockStateModel {
         private final Selection selection;
-        private volatile BlockStateModelPart baseUsed;
         private volatile Transformed part;
 
         TransformedModel(BlockStateModel original, Selection selection) {
@@ -276,13 +275,15 @@ public final class HeatExchangerChannelModels {
             this.selection = selection;
         }
 
-        private Transformed part() {
+        private @Nullable Transformed part() {
             var base = Minecraft.getInstance().getModelManager().getStandaloneModel(MODELS.get(selection.model));
-            if (part == null || baseUsed != base) {
-                part = new Transformed(transform(base, selection.rotation), base);
-                baseUsed = base;
+            if (base == null) return null;
+            var cached = part;
+            if (cached == null || cached.base != base) {
+                cached = new Transformed(transform(base, selection.rotation), base);
+                part = cached;
             }
-            return part;
+            return cached;
         }
 //?} else if =1.21.1 {
 /*    }
@@ -366,12 +367,16 @@ public final class HeatExchangerChannelModels {
 //? if =26.1.2 || =26.3 {
         @Override
         public void collectParts(RandomSource random, List<BlockStateModelPart> parts) {
-            parts.add(part());
+            var p = part();
+            if (p != null) parts.add(p);
+            else super.collectParts(random, parts);
         }
 
         @Override
         public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts) {
-            parts.add(part());
+            var p = part();
+            if (p != null) parts.add(p);
+            else super.collectParts(level, pos, state, random, parts);
         }
     }
 

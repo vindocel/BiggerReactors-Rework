@@ -257,7 +257,7 @@ public final class IndustrialProcessorGameTests {
         t.getItemHandler().setStackInSlot(0,new ItemStack(Items.OBSIDIAN));t.tick();
 //? if =26.1.2 || =26.3 {
         h.assertTrue(t.fluidFor(null).getFluidInTank(1).isEmpty(),"cyanite progress reused for obsidian");
-        var tag=t.saveWithFullMetadata(h.getLevel().registryAccess());tag.getCompoundOrEmpty("cyaniteReprocessorState").putInt("energyStored",0);
+        var tag=t.saveWithFullMetadata(h.getLevel().registryAccess());tag.getCompoundOrEmpty("industrialProcessorState").putInt("energyStored",0);
         GameTestSupport.load(t,tag,h);for(int i=0;i<300;i++)t.tick();
         h.assertTrue(t.fluidFor(null).getFluidInTank(1).isEmpty(),"no-energy processor produced fluid");h.succeed();
 //?} else if =1.21.1 {

@@ -142,7 +142,7 @@ public class HeatExchangerFluidPortTile extends HeatExchangerBaseTile implements
     }
 
     public void setInletOtherOutlet(boolean inlet) {
-        controller().setInletPort(this, inlet);
+        if (nullableController() != null) controller().setInletPort(this, inlet);
     }
 
     public boolean isInlet() {
@@ -166,6 +166,11 @@ public class HeatExchangerFluidPortTile extends HeatExchangerBaseTile implements
     public boolean isCondenser() {
         return condenser;
 //? if =26.1.2 || =26.3 {
+    }
+
+    @Override
+    public Object transferSnapshotKey() {
+        return HETank != null ? HETank : this;
     }
 
     @Override

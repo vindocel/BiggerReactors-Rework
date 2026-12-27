@@ -121,6 +121,11 @@ public class BatteryEnergyPortTile extends BatteryBaseTile implements IEnergyTil
     }
 
     @Override
+    public Object transferSnapshotKey() {
+        return nullableController() != null ? controller() : this;
+    }
+
+    @Override
     public Object transferSnapshot() {
         return nullableController() == null ? null : controller().transferState();
     }

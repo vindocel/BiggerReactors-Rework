@@ -122,13 +122,14 @@ public final class ReactorRedstonePortScreen extends MachineScreen<ReactorRedsto
     @Override
     public void containerTick() {
         super.containerTick();
-        if (!usesFirst()) first = "";
-        if (!usesSecond()) second = "";
+        if (!usesFirst()) first = null;
+        if (!usesSecond()) second = null;
     }
 
     private void home(Panel panel) {
         centeredTitle(panel);
-        panel.add(ArtWidget.area(16, 16).tip(() -> translate(key(CHOICES.get(state().selectedTab.toInt()).key()))), 71, 20);
+        panel.add(new ArtWidget(16, 16, (c, x, y) -> c.icon(CHOICES.get(state().selectedTab.toInt()).icon(), x, y, -1))
+                .tip(() -> translate(key(CHOICES.get(state().selectedTab.toInt()).key()))), 71, 20);
 
         panel.add(Toggle.of(Bind.of(this::triggerSwitched, this::setTrigger)).status(StatusColor.RED)
                 .tooltip(() -> ArtWidget.lines(translate(key("trigger_type_toggle." + (state().isInput() ? "ps" : "ab") + ".tooltip")))), 8, 42);

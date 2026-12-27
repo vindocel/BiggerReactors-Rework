@@ -2,7 +2,6 @@ package biggerreactorsrework.fluids;
 
 //? if =26.1.2 || =26.3 {
 import biggerreactorsrework.BiggerReactors;
-import biggerreactorsrework.BiggerReactorsClient;
 import com.mojang.serialization.Codec;
 //?} else if =1.21.1 {
 /*import biggerreactorsrework.BiggerReactors;
@@ -15,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.LevelChunk;
 //? if =26.1.2 || =26.3 {
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.attachment.AttachmentSyncHandler;
 //?} else if =1.21.1 {
 /*import net.neoforged.bus.api.IEventBus;
@@ -71,7 +71,9 @@ public final class PlacedCoolantOrigins {
                             var origins = new HashMap<String, String>();
 //? if =26.1.2 || =26.3 {
                             for (int i = 0; i < size; i++) origins.put(Long.toString(buf.readLong()), buf.readUtf());
-                            BiggerReactorsClient.refreshPlacedCoolant(holder, previous, origins);
+                            if (FMLEnvironment.getDist().isClient()) {
+                                biggerreactorsrework.BiggerReactorsClient.refreshPlacedCoolant(holder, previous, origins);
+                            }
                             return Map.copyOf(origins);
 //?} else if =1.21.1 {
 /*                            for (int i = 0; i < size; i++) origins.put(Long.toString(buf.readLong()), buf.readUtf());
