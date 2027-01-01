@@ -24,7 +24,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import biggerreactorsrework.multiblocks.battery.state.BatteryCellCharge;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -38,13 +39,13 @@ import java.util.List;
 @ParametersAreNonnullByDefault
 public class BatteryCell extends BatteryBaseBlock implements IAssemblyStateBlock, IConnectedTexture, biggerreactorsrework.core.modular.block.BlockTooltip {
 
-    public static final BooleanProperty CHARGED = BooleanProperty.create("charged");
+    public static final EnumProperty<BatteryCellCharge> CHARGE = EnumProperty.create("charge", BatteryCellCharge.class);
 //?} else if =1.21.1 {
 /*@ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class BatteryCell extends BatteryBaseBlock implements IAssemblyStateBlock, IConnectedTexture {
 
-    public static final BooleanProperty CHARGED = BooleanProperty.create("charged");
+    public static final EnumProperty<BatteryCellCharge> CHARGE = EnumProperty.create("charge", BatteryCellCharge.class);
 */
 //?}
 
@@ -61,12 +62,12 @@ public class BatteryCell extends BatteryBaseBlock implements IAssemblyStateBlock
 */
 //?}
         super();
-        registerDefaultState(defaultBlockState().setValue(CHARGED, false));
+        registerDefaultState(defaultBlockState().setValue(CHARGE, BatteryCellCharge.EMPTY));
     }
 
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(CHARGED);
+        builder.add(CHARGE);
     }
 
     @Override

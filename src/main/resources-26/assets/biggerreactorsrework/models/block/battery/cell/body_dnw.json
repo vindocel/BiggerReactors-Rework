@@ -2,8 +2,8 @@
   "parent": "block/block",
   "textures": {
     "particle": "biggerreactorsrework:block/battery/cell/body",
-    "b_up": "biggerreactorsrework:block/battery/cell/body/connected_tl",
-    "b_down": "biggerreactorsrework:block/battery/cell/body/connected_bl",
+    "b_up": "biggerreactorsrework:block/battery/cell/top/off/nw",
+    "b_down": "biggerreactorsrework:block/battery/cell/bottom",
     "b_north": "biggerreactorsrework:block/battery/cell/body/connected_br",
     "b_south": "biggerreactorsrework:block/battery/cell/body/connected_bl",
     "b_east": "biggerreactorsrework:block/battery/cell/body/connected_br",

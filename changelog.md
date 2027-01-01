@@ -38,6 +38,8 @@ Applies to Minecraft 1.21.1, 26.1.2 and 26.3.
 - The fixed colored frames around the Industrial Processor slots were removed. While the side window is open, the slots on the Items tab and the tank borders on the Fluids tab show the color of their route. The side window always opens centered over the screen and can still be dragged by the player.
 - Uranium Ore and Deepslate Uranium Ore now draw a transparent ore overlay over the active stone and deepslate textures, automatically matching Minecraft texture updates and resource packs.
 - The Industrial Processor side walls work like tanks with a bucket or another fluid container in hand. The input wall fills its tank with any fluid a recipe accepts and an empty bucket takes 1000 mB back; the output wall only gives its product to an empty container. Refused containers stay in hand and nothing is spilled. Other faces keep opening the screen.
+- Battery cells show what the battery is doing: rising bars while more energy comes in than goes out, falling bars while more goes out, and twinkling bars when nothing moves or input and output match. With no stored energy the bars stay dark, and cells outside an assembled battery stay unlit.
+  - Cells have their own top and bottom: the top joins neighboring cells with energy bridges, where sparks run while energy moves and the cell contacts blink while the battery rests; the bottom is an armored plate.
 
 ## Fixed
 

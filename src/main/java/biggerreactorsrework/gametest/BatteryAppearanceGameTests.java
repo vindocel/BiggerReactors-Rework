@@ -88,4 +88,61 @@ public final class BatteryAppearanceGameTests {
                     h.assertTrue(sensorMenu.machinePos().equals(sensor.getBlockPos()), "theme sharing changed the sensor request origin");
                 }).thenSucceed();
     }
+
+    /** Added 2026-12-31: the cells show empty, charging, discharging or idle from the real energy flow. */
+    @GameTest(template = "empty_7x7x7", timeoutTicks = 160)
+    public static void cellsFollowTheEnergyFlow(GameTestHelper h) {
+        for (int x = 1; x <= 3; x++) for (int y = 1; y <= 3; y++) for (int z = 1; z <= 3; z++)
+            h.setBlock(x, y, z, x == 2 && y == 2 && z == 2 ? BatteryCell.INSTANCE : BatteryCasing.INSTANCE);
+        var terminal = new BlockPos(1, 2, 2);
+        var cell = new BlockPos(2, 2, 2);
+        h.setBlock(terminal, BatteryTerminal.INSTANCE);
+        h.setBlock(2, 2, 1, BatteryEnergyPort.INSTANCE);
+        h.setBlock(2, 2, 3, BatteryEnergyPort.INSTANCE);
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(tile(h, terminal).isBatteryAssembled(), "battery not ready"))
+                .thenExecute(() -> {
+                    var c = tile(h, terminal).controller();
+                    var hold = biggerreactorsrework.multiblocks.battery.state.BatteryCellFlow.HOLD;
+                    expect(h, cell, "EMPTY", "assembled without energy");
+                    h.assertTrue(c.insert(1000, false) >= 500, "battery refused the test energy");
+                    c.tick();
+                    expect(h, cell, "CHARGING", "first energy in");
+                    for (int i = 0; i < hold - 1; i++) c.tick();
+                    expect(h, cell, "CHARGING", "one tick short of the hold");
+                    c.tick();
+                    expect(h, cell, "IDLE", "no flow");
+                    for (int i = 0; i < hold; i++) {
+                        c.extract(10, false);
+                        c.tick();
+                    }
+                    expect(h, cell, "DISCHARGING", "more out than in");
+                    for (int i = 0; i < hold; i++) {
+                        c.insert(10, false);
+                        c.extract(10, false);
+                        c.tick();
+                    }
+                    expect(h, cell, "IDLE", "balanced flow");
+                    for (int i = 0; i < 1000 && c.stored() > 0; i++) {
+                        c.extract(c.stored(), false);
+                        c.tick();
+                    }
+                    expect(h, cell, "EMPTY", "drained to zero");
+                }).thenSucceed();
+    }
+
+    private static void expect(GameTestHelper h, BlockPos cell, String charge, String when) {
+        var shown = h.getBlockState(cell).getValue(BatteryCell.CHARGE);
+        h.assertTrue(shown.name().equals(charge), "cell shows " + shown + " instead of " + charge + ": " + when);
+    }
+
+//? if =26.1.2 || =26.3 {
+    private static BatteryBaseTile tile(GameTestHelper h, BlockPos pos) {
+        return (BatteryBaseTile) GameTestSupport.be(h, pos);
+    }
+//?} else if =1.21.1 {
+/*    private static BatteryBaseTile tile(GameTestHelper h, BlockPos pos) {
+        return (BatteryBaseTile) h.getBlockEntity(pos);
+    }
+*/
+//?}
 }

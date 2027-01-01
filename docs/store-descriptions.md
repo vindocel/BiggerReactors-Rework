@@ -229,6 +229,7 @@ Build a multiblock battery with casing, a terminal, energy ports and interior ce
 - 📊 **Statistics:** see a charge bar with the fill percentage, the cell count, stored energy, total capacity and current and maximum transfer rates.
 - 🛡️ **Equipped gear:** FE-compatible armor and offhand items shown beside the interface charge automatically while the terminal is open.
 - 🔌 **Shared transfer budget:** ports, item slots and equipped gear use the battery's available output capacity.
+- 💡 **Cells that show the flow:** bars rise while the battery charges, fall while it discharges, twinkle when it rests and go dark when it is empty.
 
 ![A 5×5×5 multiblock battery with its charged cells visible through the glass](https://cdn.modrinth.com/data/IXXgM5v4/images/ac9caec8eb57c2af28f512e286f4e5afa1d288e0.png)
 

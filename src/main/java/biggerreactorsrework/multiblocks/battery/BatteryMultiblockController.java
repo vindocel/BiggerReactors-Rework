@@ -29,6 +29,8 @@ import biggerreactorsrework.multiblocks.battery.blocks.BatteryEnergyPort.PortDir
 */
 //?}
 import biggerreactorsrework.multiblocks.battery.state.BatteryActivity;
+import biggerreactorsrework.multiblocks.battery.state.BatteryCellCharge;
+import biggerreactorsrework.multiblocks.battery.state.BatteryCellFlow;
 import biggerreactorsrework.multiblocks.battery.state.BatteryState;
 import biggerreactorsrework.multiblocks.terminal.TerminalDisplay;
 import biggerreactorsrework.multiblocks.terminal.TerminalRules;
@@ -146,7 +148,7 @@ public class BatteryMultiblockController extends MultiblockController<BatteryBas
 
     private int ticksSinceTransfer = IDLE_DELAY;
     private BatteryActivity activity = BatteryActivity.IDLE;
-    private boolean charged = false;
+    private final BatteryCellFlow.Tracker cellCharge = new BatteryCellFlow.Tracker();
     private boolean updateBlockStates = false;
 
     public BatteryMultiblockController(Level level) {
@@ -278,7 +280,7 @@ public class BatteryMultiblockController extends MultiblockController<BatteryBas
         refreshOutlets();
         refreshCellConnections();
 
-        charged = stored > 0;
+        cellCharge.reset(stored);
         updateBlockStates = true;
     }
 
@@ -439,9 +441,7 @@ public class BatteryMultiblockController extends MultiblockController<BatteryBas
             updateTerminalStates();
         }
 
-        boolean nowCharged = stored > 0;
-        if (nowCharged != charged) {
-            charged = nowCharged;
+        if (cellCharge.update(stored, lastInput, lastOutput)) {
             updateCellStates();
         }
 
@@ -588,10 +588,11 @@ public class BatteryMultiblockController extends MultiblockController<BatteryBas
     }
 
     private void updateCellStates() {
+        BatteryCellCharge shown = BatteryCellCharge.of(cellCharge.shown());
         for (BatteryCellTile cell : cells) {
             BlockState state = cell.getBlockState();
-            if (state.getValue(BatteryCell.CHARGED) != charged) {
-                level.setBlock(cell.getBlockPos(), state.setValue(BatteryCell.CHARGED, charged), Block.UPDATE_CLIENTS);
+            if (state.getValue(BatteryCell.CHARGE) != shown) {
+                level.setBlock(cell.getBlockPos(), state.setValue(BatteryCell.CHARGE, shown), Block.UPDATE_CLIENTS);
             }
         }
     }

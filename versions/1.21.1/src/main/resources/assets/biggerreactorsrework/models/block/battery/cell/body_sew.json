@@ -3,8 +3,8 @@
   "render_type": "cutout",
   "textures": {
     "particle": "biggerreactorsrework:block/battery/cell/body",
-    "b_up": "biggerreactorsrework:block/battery/cell/body/connected_blr",
-    "b_down": "biggerreactorsrework:block/battery/cell/body/connected_tlr",
+    "b_up": "biggerreactorsrework:block/battery/cell/top/off/sew",
+    "b_down": "biggerreactorsrework:block/battery/cell/bottom",
     "b_north": "biggerreactorsrework:block/battery/cell/body/connected_lr",
     "b_south": "biggerreactorsrework:block/battery/cell/body/connected_lr",
     "b_east": "biggerreactorsrework:block/battery/cell/body/connected_l",

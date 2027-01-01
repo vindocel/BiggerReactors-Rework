@@ -200,6 +200,7 @@ public final class ConnectedGlassModels {
 //?}
             for (var face : Direction.values()) {
                 if (level.getBlockState(pos.relative(face)).is(glass)) continue;
+                if (glass == BatteryCell.INSTANCE && face.getAxis() == Direction.Axis.Y) continue; // own top and bottom textures
                 var right = right(face);
                 var down = down(face);
                 Direction[] edges = {right.getOpposite(), right, down.getOpposite(), down};

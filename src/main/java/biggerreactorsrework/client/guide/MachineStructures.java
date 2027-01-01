@@ -183,7 +183,7 @@ final class MachineStructures {
                 state = state.setValue(TurbineRotorBlade.BLADE_POSITION, pos.getZ() < machine.depth() / 2 ? 0
                         : pos.getZ() > machine.depth() / 2 ? 1 : pos.getX() < machine.width() / 2 ? 2 : 3);
             } else if (state.is(BatteryCell.INSTANCE)) {
-                state = state.setValue(IAssemblyStateBlock.ASSEMBLED, true).setValue(BatteryCell.CHARGED, true);
+                state = state.setValue(IAssemblyStateBlock.ASSEMBLED, true).setValue(BatteryCell.CHARGE, biggerreactorsrework.multiblocks.battery.state.BatteryCellCharge.IDLE);
             } else if (state.is(BatteryEnergyPort.INSTANCE)) {
                 if (inlet) state = state.setValue(BatteryEnergyPort.PortDirection.PORT_DIRECTION_ENUM_PROPERTY, BatteryEnergyPort.PortDirection.OUTLET);
                 inlet = true;
